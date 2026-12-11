@@ -66,7 +66,11 @@ export const readEnvironment = (values: NodeJS.ProcessEnv) => {
     AI: {
       GEMINI_API_KEY: values.GEMINI_API_KEY,
       EMBEDDING_MODEL: values.EMBEDDING_MODEL,
+      GENERATION_MODEL: values.GENERATION_MODEL,
       EMBEDDING_DIMENSIONS: values.EMBEDDING_DIMENSIONS,
+    },
+    ASK: {
+      ASK_TIMEOUT_MS: values.ASK_TIMEOUT_MS,
     },
   };
 

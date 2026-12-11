@@ -5,6 +5,7 @@
 - Own canonical application state, authentication, file lifecycle and the authorized RAG integration boundary.
 - Current state: Amendment 01 foundation/auth is `IMPLEMENTED & VERIFIED` under approved server-only Stage 02 acceptance; client runtime checks are excluded. PLAN 01 remains incomplete.
 - Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 PDF/TXT ingestion, file management and lifecycle checks are complete under the approved extraction limitations and activation completion rule. No live A02 acceptance has run.
+- Amendment 03 is `IMPLEMENTED, UNVERIFIED`: shared RAG/File Ask Stage 01 code and deterministic local checks are complete; combined A02/A03 real-store/provider acceptance is deferred. See PLAN 01 CONTEXT/MANUAL.
 - Local commands: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:import`, `npm run format:check`. See PLAN 01 MANUAL for configuration and runtime limitations.
 
 ---
@@ -99,7 +100,7 @@
 
 - Install only approved dependencies required by the active AMENDMENT.
 - Verify installed API versions and Node compatibility; commit the npm lockfile.
-- Exact lightweight generation model ID remains OPEN until approved.
+- Approved generation model: `gemini-3.8-flash`, File MEDIUM and future Project HIGH. Account availability, privacy, billing and live qualification remain open Stage 02 gates.
 - No additional ORM/ODM, RAG framework or queue dependency by default.
 
 ### Request & Persistence Flow
@@ -1728,7 +1729,7 @@ Do not:
 | JWT         | `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `ACCESS_TOKEN_ISSUER`, `ACCESS_TOKEN_AUDIENCE`                                                                    |
 | Session     | `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `REFRESH_TOKEN_COOKIE`, explicit secure-cookie setting                                                          |
 | Ingestion   | `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`, `MAX_DOCUMENT_CHUNKS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` |
-| AI          | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`; generation deferred to A03                                                                         |
+| AI          | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `GENERATION_MODEL`                                                                                 |
 | RAG         | `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_DOCUMENT_CHUNKS`                                                                                                            |
 | Limits      | `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS`, approved batch/rate settings                                                              |
 
@@ -2028,7 +2029,7 @@ flowchart TD
 | Payload IDs | Lowercase ObjectId strings, keyword indexes                                 |
 | Scope       | Array of file IDs, owner + exact active file/revision pairs                 |
 | Top-K       | File 8; Project 12 (PLAN 02), global within scope                           |
-| Generation  | Tool-free lightweight Gemini Flash; exact ID OPEN                           |
+| Generation  | `gemini-3.8-flash`; File MEDIUM, future Project HIGH                        |
 | Provenance  | Request-local source markers, eight-field trusted citation DTO              |
 
 - [RAG SKILL](../.agents/skills/rag/SKILL.md) owns all detailed pipeline mechanics.
@@ -2041,6 +2042,12 @@ flowchart TD
 - Evaluate long PDFs, tables, unsupported scans and untrusted document instructions; disclose residual limitations.
 
 ### Native POST-SSE
+
+- A03 adds `POST /api/files/:fileId/ask`, the sixth file API and twelfth PLAN 01 endpoint. Body is question-only, trimmed/nonblank and at most 2000 Unicode code points; strict existing middleware applies.
+- `ragService.ask` prepares authorized evidence independently of Express. File service selects K=8/MEDIUM; controlled internal arrays can use global K=12/HIGH without project implementation.
+- `GENERATION_MODEL` defaults to locked `gemini-3.8-flash`; `ASK_TIMEOUT_MS` defaults to 120000 and may only be reduced. Admission is 2/user and 6/process; Ask has an independent 60 attempts/user/15-minute budget.
+- The [RAG skill](../.agents/skills/rag/SKILL.md) owns complete-input sizing/margin, finite buffers, marker/sentinel/finish validation and canonical rechecks. Preserve Section 5 conventions and existing ingestion/upload semantics.
+- Native local HTTP with mocked store/provider boundaries is Stage 01 evidence; real datastore/model/privacy/billing and semantic acceptance remain Stage 02.
 
 | Event       | Server Obligation                                               |
 | ----------- | --------------------------------------------------------------- |

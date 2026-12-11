@@ -1,4 +1,5 @@
 import get from "./file/get.ts";
+import ask from "./file/ask.ts";
 import list from "./file/list.ts";
 import patch from "./file/patch.ts";
 import remove from "./file/remove.ts";
@@ -9,6 +10,7 @@ import upload from "./file/upload.ts";
  */
 export default {
   get,
+  ask,
   list,
   patch,
   remove,

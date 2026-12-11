@@ -23,7 +23,7 @@
 
 - **Identity:** Register, log in, restore an authenticated session and log out.
 - **Workspace:** Upload private PDF/TXT files; list, inspect, edit metadata and permanently delete.
-- **Ingestion:** Persist the original, preserve provenance, embed chunks and activate only after confirmed indexing.
+- **Ingestion:** Keep originals memory-only, preserve provenance, embed chunks and activate only after confirmed indexing.
 - **File Ask:** Query one owned `ready` file through an array-based shared RAG service; file Top-K = 8.
 - **Grounding:** Stream supported answers with trusted citations or explicit abstention.
 - **Reliability:** Verify failure recovery, cross-user isolation, active-revision filtering and cancellation.
@@ -113,8 +113,8 @@
 - Use the approved dependencies only when needed by the current amendment; commit lockfiles.
 - Verify supported versions and Node compatibility before installation.
 - Do not add another ODM/ORM, LangChain or additional orchestration frameworks.
-- Exact lightweight generation model ID is OPEN: verify account availability, API support, cost and latency, then obtain approval before A03 live integration.
-- Do not assume any previously suggested model ID is selected.
+- Approved A03 generation model is `gemini-3.8-flash`: File MEDIUM and future Project HIGH. Account access, privacy, billing, usage and live compatibility remain separately approved Stage 02 evidence.
+- A03 is `IMPLEMENTED, UNVERIFIED`: Stage 01 shared RAG/File Ask code and deterministic local acceptance are complete. See [CONTEXT](CONTEXT.md), [MANUAL](MANUAL.md) and the [deferred evaluation dataset](MANUAL.md#amendment-03--stage-02-semantic-evaluation). P05/P06 and overall PLAN completion remain unmet.
 - Confirm embedding model/task/dimension support and provider privacy/billing before A02 live calls.
 - Use billing-enabled/private-data-appropriate settings for evaluator documents and disclose external processing/retention limitations.
 - Provider credentials and paid-call budgets require approval.
@@ -569,7 +569,7 @@ flowchart TD
     classDef denied fill:#39303d,stroke:#f38ba8,stroke-width:1px,color:#cdd6f4;
 ```
 
-- `ragService.ask({ userId, fileIds, question, topK, signal })` is an internal functional contract.
+- `ragService.ask({ userId, fileIds, question, topK, thinkingLevel, operation })` is an internal functional contract.
   - File Ask passes `[fileId]`, K=8.
   - Project Ask will pass resolved project member ObjectId strings, K=12 globally.
   - Neither array nor K is a public request field.
@@ -618,7 +618,7 @@ flowchart TD
 - Set no arbitrary similarity cutoff in the initial baseline.
 - Bound context by the selected model's input budget, including system instructions and question.
 - Exclude whole lower-ranked chunks as needed; never silently truncate a cited passage.
-- Exact generation model, counting method and concrete provider limits are resolved at the applicable amendment.
+- A03 fixes Gemini 3.8 Flash, File MEDIUM/future Project HIGH, provider sizing of complete text with conservative framing margin, 16384 input and 8192 output tokens. The RAG skill owns concrete mechanics; live qualification remains deferred.
 - Do not add a retrieval technique to address an unmeasured problem.
 
 ## 9. Public API, Fallback & Native SSE
@@ -930,7 +930,7 @@ flowchart LR
 - No generation, public Ask or project persistence.
 - Verify embedding compatibility and approved provider budget before live calls.
 
-- Deliver endpoints: six file endpoints in Section 9 (excluding Ask).
+- Deliver endpoints: five file endpoints in Section 9 (excluding Ask).
 
 | ID     | Acceptance                                                                                                                                                                                    |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -958,7 +958,7 @@ flowchart LR
   - Bounded context, source mapping and lightweight generation.
   - Abstention, citations, SSE and cancellation.
 - No public multi-file or project endpoints; no new retrieval techniques.
-- Select exact generation model with approval before live integration.
+- Use approved `gemini-3.8-flash` with MEDIUM thinking for File Ask; confirm account and live compatibility before separately approved integration.
 
 - Deliver endpoint: `POST /api/files/:fileId/ask`.
 
@@ -1080,7 +1080,7 @@ flowchart LR
 
 | Risk                                                      | Treatment                                                                                                                                            |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Exact generation model/account availability               | Verify and approve lightweight Flash ID before A03. Do not guess.                                                                                    |
+| Generation model/account availability                     | Approved `gemini-3.8-flash`; actual account access/privacy/billing remain Stage 02 evidence.                                                         |
 | Embedding model availability and provider privacy/billing | Confirm before A02 live calls; synthetic documents until private data use approved.                                                                  |
 | PDF tables, scans and extraction coverage                 | Representative fixtures; unsupported scans rejected; document limits, do not claim full fidelity.                                                    |
 | Large documents and timeouts                              | Bounded batches/concurrency/input budgets; evaluate long PDFs.                                                                                       |
@@ -1100,7 +1100,7 @@ flowchart LR
 | Retrieval                                         | `LOCKED`      | Dense cosine; owner/paired active revisions; global K=8/12     |
 | Embedding                                         | `LOCKED`      | `gemini-embedding-001`, 768 dimensions; verify before live use |
 | Chunking                                          | `LOCKED`      | 512/64 token targets; evaluate                                 |
-| Generation Model                                  | `OPEN`        | Lightweight Gemini Flash; exact ID approval before A03         |
+| Generation Model                                  | `LOCKED`      | `gemini-3.8-flash`; account/live qualification remains OPEN    |
 | Concrete Provider Batch / Deadline / Input Budget | `PROVISIONAL` | Resolve in applicable amendment within approved bounds         |
 | Development                                       | `LOCKED`      | Local apps, Docker infrastructure; application images in A04   |
 | Previous Persistence                              | `SUPERSEDED`  | PostgreSQL / pg and canonical UUID contracts                   |

@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   _get,
+  _ask,
   _list,
   _patch,
   _remove,
@@ -11,6 +12,7 @@ import {
 import origin from "@middlewares/origin.middleware";
 import validator from "@middlewares/validator.middleware";
 import authorize from "@middlewares/authorize.middleware";
+import { admitAsk, askLimiter } from "@middlewares/ask.middleware";
 import { jsonCredentials, optionalJson } from "@middlewares/json.middleware";
 
 import {
@@ -26,8 +28,10 @@ import {
   fileParamsSchema,
 } from "@validators/file/fields";
 
+import askValidator from "@validators/rag/ask.validator";
+
 /**
- * Defines the five authenticated metadata and index-only ingestion APIs.
+ * Defines six authenticated metadata, index-only ingestion and Ask APIs.
  *
  * Upload authorization and admission precede in-memory multipart buffering.
  */
@@ -38,6 +42,18 @@ const fileParams = validator("params", fileParamsSchema);
 const noBody = validator("body", emptySchema.optional());
 
 router.use(authorize);
+
+router.post(
+  "/:fileId/ask",
+  origin,
+  askLimiter,
+  fileParams,
+  emptyQuery,
+  jsonCredentials,
+  askValidator,
+  admitAsk,
+  _ask,
+);
 
 router
   .get("/", validator("query", listFilesSchema), _list)

@@ -1,8 +1,10 @@
+import embedQuery from "./embedding/embedQuery.ts";
 import embedDocuments from "./embedding/embedDocuments.ts";
 
 /**
- * Document-only provider operations; query and generation belong to A03.
+ * Document and query operations in the same approved embedding space.
  */
 export default {
+  embedQuery,
   embedDocuments,
 };

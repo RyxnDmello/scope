@@ -1169,4 +1169,180 @@
 - Later concurrent edits continued after the passing rerun: embedding/embedDocuments.ts and file/list.ts/patch.ts received layout/comment changes; file/inspect.ts and the same ingestion file received lean({ versionKey: false }) options. These are user changes, not part of the activation implementation. Preserved all options and unrelated edits. The subsequent global format check flagged indentation in ingest.ts and inspect.ts; formatted only the already-owned ingest.ts, preserving the user options, and left inspect.ts untouched. Final verification results below distinguish this concurrent workspace from the earlier all-pass snapshot.
 
 - Latest final verification snapshot: 15 files / 238 tests PASS in 61.48 seconds; typecheck/build and compiled/reviewed source imports PASS; scoped formatting of ingest.ts and lifecycle.test.ts PASS. Global format:check currently exits 1 solely for src/services/file/inspect.ts, changed concurrently by the user and intentionally untouched. This supersedes earlier all-green formatting snapshots for the current workspace; resolve that cosmetic warning before Stage 01 review approval. Amendment 02 remains IMPLEMENTED, UNVERIFIED because the required implementation exists and live acceptance remains outstanding.
+
+## 2026-12-11 — Amendment 03 Stage 01
+
+### Authorization And Checkout
+
+- User explicitly authorized A03 Stage 01 and the implementation plan after initial Plan Mode exploration; retained `fileId` after withdrawing the proposed `fid` rename.
+- Branch `plan-01`; initial HEAD and A02 checkpoint `47434491a6720d3532fcd9fd11385becbe961f18` (`feat(server, files): complete document management and ingestion`). HEAD remains unchanged; no staged changes or Git mutations.
+- Initial working tree had only the untracked authored A03 amendment. Read it completely and preserved its specification/history; appended the local disposition only. No overlapping tracked user edits were present at execution entry.
+- Applied root/server instructions, server Section 5 from the beginning and the repository RAG skill. No external cosmetic repository reference or delegated agent work.
+- Environment remains Windows x64, Node 26.9.0/npm 12.2.3 under the approved exception. Installed SDKs: `@google/genai` 3.9.0, `@qdrant/js-client-rest` 1.20.0. No dependency/package/lockfile/runtime change; Node 24/Linux remains unverified.
+
+### Implementation And Preserved Behavior
+
+| Boundary   | Actual Change                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP       | Twelfth API, `POST /api/files/:fileId/ask`; strict question-only body, Unicode code-point limit and existing session/Origin/JSON/path/query protections                                        |
+| Admission  | Independent 60 attempts/user/15-minute rate budget, 2/user and 6/process slots; disconnect aborts but slots remain held until controller/provider teardown settles                             |
+| Scope      | Bulk owner/null-project/ready/recovery-false resolution, normalized/deduplicated IDs, all-or-nothing snapshot, safe missing/foreign 404 and non-ready 409                                      |
+| Embedding  | New query operation counts the actual question, caps 2000 tokens and uses locked RETRIEVAL_QUERY/768; finite nonzero cardinality validation and at most two transient embedding retries        |
+| Retrieval  | One global Query Points call with exact owner AND OR-of-pairs filter, selected payload/no vectors/no threshold; fail entire response on malformed or wrong-pair evidence                       |
+| Context    | Rank-preserving whole chunks, source IDs after selection, JSON-encoded untrusted question/filename/text; identity mapping retained server-side                                                 |
+| Generation | Gemini 3.8 Flash, File MEDIUM, controlled internal HIGH, one candidate/8192 output tokens, remaining total deadline, no retries or automatic continuation, tools, history or thought summaries |
+| Completion | Incremental provisional text; fragmented reserved sentinel withholding, canonical source markers, trusted eight-field citations, STOP plus iterator termination required                       |
+| Lifecycle  | Canonical rechecks before evidence counts, generation and completion; no mutation lock, distributed guarantee or per-delta polling; snapshot names survive rename                              |
+
+- Original bytes remain memory-only; no original storage/view/download, raw private text logging or conversation persistence.
+- A01 auth/session code and all A02 parsing/chunking, ingestion activation/recovery, document embedding, vector writes/deletes, file schema and existing tests are unchanged. Preserved A02 accepted minus-sign/header/overlap limitations and server-owned upload completion.
+- New API settings are validated locked `GENERATION_MODEL` (default `gemini-3.8-flash`) and `ASK_TIMEOUT_MS` (positive, at most/default 120000). Existing A02 configuration loads with defaults; private `.env` files were not read or changed for this task.
+- No collection/index/schema migration or provider probe at startup/import. The shared internal array/policy interface supports controlled K=12/HIGH tests without implementing projects.
+
+### Provider Qualification And Bounds
+
+- Inspected installed SDK declarations and Developer API serializers, not examples from a different release. Actual SDK HTTP-wire tests cover request bodies and stream decoding.
+- Public primary references: [Models](https://aistudio.google.com/docs/models), [Thinking](https://aistudio.google.com/docs/thinking?generate-content=true), [Counting](https://aistudio.google.com/docs/tokens?generate-content=true). Public documentation identifies Gemini 3.8 Flash and MEDIUM/HIGH support; this is not account access evidence.
+- The installed counting adapter rejects `config.systemInstruction` in Developer API mode. Count all fixed instruction and exact JSON data text through supported user content parts. Reserve max(512, ceil(count \* 0.05)) additional tokens within 16384; this conservative margin covers representation/framing differences but is not a proof of exact generation request counting.
+- Generation keeps the fixed system instruction separate. Drop whole trailing chunks and recount at most initial chunk count plus one; inability to fit evidence is a safe failure, not a no-evidence answer.
+- Defensive caps: 64 KiB chunk text, 1 MiB serialized input and 256 KiB accumulated answer. Deltas are capped at 4096 code points; one awaited write/drain at a time. No silent truncation or unbounded output queue.
+- Query/count attempts retain the existing 30000 ms AI limit within remaining Ask budget; generation uses remaining total budget. Counting has no automatic retry, query embeddings permit two transient retries, generation has neither retry nor SDK automatic continuation. Qdrant keeps its existing 5000 ms client bound; late results are awaited/discarded.
+- Remote cancellation, billing cessation, account/model access, real embedding/counting behavior, privacy/retention, quota and live model quality remain unverified. No real Gemini request was made.
+
+### Chronological Checks, Failures And Corrections
+
+- Baseline exploration: typecheck and global formatting passed. Full baseline failed one inherited five-second cold parser/tokenizer test: 237/238 passed, 63.34 seconds. A focused actual extraction rerun passed 32/32 in 7.66 seconds; no timeout/test weakening or parser change.
+- An attempted npm focused invocation used an unsupported npm 12 flag and exited 1 before tests; corrected to the installed Vitest entry point from `server/`.
+- First new-suite run: 81/87 passed; new test array cases were accidentally spread by `it.each`, a fake-clock retry test advanced beyond the operation deadline, and a cancellation fixture called its deferred resolver before SDK fetch dispatch. Typecheck exposed the array case signatures. Corrected fixture case objects/timing without weakening production checks or assertions. This is an actual AI-generated test mistake detected by execution/typechecking.
+- Corrected six-suite run passed 119/119 (24.12 seconds); first full regression passed 21 files/362 tests (83.99 seconds), preserving all 238 original cases.
+- Added explicit wrong-pair multi-file, physical PDF provenance, shared global K=12/HIGH, generation remaining-budget and terminal reserved-protocol regressions. Review tightened incomplete sentinel EOF handling and multiline malformed source markers. Expanded full regression passed 21 files/368 tests in 85.50 seconds.
+- Final review clamped MongoDB maxTimeMS to at least 1 ms because zero would mean unbounded execution; this does not change authorized scope or normal behavior. Repeated final checks are recorded in the closure addendum below.
+- Source import initially exited 1 in Windows `tsx` user-info lookup (`uv_os_get_passwd ENOMEM`) before Scope code. Reviewed outside-sandbox rerun of the same synthetic, connection/listener-blocking script passed, resolving 244 emitted imports. No runtime workaround or account change.
+- The protected RAG skill update used reviewed filesystem access for the explicitly required Section 10 reconciliation. No automatic approval rejection occurred.
+
+### Verification And Acceptance Ledger
+
+| ID      | Stage 01 Disposition   | Evidence / Remaining Limit                                                                                                                                               |
+| ------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A01     | PASS                   | Correct branch/checkpoint/status; installed SDK inspection; no dependency change                                                                                         |
+| A02     | PASS                   | askApi: real JWT/session middleware, strict body/path/query/Origin/JSON/size and Unicode rejection with zero AI/vector work                                              |
+| A03     | PASS                   | askTransport/askApi: 2/user, 6/process, independent 60 attempts; exactly-once release, retained capacity on disconnect and listener cleanup                              |
+| A04     | PASS                   | ragScope: empty/invalid/duplicate/mixed/foreign/non-ready/recovery scope and canonical snapshot/rechecks                                                                 |
+| A05     | PASS, offline          | ragProvider plus unchanged document embedding suite: actual query wire/count/task/768, malformed/permanent/transient/cancel behavior                                     |
+| A06     | PASS, offline          | ragRetrieval: actual SDK paired filter/body, global K, selected payload, wrong pair/owner/revision, malformed/duplicate/pages fail closed; actual Qdrant ranking NOT RUN |
+| A07     | PASS, offline          | ragProvider: complete text representation/margin, whole-chunk recount, finite buffers, lifecycle recheck; askApi zero-hit no-generation                                  |
+| A08     | PASS, offline          | Actual SDK streaming request, MEDIUM/HIGH, remaining deadline, one candidate, no retry/continuation and abnormal finish/EOF/tool rejection                               |
+| A09     | PASS, offline          | Trusted DTO/first-use order, split markers/sentinel, malformed/unknown/missing citations and mixed/incomplete sentinel rejection                                         |
+| A10     | PASS, local mocked I/O | Actual loopback HTTP incremental SSE plus request/SDK pipeline; safe pre-header JSON and post-header error/no done                                                       |
+| A11     | PASS, local mocked I/O | Real HTTP disconnect, controlled late-deadline/deletion invalidation, SDK abort, native drain/close/error cleanup; no long file mutation lock                            |
+| A12     | PASS                   | Full regression/type/build/import/format evidence; final closure below; inherited failures preserved                                                                     |
+| A13     | PASS, plan only        | EVALUATION.md: 20 cases with expected passages/pages, conflict, abstention, injection and accepted extraction limitations; semantic scores NOT RUN                       |
+| A14–A17 | NOT RUN                | Separately approved combined real-store/provider Stage 02 required; no live acceptance claimed                                                                           |
+| A18     | PASS, Stage 01 only    | Targeted documentation edit/no-op ledger and reproducible commands; Stage 02 documentation/evidence remains deferred                                                     |
+
+- PLAN A03.01: local A04–A10 establish pipeline/protocol; actual relevant retrieval and answer support remain unverified.
+- PLAN A03.02: local shared K=12/HIGH and one global paired query pass; actual multi-file Qdrant ranking remains unverified.
+- PLAN A03.03–A03.04: local rejection and actual SDK filter/response checks pass; real-store two-owner/pre-ranking acceptance remains unverified.
+- PLAN A03.05–A03.06: trusted citation/abstention/injection prompt mechanics pass locally; actual entailment, model abstention/injection and semantic corpus are NOT RUN.
+- PLAN A03.07–A03.08: local native HTTP cancellation/failure and snapshot invalidation pass with mocked external I/O; real-store/provider lifecycle acceptance remains unverified.
+- PLAN A03.09, P05/P06 remain unmet until full live acceptance. A02 has independent acceptance/P03/P04 and remains `IMPLEMENTED, UNVERIFIED`. A01 retains historical `IMPLEMENTED & VERIFIED` server-only scope. PLAN 01 remains `NOT YET BUILT` overall.
+
+### Documentation Ledger
+
+| Document               | Actual Edit Or Reasoned No-Op                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root AGENTS            | A03 maturity, locked approved model/thinking and separate Stage 02 gate; no governance rewrite                                                                         |
+| Server AGENTS          | A03 maturity/config/route/limits; Section 5 unchanged and applied to affected code                                                                                     |
+| Client AGENTS          | Reviewed existing question/SSE/eight-field citation contract; no-op because compatible, no client implementation                                                       |
+| RAG skill              | Concrete provider/count/margin/caps/marker/finish/recheck policies, internal operation contract and current status; retained extraction/activation limitations         |
+| PLAN                   | Locked model and A03 local status, internal policy/operation signature, corrected original-retention wording and five A02 endpoint count; acceptance IDs unchanged     |
+| Current A03 amendment  | Appended disposition/evidence links; initial specification/history and Stage 02 gate retained                                                                          |
+| CONTEXT / MANUAL       | Actual chronology, failures/corrections, acceptance/crosswalk/inventory and reproducible local checks; historical records retained                                     |
+| EVALUATION             | Added concrete deferred 20-case corpus with expected evidence/pages; no fabricated runtime result                                                                      |
+| A02 amendment / README | Reviewed inherited lifecycle/setup/status boundaries; no-op because no direct affected contradiction requiring changes; evaluator README submission remains downstream |
+
+### Exact Path Inventory
+
+- Modified existing source/config only to add Ask wiring and validated defaults; no removed paths or dependency changes:
+
+```text
+server/.env.example
+server/src/constants/environment.ts
+server/src/controllers/file.controller.ts
+server/src/routes/file.routes.ts
+server/src/services/embedding.service.ts
+server/src/services/file.service.ts
+server/src/services/vector.service.ts
+server/src/validators/constants/env.validator.ts
+```
+
+- Added production/test files:
+
+```text
+server/src/config/gemini.config.ts
+server/src/constants/rag.ts
+server/src/middlewares/ask.middleware.ts
+server/src/services/embedding/embedQuery.ts
+server/src/services/file/ask.ts
+server/src/services/rag.service.ts
+server/src/services/rag/ask.ts
+server/src/services/rag/buildContext.ts
+server/src/services/rag/generate.ts
+server/src/services/rag/resolveCitations.ts
+server/src/services/rag/resolveScope.ts
+server/src/services/vector/retrieve.ts
+server/src/types/rag.ts
+server/src/utils/sse.ts
+server/src/validators/rag/ask.validator.ts
+server/tests/askApi.test.ts
+server/tests/askTransport.test.ts
+server/tests/fixtures/rag.ts
+server/tests/ragCitations.test.ts
+server/tests/ragProvider.test.ts
+server/tests/ragRetrieval.test.ts
+server/tests/ragScope.test.ts
+```
+
+- Documentation changes: `AGENTS.md`, `server/AGENTS.md`, `.agents/skills/rag/SKILL.md`, `prompts/PLAN_01/PLAN_01.md`, `CONTEXT.md`, `MANUAL.md`, the pre-existing untracked `AMENDMENTS/03_SHARED_RAG_PIPELINE_AND_FILE_ASK.md`; added `prompts/PLAN_01/EVALUATION.md`.
+
+### Stage 02 Proposal And STOP
+
+- Proposed later targets, subject to explicit approval and identity checks: isolated MongoDB database `scope_a02_a03_acceptance`, isolated Qdrant collection `scope_a02_a03_acceptance_chunks`, existing Scope-owned infrastructure and one owned loopback API port (proposed 8180). Do not apply these settings or start services now.
+- Proposed capped provider budget: at most 64 ingested chunks, 64 document counts, 6 embedding-batch dispatches including retries, 30 query counts, 90 query embedding attempts, 120 generation-input counts/recounts and 25 generation attempts; at most 512000 counted input tokens, 204800 generation output/thinking tokens and USD 15 spend, stopping at the first cap. Account pricing/support/privacy and adequacy of this budget must be confirmed before approval; no cost promise.
+- A02 acceptance runs first with its own ledger: formats/limits/extraction and provenance, real finite embeddings/acknowledgements, lifecycle/uncertain-write/activation/recovery/delete faults, isolation and non-retention. Preserve approved fixtures until dependent A03 acceptance finishes.
+- A03 acceptance then proves real pre-ranking isolation against more-similar foreign/stale/wrong-pair points, global multi-file ranking, actual counting/generation/native HTTP stream semantics, disconnect/deadline/lifecycle failures and the 20 semantic cases within the approved budget.
+- Record initial service/data/index/configuration state and fixture IDs; clean only ledgered revisions before canonical metadata; verify absence and unrelated-state preservation, restore initial process/container states. No drop/prune/recreate/volume removal or old A01 harness substitution.
+- No material model/architecture substitution was required. The counting representation/margin and remote-cancellation/snapshot limits remain explicit live qualification risks, not verified guarantees.
+- STOP: no Stage 02, Docker startup, real datastore operations, live Gemini request, Git mutation, client/A04/PLAN 02 or application image build occurred.
+
+### Final Closure Checks
+
+| Command / Check                              | Actual Result                                                                                                                                                                      |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm --prefix server run typecheck`          | Exit 0 after final bounded-DB correction                                                                                                                                           |
+| `npm --prefix server test`                   | Exit 0: 21 files / 368 tests, 85.57 seconds after final bounded-DB correction; all 238 original cases retained                                                                     |
+| `npm --prefix server run build`              | Exit 0; strict compilation and emitted alias rewriting                                                                                                                             |
+| `npm --prefix server run test:import`        | Exit 0; compiled app blocked connections/listeners, 244 relative imports resolved                                                                                                  |
+| `npm --prefix server run test:import:source` | Initial sandbox exit 1/ENOMEM preserved above; reviewed guarded rerun exit 0, 244 relative imports resolved                                                                        |
+| `npm --prefix server run format:check`       | Exit 0 globally; affected code also formatted/reviewed against Section 5                                                                                                           |
+| `git diff --check`                           | Exit 0; Git warns LF will become CRLF on future checkout for some documentation; no whitespace error or Git mutation                                                               |
+| Changed/untracked text hygiene               | 38 text paths: final newlines, LF TypeScript, balanced Markdown fences; 40 local link targets exist; no generated/secret artifacts in changed path inventory                       |
+| Final source/diff review                     | Only eight existing config/source surfaces changed for Ask wiring/defaults; 15 production modules and seven fixture/test modules added; no removals or dependency/lockfile changes |
+
+- Final import grouping review moved only the new Ask validator import beside existing validators. Mechanical type/build/import/format checks were repeated afterward; no behavior or contract changed.
+- Final checkout: branch `plan-01`, HEAD `47434491a6720d3532fcd9fd11385becbe961f18`, no staged paths, 14 tracked modified and 24 untracked paths. One untracked path is the pre-existing authored amendment, preserved and appended rather than replaced; 23 files were newly created by this task.
+- A03 Stage 01 local acceptance is complete, status `IMPLEMENTED, UNVERIFIED`; Stage 02 remains NOT RUN. No exception to mandatory A03 local behavior was needed. Retain all historical failures and live/platform limitations above. STOP.
 - Concurrent edits also reached session.service.ts, env.validator.ts, file.service.ts, file/remove.ts, ingestion/reconcile.ts and ingestion/validateUpload.ts. The inspected Section 5 change was user-added lean options in existing examples; preserved it. No agent edit to cosmetic conventions. Final comparison: nine agent-owned files, twelve additional concurrently changed files and 119 byte-identical baseline files; the shared ingest.ts/server AGENTS files also contain preserved user changes. No files were added/removed by this task. All 33 local links resolve and the nine owned text files pass LF/newline/trailing-whitespace/BOM checks.
+
+## 2026-12-11 — Evaluation Documentation Consolidation
+
+- User approved moving the complete deferred evaluation dataset into MANUAL and removing the standalone EVALUATION.md file. This is documentation-only consolidation.
+- Transferred fixtures, all 20 questions and expected supporting passages/physical pages, known extraction limitations and later recording rules into [MANUAL — Amendment 03 Stage 02 Semantic Evaluation](MANUAL.md#amendment-03--stage-02-semantic-evaluation). Preserved the complete dataset text; only heading levels changed for nesting.
+- Updated active references in PLAN, the A03 amendment, MANUAL and the RAG skill. Earlier CONTEXT entries recording EVALUATION.md creation remain historical evidence; the current reproduction location is MANUAL. Preserved concurrent user additions and all implementation/verification history.
+- A03 remains IMPLEMENTED, UNVERIFIED; Stage 01 local acceptance is unchanged and Stage 02 remains NOT RUN. No application code, cosmetic conventions or dependencies changed. No runtime checks, service operations, real datastore/provider access or Git mutations were performed.
+- Verification: complete dataset text preserved after reversing only the heading-level adjustment; all 20 distinct cases retained (6 fact, 4 table, 3 multi-passage, 4 unanswerable, 3 injection). All 30 local links in the five affected documents resolve, including the new MANUAL section anchors; Markdown fences/final newlines pass. Removed the standalone EVALUATION.md only after content/reference validation. Historical references in earlier CONTEXT entries intentionally remain.
+
+### Skill Link Diagnostic Correction
+
+- The prompts diagnostic treated the Markdown section fragment as part of the MANUAL filename. The previous standard Markdown link check resolved the file and heading separately, so it did not detect this stricter consumer behavior.
+- Changed only the RAG skill reference to the literal MANUAL.md file and named the evaluation section in adjacent prose. Verified the complete literal relative target exists and the named section remains present. Evaluation content, application code and acceptance statuses are unchanged.

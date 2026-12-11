@@ -4,7 +4,8 @@
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
 - Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
-- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 code/local checks are complete under the approved extraction limitations and activation completion rule. See PLAN 01 CONTEXT. A03 and combined Stage 02 require separate approval.
+- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 code/local checks are complete under the approved extraction limitations and activation completion rule. See PLAN 01 CONTEXT. Combined Stage 02 requires separate approval.
+- Amendment 03 is `IMPLEMENTED, UNVERIFIED`: Stage 01 shared RAG/File Ask code and deterministic local acceptance are complete. Combined A02/A03 Stage 02 remains separately approved; no live provider/store acceptance or A04 work occurred. See PLAN 01 CONTEXT.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -168,7 +169,7 @@ flowchart TD
 | Vector Database     | Qdrant, `@qdrant/js-client-rest`                                                              |
 | Document Parsing    | `pdf-parse` 2.4.5, native UTF-8 TXT; `@langchain/textsplitters` 1.0.2; pinned `Xenova/gpt-4o` |
 | Embeddings          | `gemini-embedding-001`, 768 dimensions                                                        |
-| Generation          | Lightweight Gemini Flash via `@google/genai`; exact model ID OPEN                             |
+| Generation          | Approved `gemini-3.8-flash` via `@google/genai`; File MEDIUM, future Project HIGH             |
 | Authentication      | `jose`, `argon2`, opaque rotating refresh sessions                                            |
 | Tooling             | npm, `tsx`, Prettier, Vitest, Supertest, React Testing Library, Playwright                    |
 | Deployment          | Docker Compose; local applications during development                                         |
@@ -510,7 +511,7 @@ flowchart TD
 | Vector Collection | `document_chunks`, dense cosine                                      |
 | Retrieval         | Owner + exact authorized file/revision pairs                         |
 | Top-K             | File 8; Project 12 (PLAN 02), global within scope                    |
-| Generation        | Lightweight Gemini Flash; exact model ID OPEN                        |
+| Generation        | `gemini-3.8-flash`; File MEDIUM, future Project HIGH                 |
 | Citations         | Eight-field server-owned DTO, request-local source identifiers       |
 | Streaming         | Native authenticated POST-SSE; `delta`, `citations`, `done`, `error` |
 | Conversation      | Independent questions; no model memory or tools                      |
@@ -595,7 +596,7 @@ flowchart TD
 | Retrieval Scope / Top-K   | `LOCKED` | File ID arrays; 8 / 12                                     |
 | RAG Model Family          | `LOCKED` | Native Gemini; dense Qdrant retrieval                      |
 | Initial Numeric Baseline  | `LOCKED` | 768 dimensions, 512/64 token targets; evaluation required  |
-| Exact Generation Model ID | `OPEN`   | Lightweight Gemini Flash, confirm before A03               |
+| Exact Generation Model ID | `LOCKED` | `gemini-3.8-flash`; account/live acceptance remains OPEN   |
 | Development / Packaging   | `LOCKED` | Native applications + Docker infrastructure; A04 packaging |
 
 ### Execution Authority

@@ -184,6 +184,7 @@ const aiValidatorSchema = z.strictObject({
     .literal("gemini-embedding-001")
     .default("gemini-embedding-001"),
   EMBEDDING_DIMENSIONS: z.coerce.number().pipe(z.literal(768)).default(768),
+  GENERATION_MODEL: z.literal("gemini-3.8-flash").default("gemini-3.8-flash"),
 });
 
 /**
@@ -237,6 +238,11 @@ const mongodbValidatorSchema = z.strictObject(
  * Defines grouped runtime settings with bounded durations and independent secrets.
  */
 export const envValidatorSchema = z.strictObject({
+  ASK: z
+    .strictObject({
+      ASK_TIMEOUT_MS: positiveSetting(120000, 120000),
+    })
+    .default({ ASK_TIMEOUT_MS: 120000 }),
   AI: aiValidatorSchema,
   GLOBAL: globalValidatorSchema,
   SECRET: secretValidatorSchema,
