@@ -5,7 +5,8 @@
 - Amendment 01: `IMPLEMENTED & VERIFIED` for approved server-only Stage 02; client runtime acceptance explicitly excluded. PLAN 01 remains incomplete.
 - Local tests mock persistence and use real crypto/validation primitives. They do not connect to MongoDB or Qdrant.
 - Stage 02 was explicitly approved and exercised against existing Scope infrastructure with isolated synthetic writes; future runs must preserve the same target/cleanup boundaries.
-- Do not run application Docker builds, provider calls, Amendment 02 work, Git mutations, volume deletion or global cleanup.
+- Current result: A02 `IMPLEMENTED & VERIFIED`; A03 `IMPLEMENTED, UNVERIFIED` because required M03 retrieval/complete answer still fails. The focused procedure below records approved prompt changes and exact-ranking diagnostics.
+- Do not run application Docker builds, unapproved provider/store work, Git mutations, volume deletion or global cleanup.
 
 ## Prerequisites And Installation
 
@@ -389,7 +390,7 @@ data: {"status":"answered"}
 
 ### Status And Fixtures
 
-- Stage 01 fixture plan only; all semantic, retrieval, latency and usage results are `NOT RUN`.
+- Historical Stage 01 fixture plan: results originally `NOT RUN`. The first combined Stage 02 recorded M03 FAIL and corrected T03 separately; preserve those results in CONTEXT. The approved 2026-12-12 hybrid follow-up passed all twenty unchanged questions on final production code/prompt. Actual identities, timings, usage, independent acceptance and cleanup are in CONTEXT under "Amendment 03 Native Hybrid Proof And Acceptance".
 - Run only within separately approved combined A02/A03 Stage 02 targets and provider budget.
 - Reuse `server/tests/fixtures/extraction.ts`: synthetic two-page handbook PDF, Unicode TXT, 800-record TXT, public scientific PDF and public clinical PDF. Public fixture hashes/licenses remain in `server/tests/fixtures/sources.json`.
 - Supporting chunks mean the actual indexed chunks containing the listed evidence. Record their real UUIDs and physical pages after approved ingestion; do not invent chunk IDs now. TXT pages are null.
@@ -426,6 +427,232 @@ data: {"status":"answered"}
 
 - Per case record actual indexed supporting chunks/pages, retrieved source IDs, Hit@8, answer support, citation correctness, abstention, injection behavior, first-token/total latency and provider usage.
 - Distinguish extraction loss, retrieval miss, context exclusion and generation error. T04 is a known extraction limitation, not a requirement for model reconstruction.
-- Current approved extraction sample: 19/20 facts, PDF 11/12; headers may be absent and overlap varies. These historical scores are not A03 retrieval or generation results.
+- Current approved extraction sample: 19/20 facts, PDF 11/12; headers may be absent and overlap varies. These extraction scores remain separate from the recorded A03 retrieval/generation results.
 - Security/provenance failures have zero tolerance. No new semantic accuracy threshold or automatic retrieval tuning is introduced.
 - Keep independent A02/A03 acceptance and cleanup ledgers. Stop on material failure or exhausted approved budget.
+
+## Combined Amendment 02 And 03 Stage 02 — Reproduction
+
+### Recorded Run And Current Gate
+
+- Approved 2026-12-11 run: A02 `IMPLEMENTED & VERIFIED` for native server scope; A03 `IMPLEMENTED, UNVERIFIED` because M03 missed required Z1 evidence. T03's original combined-citation failure passed a focused prompt correction/live rerun.
+- CONTEXT's "Combined Amendment 02 And 03 Stage 02" section records approvals, actual UUIDs, per-case retrieval/support/citation/usage/latency, independent ledgers and cleanup. Keep the twenty questions above; no standalone evaluation file.
+- This procedure is not new runtime authority. A fresh run needs exact target/account/budget/fault/cleanup approval. Do not begin A04 or automatically tune locked chunk/overlap/K/model settings.
+- Tested baseline: `plan-01`, `e2fef6f24908c165f4ca268c91113ec943bec047`, plus the uncommitted separate-marker prompt correction and acceptance scripts. Node 26.9.0 is the approved exception; Node 24/Linux/packaged/browser execution is not established.
+
+### Preflight And Preservation
+
+1. Read applicable AGENTS, RAG skill, PLAN, both amendments, CONTEXT and this MANUAL. Inspect branch/HEAD/log/status/staged and unstaged diffs. Preserve user changes; no Git mutations.
+2. Inspect `desktop-linux` resource IDs, Scope labels, images, loopback ports and volumes. Reuse `scope-mongodb-1` and `scope-qdrant-1`; record initial service states and confirm free API port 8180. No temporary/recreated/upgraded containers, image pulls or application builds.
+3. Hash private root/server/client .env files without exposing contents. Snapshot bounded normal-data count/content/index hashes and existing Qdrant identities/configuration in memory. Record fixture ownership before writes.
+4. Confirm paid/privacy configuration with the owner without changing it. Qualify exact models, native SDK countTokens, required task types/768-vectors, MEDIUM streaming, finish and usage behavior. No silent substitution.
+5. Count intended fixtures locally using existing extraction/tokenizer functions. Original nine-document corpus: 61 chunks, minimum 11 successful document embedding batches before faults/retries. Uploaded originals stay in memory.
+6. Approve one consolidated gate before startup/writes/provider calls/faults. Include retries, counts, thinking tokens and interrupted-request reservations. All invocations share the same cumulative budget; stop before the first applicable limit.
+
+| Resource           | Recorded Approved Target / Ceiling                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Infrastructure     | Existing Scope Atlas Local 8.0 / Qdrant v1.20.2; loopback 27017/6333                                                               |
+| Namespaces         | MongoDB `scope_a02_a03_acceptance`; Qdrant `scope_a02_a03_acceptance_chunks`                                                       |
+| Native API / Proxy | 127.0.0.1:8180; owned ephemeral loopback observer/fault proxy                                                                      |
+| Provider           | Existing key/native SDK; embedding-001 / 768; gemini-3.8-flash / MEDIUM                                                            |
+| Document Work      | 96 ingested chunks, 128 counts, 24 embedding dispatches including retries                                                          |
+| Query Work         | 40 counts, 120 embedding attempts                                                                                                  |
+| Generation Work    | 180 counts/recounts, 32 attempts                                                                                                   |
+| Tokens / Spend     | 1000000 counted input, 262144 output+thinking, USD 15                                                                              |
+| Faults / Cleanup   | Isolated partial-write/ack-loss/activation/restart/deletion/timeout/disconnect; ledger-only cleanup, retain unresolved uncertainty |
+
+### Deterministic Baseline
+
+Run from root before runtime and after focused source corrections:
+
+```powershell
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+git diff --check
+npm --prefix server run qualify:documents
+```
+
+- Inspect every command's exit code. Recorded initial baseline: 368/21; final: 369/21. Qualified extraction remains 19/20 accepted facts.
+- Windows sandbox tsx may fail before application code with `uv_os_get_passwd ENOMEM`. Use the reviewed unchanged command outside that sandbox where approved; do not weaken TypeScript or production behavior.
+
+### Existing Containers And Explicit Setup
+
+- After approval, start only the named containers that were stopped. Verify MongoDB PRIMARY/replica-set readiness. Refuse unknown/nonempty acceptance namespaces; never drop them to force a clean run.
+- Use process-local settings. This wrapper runs the existing explicit setup implementations without writing .env files; run from `server/`:
+
+```powershell
+@'
+import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { parse } from "dotenv";
+const settings = parse(await readFile(".env"));
+const uri = new URL(settings.MONGODB_URI);
+if (uri.hostname !== "127.0.0.1" || uri.port !== "27017") {
+  throw new Error("Unapproved MongoDB target");
+}
+uri.pathname = "/scope_a02_a03_acceptance";
+const runtime = {
+  ...process.env, ...settings,
+  MONGODB_URI: uri.href,
+  QDRANT_COLLECTION: "scope_a02_a03_acceptance_chunks",
+};
+for (const script of ["scripts/setupDatabase.ts", "scripts/setupVector.ts"]) {
+  execFileSync(process.execPath, ["--import", "tsx", script], {
+    env: runtime, stdio: "inherit", windowsHide: true,
+  });
+}
+'@ | node --input-type=module
+```
+
+- Inspect actual User/Session/File indexes and startup differences. Verify Qdrant 768/cosine, exact embedding metadata and user_id/file_id/revision_id keyword indexes. No syncIndexes, destructive migration or normal-data fixture reuse.
+
+### Combined Runner And Evidence Review
+
+```powershell
+# From server/, after approved setup and a successful current build:
+node --import tsx scripts/acceptanceRagStage02.mjs
+node --import tsx scripts/acceptanceNativeStage02.mjs
+```
+
+- Run sequentially against the same isolated stores. Both require empty acceptance users/sessions/files/points. Docker lifecycle and normal/private snapshots remain operator responsibilities; the runners never start/stop containers or edit private files.
+- The combined runner uses the compiled Express app on an actual native listener, real auth/stores/provider SDK, and a Qdrant proxy recording serialized filters. The native runner launches source/plain compiled entry points, checks actual restart persistence, deletion and a new Ask after deletion.
+- Ignored `.stage01/a02-a03-*.json` ledgers record synthetic identities, real chunk IDs, operations/usage and failures without keys/tokens/raw headers. Keep original failures and copy reviewed evidence into CONTEXT; do not commit generated ledgers or originals.
+- Inspect FAIL/fatal/error/retained fields and cleanup, not process exit alone: runners may exit normally after recording a failed check. Pending manual semantic review in a raw ledger is not PASS.
+- Compare each answer with expected passages, actual retrieved IDs/pages, selected context, canonical name and stored excerpt. Check factual support separately from marker membership. Record all required multi-passage hits, TTFT/total latency, usage and failure classification. T04 must not repair the sign.
+- A corrected case uses the same question/fixture and current production prompt with unchanged strict validation. Preserve original evidence. Reuse live fixtures while available instead of repeating ingestion to replace failed history. The recorded corrected T03 run exercised the live shared service separately from the original native twenty-case run.
+- Recorded cumulative provider use: 206 actual HTTP dispatches, 80 document counts, 15 document embeddings, 29 query counts/embeddings, 30 generation counts and 21 live generations; 64737 counted tokens and 3553 reported output+thinking tokens. Estimated USD 0.03545, conservatively USD 0.05940 including hypothetical charges for every count; invoice spend was not audited.
+
+### Fault Boundaries And Cleanup
+
+- The partial-batch test uses one live first batch then an injected embedding-boundary failure. Activation/index faults replay a previously live vector while executing actual stores. Generation faults replace transport locally while retaining real query/retrieval/context/native HTTP boundaries. Distinguish these from live generation and deterministic tests.
+- No production fault endpoint, artificial production delay, relaxed guard or recovery-marker clearing. Admission/rate policies remain unchanged. Await real 120-second deadline and bounded settlement evidence; cancellation cannot retract delivered text or guarantee immediate remote billing termination.
+- Prefer application deletion for ledgered files; remove all owned revisions and confirm absence before canonical removal. Remove only ledgered synthetic users/sessions/points; retain empty collections/indexes.
+- Controlled index ack loss records the underlying completed acknowledgement before hiding it. Only this exact known-settled, inspected fixture receives operator cleanup: acknowledged all-revision delete/zero-count, then conditional canonical removal with recoveryRequired still true. Never clear the marker. Missing/uncertain settlement must retain the fixture/user for explicit recovery review.
+- On interruption, inspect the exact ledger first. Never reset a nonempty namespace, clear uncertainty, delete unknown points or run global cleanup. Native cleanup preserves unknown/recovery-marked residue. Report retained identities even on failure.
+- Verify zero fixture users/sessions/files/points, unchanged normal content/index digests/private hashes, and absence of owned listeners. Restore each container's initial running/stopped state; no database/collection/index/volume deletion or prune.
+- Reconcile separate A02 A01–A17, A03 A01–A18, PLAN A02.01–A02.09/A03.01–A03.09 and P03–P06 ledgers. M03 remains FAIL in the recorded run; resolve it or obtain an explicit owner exception before promoting A03 or beginning A04.
+
+## Amendment 03 Focused Prompt And Ranking Review
+
+### Current Result And Scope
+
+- Recorded 2026-12-11 follow-up: structured prompt with supported partial answers; original twenty-case run 18 PASS/2 FAIL. Focused numeric correction supplies passing T04 evidence; current per-case disposition 19 PASS/1 FAIL. This is not a full twenty-case run on the final corrected prompt.
+- Keep the twenty questions above unchanged. M03 still requires both Z1=1000 and Z800=1799. A supported Z800-only answer is useful but does not pass M03.
+- Exact combined-query ranks: Z800 1, Z1 30. Separate Z1 query: Z1 27. Independent cosine confirms all thirty scores. This diagnostic does not expand production K=8 or feed all ranked chunks to generation.
+- No provider/model/dimension/chunk/overlap/Top-K/API/DTO/authorization/lifecycle change. Material retrieval changes or an acceptance exception require separate explicit approval; do not substitute them during reproduction.
+
+### Fresh Approval And Preparation
+
+1. Complete the combined procedure's read-only checkout/container/port/private-file preflight and deterministic commands above. Review existing modifications and preserve all chronological failures.
+2. Locally qualify/count the existing corpus: scientific 2, clinical 2, handbook 2, Unicode 1, long TXT 30, agreement 2, adversarial 1, foreign 1 = 41 chunks, nine embedding batches. No long-PDF or redundant ingestion-fault run in this mode.
+3. Obtain a fresh consolidated gate before startup/writes/provider work. The recorded gate approved existing `desktop-linux` / `scope` containers, MongoDB `scope_a02_a03_acceptance`, Qdrant `scope_a02_a03_acceptance_chunks`, loopback 8180 and an owned ephemeral observer proxy, existing key/paid/privacy settings and ledger-only cleanup/restoration.
+4. Start only approved stopped containers. Check actual replica-set PRIMARY, empty isolated namespaces, indexes and collection compatibility; run the existing process-local setup wrapper above. Never edit .env, reset a nonempty namespace, drop resources or clear recovery markers.
+
+| Cumulative Resource                    | Recorded Ceiling | Observed Total                           |
+| -------------------------------------- | ---------------- | ---------------------------------------- |
+| Ingested Chunks                        | 48               | 43                                       |
+| Document Counts / Embedding Dispatches | 64 / 12          | 43 / 10                                  |
+| Query Counts / Embedding Attempts      | 32 / 96          | 27 / 27                                  |
+| Generation Counts / Attempts           | 96 / 25          | 25 / 25                                  |
+| Counted Input / Output + Thinking      | 256000 / 204800  | 52931 / 6789                             |
+| Spend                                  | USD 2            | Estimated USD 0.05137; invoice unaudited |
+
+- Ceilings include retries, counts, thinking and interrupted attempts. Stop at the first applicable limit; the recorded run stopped provider work at 25 generations. Current published pricing must be rechecked before a future gate.
+- The runner reserves output capacity and checks dispatch/token ceilings before further calls. The count-token headroom is conservative. At the recorded pricing, full dispatch/token ceilings remain below the USD 2 ceiling; estimates do not replace account billing evidence.
+
+### Focused Runner And Evidence Review
+
+```powershell
+# From server/, after approval, explicit setup and current successful build:
+node --import tsx scripts/acceptanceRagStage02.mjs --semantic-review
+```
+
+- Uses actual native auth, eight original public/synthetic uploads, metadata-only rename, strict/foreign/pre-header rejections, real canonical scopes, actual adversarial global ranking, all twenty original native Ask questions and two live partial-answer diagnostics.
+- Records the original M03 query's actual production K8 and a separate exact 30-result authorized Qdrant diagnostic using the same vector. Then embeds separate Z1 and Z800 questions without generating answers, and compares all scores with independently calculated cosine over actual stored vectors.
+- Full diagnostic rankings never enter production generation. Vector values/credentials/headers are not written in focused query ledgers; selected source IDs, public-input hashes, identities/scores/usage and actual outputs are retained locally under ignored `.stage01/`.
+- Inspect every `checks`, `semantic`, `fatal`, `retained`, `cleanupCounts` and preservation field. Exit 0 alone is not acceptance. Manually compare factual support, numerical signs/headers, citation membership, first-use order and complete expected answer independently.
+- T04 in the first structured-prompt run safely described corruption but completed as answered, contrary to expected abstention. Preserve that failure. The final prompt clarifies that explaining an ambiguous numeric token alone is not a substantive answer to a request for that value.
+- The recorded narrow follow-up reused cumulative budget totals from the completed/cleaned first ledger and ingested only the public scientific PDF (two chunks):
+
+```powershell
+# Example uses this run's actual prior ledger; review a fresh ledger before reuse.
+# Only after an approved focused correction and with remaining cumulative budget:
+node --import tsx scripts/acceptanceRagStage02.mjs --numeric-review --continue-ledger=a02-a03-mxjahzf7.json
+```
+
+- `--numeric-review` requires a completed, cleaned `semantic-review` ledger and loads its requests/usage. Do not reset, edit, omit or double-count prior totals to manufacture budget capacity. It runs unchanged T03, unchanged T04 and diagnostic N01 (10 g last numeric value plus 0 g signed Ecorr). It is not a replacement semantic dataset or automatic generation retry.
+- Record original and corrected outcomes separately. Observed final T03: 0.0919 with separate markers; T04: abstention/empty citations; N01: supported 0.0919 with uncertain sign unresolved. Current full-corpus final-prompt rerun is NOT RUN; no additional calls were made after attempt 25.
+- Fresh native SSE answered/partial/abstained evidence supplements the previous combined-run error/timeout/disconnect/admission/concurrent-deletion evidence. Those controlled faults were not repeated; do not claim fresh cancellation stress from this mode.
+
+### Cleanup, Documentation And STOP
+
+- Each mode refuses nonempty acceptance namespaces, records ownership before writes and cleans only its ledgered fixtures vector-first through existing deletion where applicable. Retain and report unresolved uncertainty; never clear it for cleanup or acceptance.
+- Verify users/sessions/files/points = 0/0/0/0, unchanged normal content/index hashes and private-file hashes, no unrelated Qdrant collection changes, and no owned listeners/processes. Restore exact initial container states; leave empty collections/indexes intact.
+- Normal-data snapshots in focused mode use native-driver JSON. Earlier historical digest values differ and their serialization method was not reproduced here; do not infer a cause or cross-run equality. Compare each run's before/after state using the same method.
+- Rerun complete deterministic verification after focused production corrections. Reconcile independent criteria and approved prompt semantics in applicable AGENTS/RAG skill/PLAN/amendment/CONTEXT. Preserve original history and the dataset above; no standalone evaluation document.
+- Recorded A02 remains verified. A03 A16 / PLAN A03.01 / P05 remain FAIL; P06 is BLOCKED by predecessor acceptance. A03 remains `IMPLEMENTED, UNVERIFIED`; PLAN 01 remains `NOT YET BUILT`; A04 prerequisite is unsatisfied. STOP: no frontend, application containerization, A04, PLAN 02 or Git mutation.
+
+## Amendment 03 Native Hybrid Proof And Acceptance
+
+### Approved Policy And Safe Preparation
+
+- The 2026-12-12 approval supersedes dense-only retrieval with native Qdrant dense/BM25/RRF. Models, 768-dimensional space, 512/64 chunks, public API, trusted DTO, final K8/K12 and canonical lifecycle remain unchanged. The RAG skill owns exact index and query parameters.
+- Use this section's `--hybrid-proof` / `--hybrid-review` commands for the current retrieval baseline. Earlier combined/semantic/numeric command examples preserve historical dense-only investigations; their dense-ranking diagnostic assertions are not a current hybrid reproduction procedure. Do not spend provider quota rerunning those old comparisons against fused results.
+- Follow the combined preflight, baseline, preservation and process-local setup instructions above. Obtain a fresh target/key/privacy/budget/fault/cleanup gate before every new runtime campaign; historical approval is not reusable authority.
+- Inspect actual containers and ports first. Reuse only approved Scope infrastructure; never reset a nonempty acceptance namespace. Record initial running/stopped states and private/normal content/index digests before fixture writes. Keep keys, tokens and raw vectors out of logs.
+- Current local fixture workload: proof long TXT 30 chunks; final original eight-document corpus 41 chunks; native restart TXT one chunk. The second long upload verifies the adopted production path after the proof. No duplicate long-PDF or ingestion-fault corpus is required for this focused retrieval change.
+- Recorded campaign ceilings: 96 chunks, 96 document counts, 16 document embedding dispatches, 48 query counts, 144 query embedding attempts, 128 generation counts/recounts, 32 generations, 512000 counted input tokens, 262144 output/thinking tokens and USD 2. Recheck pricing and workload before a future gate; include retries and interrupted calls. Stop at the first applicable ceiling.
+
+### Additive Index And Existing Deployments
+
+- Run existing `db:setup` / `vector:setup` through the process-local isolated wrapper above. The new explicit vector setup adds a missing compatible native BM25 index over retained payload `text`; no re-embedding solely for this index. New startup is read-only and requires it.
+- Existing application deployments also need additive `vector:setup` before starting the new server, under their own approved target scope. This acceptance run does not authorize changes to normal application data/indexes.
+- A text index with incompatible tokenizer, token lengths, normalization or scoring fails closed. Do not delete/rebuild it automatically, upgrade Qdrant, create a fallback collection or change retrieval parameters to obtain a pass.
+- The proof can create the missing isolated text index or reuse its exact compatible definition. Leave it intact after cleanup; no index/database/collection/volume deletion.
+
+### Proof Before Conditional Adoption
+
+```powershell
+# From server/, only after fresh approval, readiness and current build:
+node --import tsx scripts/acceptanceRagStage02.mjs --hybrid-proof
+```
+
+- Actual native authentication and upload index all thirty long-TXT chunks through Gemini. For each unchanged M03 and H01–H04 diagnostic, reuse the same actual question embedding in memory to compare dense, native BM25 and fixed fused ranking. No generation call during proof.
+- Require M03's Z1 and Z800 passages in final fused eight, plus required passages for Z2/Z799, Z137/Z624 and Z10; native lexical Z1 must not match Z10 alone. Z801 is absent, but its answer abstention belongs to the later generation test.
+- Fixed candidate depth is 32 per file branch; BM25 k=1.2/b=0.75; RRF k=2 with equal weights. No tuning after results. If proof fails, record it, clean ledger fixtures and stop adoption.
+- Inspect `fatal`, `hybridProofPassed`, every check, preservation and zero cleanup counts. A normal exit alone is insufficient. Use the actual completed proof filename in the next command; never edit/reset cumulative totals.
+
+### Full Production Regression
+
+```powershell
+# Example references the actual successful proof from this recorded campaign.
+# After proof passes and conditional production adoption/build/local tests pass:
+node --import tsx scripts/acceptanceRagStage02.mjs --hybrid-review --continue-ledger=a02-a03-mxjbsbax.json
+node --import tsx scripts/acceptanceNativeStage02.mjs
+```
+
+- Hybrid review refuses a missing/unclean/failed proof ledger and carries its provider usage forward. It repeats all original twenty questions on the final production code/prompt; additional H01–H04 and N01 plus two partial-answer diagnostics supplement the unchanged dataset.
+- Actual owner/active-pair filtering must hold on dense prefetch, lexical prefetch and final fusion in one SDK request. More-similar dense adversaries and higher-ranked lexical adversaries must lose before ranking; compare native filtered fusion order independently. Rejected canonical scopes must cause zero provider/vector dispatch.
+- Recheck exact eight-field citations against actual authorized metadata/stored chunks, first-use deduplication, physical/null pages, supported claims, all required passages, abstention and injection behavior. Inspect semantic records and manually review support; formatting differences such as thousands separators are not factual errors. Do not forgive missing/wrong values or fabricated provenance.
+- Controlled marker/error/EOF/120-second timeout, disconnect/admission release and concurrent-deletion tests use local provider transport faults with actual HTTP/query/retrieval/context; they do not induce extra paid generation failures. Record this distinction.
+- The native runner adds exactly one TXT chunk and five paid calls: document count/embedding, query count/embedding and generation input count. A controlled unpaid generation stream supplies provisional text, then an actual client disconnect proves abort, late-producer retirement and zero writes after closure through the response observer. It also verifies source/plain compiled entry points, restart persistence, deletion and zero expensive work on deleted-file Ask. Check remaining cumulative budget before launching and add actual usage to campaign totals; it is not a separate budget.
+- All query vectors are redacted recursively while preserving serialized prefetch/fusion/filter evidence. Ranking scores are fusion signals, not cosine or semantic confidence. No public multi-file endpoint or extra generation/retrieval framework.
+
+### Review, Cleanup And STOP
+
+- Preserve failed history and actual retests in CONTEXT. Do not promote A03 until all applicable independent A01–A18 / PLAN A03.01–A03.09 criteria pass, including full M03 factual support. A02 retains its independently verified scope; PLAN 01 remains incomplete pending A04.
+- Inspect each ledger's retained uncertainty; delete only ledger fixtures vector-first through application workflows where applicable. Remove synthetic sessions/users only after their documents/points are absent. Verify zero remaining fixtures, unchanged unrelated/private/index state, and stop only owned native/proxy processes.
+- Restore exact initial container states; preserve the empty acceptance namespaces and indexes. Capture final ports/identities/private digests and full deterministic regression. No Git mutation, frontend, application Docker images, A04 or PLAN 02.
+
+### Recorded Final Result
+
+- A02 and A03 are independently `IMPLEMENTED & VERIFIED` for approved native server scope. A03 A01–A18 and PLAN A03.01–A03.09 passed; P03–P06 passed within that scope. A04 prerequisite is satisfied; A04 is not started. PLAN 01 remains `NOT YET BUILT`.
+- Successful proof ledger `a02-a03-mxjbsbax.json`; final hybrid ledger `a02-a03-mxjc6q64.json`; native ledger `a02-a03-native-mxjcf7oi.json` under ignored `.stage01/`. Raw literal text flags on comma-formatted M03/H01/H03 values remain unchanged; manually reviewed values/provenance pass. Full original dataset: 20 PASS; all-required Hit@8 13/13, multi-passage 3/3, abstentions 7/7, injection 3/3. This sample does not establish universal retrieval or injection immunity.
+- Actual campaign: 72 chunks; 229 paid HTTP dispatches, all 200; nine controlled generation streams did not reach Gemini. Counts: document 72, document embeddings 12, query counts/embeddings 41 each, generation counts 36, generations 27. Counted input 102432; generation prompts 54517, visible 697, thinking 5178. Estimated USD 0.06933, or USD 0.14615 if every count were additionally charged at generation input rate; invoice not audited. All approved ceilings respected; campaign approval is now closed.
+- Twenty-case TTFT min/median/max: 2811/3243.5/6184 ms; total: 2824/3408.5/6186 ms. M03: 2948/3052 ms; Z1=1000, Z800=1799 with stored evidence. Local indexing/query workload and observer overhead limit benchmark interpretation.
+- Final deterministic checks passed: 386 tests / 21 files, typecheck, build, source/compiled imports (245 relative imports), formatting and whitespace. Existing Node 26 exception and Windows tsx procedure apply; Node 24/Linux/browser/packaged acceptance was not newly executed.
+- Every ledger and final snapshot confirms zero fixture users/sessions/files/points, no retained uncertainty, unchanged normal content/index/private-file digests, no owned listener/process and exact initially stopped containers restored. Empty isolated collections/indexes remain; normal application index was not changed.

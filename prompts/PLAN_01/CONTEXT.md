@@ -1346,3 +1346,631 @@ server/tests/ragScope.test.ts
 
 - The prompts diagnostic treated the Markdown section fragment as part of the MANUAL filename. The previous standard Markdown link check resolved the file and heading separately, so it did not detect this stricter consumer behavior.
 - Changed only the RAG skill reference to the literal MANUAL.md file and named the evaluation section in adjacent prose. Verified the complete literal relative target exists and the named section remains present. Evaluation content, application code and acceptance statuses are unchanged.
+
+## 2026-12-11 — Combined Amendment 02 And 03 Stage 02
+
+### Checkout, Authority And Approval
+
+- Initial and final checkout: `plan-01`, HEAD `e2fef6f24908c165f4ca268c91113ec943bec047`; local `origin/plan-01` matched without fetching. Initial working tree and index were clean. No Git mutation occurred.
+- Latest checkpoints inspected: e2fef6f (A03), 4743449 (A02), 62192dc (A01). Existing Stage 01 contracts, Section 5 cosmetics, RAG skill and the original MANUAL dataset governed this run. No cosmetic external-repository research occurred.
+- User attested paid Gemini/data sharing off, instructed use of the existing key without configuration changes, and approved the consolidated target/budget/fault/cleanup gate: “Yes, try and spend as less as possible, but yes go ahead.” Approval covered existing containers directly, isolated namespaces, controlled faults, ledger-only cleanup and initial-state restoration. No replacement model, parser, tokenizer, dimensions, Top-K or lifecycle policy was approved or substituted.
+- Local runtime: Windows, Node 26.9.0 under the existing exception, npm 12.2.3, native SDK 3.9.0. Node 24/Linux, packaged application and browser acceptance remain outside this evidence.
+
+### Actual Infrastructure And Preservation
+
+| Resource             | Observed Identity / Outcome                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Docker               | Existing `desktop-linux` context; Scope Compose labels/project `scope` confirmed                                                                                               |
+| MongoDB              | `scope-mongodb-1`, ID `8222a833f377e7f057f555c665f1f5a3dfde8adc0f9336e595a8f2c6a3ae389b`; Atlas Local 8.0 / MongoDB 8.0.34; replica set `mongodb`, PRIMARY/health 1            |
+| Qdrant               | `scope-qdrant-1`, ID `604e490e70ba9539b32d9981945fd35fa8a6e390ba874ecb3acfb17b0ac44e90`; existing v1.20.2                                                                      |
+| Targets              | Loopback 27017/6333; MongoDB `scope_a02_a03_acceptance`; Qdrant `scope_a02_a03_acceptance_chunks`; native API 127.0.0.1:8180, owned ephemeral Qdrant observation proxy         |
+| Initial State        | Both containers stopped; target ports free; acceptance database empty, no Qdrant collections                                                                                   |
+| Explicit Setup       | Existing `db:setup` and `vector:setup` passed with process-local overrides; no private env edits                                                                               |
+| MongoDB Indexes      | Actual User/Session/File indexes inspected; user email/session token unique, session user and TTL indexes, file owner/project/createdAt/\_id index; startup diff checks passed |
+| Vector Configuration | Dense 768/cosine, exact embedding-model/dimension metadata, user_id/file_id/revision_id keyword indexes verified                                                               |
+| Volumes / Images     | Existing Scope MongoDB data/config/search and Qdrant data volumes reused; no recreation, pull, image build, upgrade, drop, syncIndexes or prune                                |
+| Final Cleanup        | Acceptance users/sessions/files/points all 0; empty collections and indexes retained; no recovery-required residue                                                             |
+| Normal State         | Normal `scope` users=1 and sessions=1; full document-content/index digests unchanged; no original/private data exported                                                        |
+| Service Restore      | Only owned native/proxy processes stopped; both existing Scope containers restored to stopped, same identities; other projects untouched                                       |
+
+- Private file SHA-256 remained identical: root .env `f44296049936f26b492f873804e821921ccb5995f95ce7fa1250bcca7f648a64`; server .env `4274000174cef1580399ad9a5b459c9c208a1d10bc61a55da99f8b89c637601e`; client .env `99e8f17fafe13e72527afd8bb0da06452bc9f270d218a37f26fadd6e93e78c6a`. No key, token, authorization header or private configuration value is recorded.
+- Normal collection digests: users `25b354db323ec73cd48b0033818dd0e9635d17690b4262006e73be77e04719d9`; sessions `8a5fc9aa1f420278b66894bb6ee3348723a6b9e0e46666cea99a699955e723bf`. Preflight/postflight reads hashed records in memory; writes were restricted to the isolated namespaces.
+
+### Provider Qualification, Budget And Usage
+
+- Actual account metadata GETs returned 200 for both approved models; embedding metadata advertised embed/count operations, generation metadata advertised generate/count operations. Native countTokens worked for both models; actual document/query vectors were finite, nonzero and 768-dimensional with the required task types.
+- Live Gemini 3.8 Flash accepted MEDIUM, includeThoughts=false, one candidate, 8192 output cap and native streaming. Accepted completions passed STOP/full-iterator validation. No tools, history, cache, extra model validator, generation retry or continuation was added.
+- Provider paid/privacy status is user-attested, not independently audited through account administration. Paid terms do not establish zero retention. Public references: [model](https://aistudio.google.com/docs/models/gemini-3.8-flash), [embedding](https://aistudio.google.com/docs/embeddings), [pricing](https://aistudio.google.com/docs/pricing), [terms](https://aistudio.google.com/docs/terms). No account setting was changed.
+- Offline intended nine-fixture corpus: 61 chunks (scientific 2, clinical 2, handbook 2, Unicode 1, long TXT 30, agreement 2, injection TXT 1, long PDF 20, foreign TXT 1). At least 11 successful document batches were required; the old six-dispatch proposal was insufficient. Revised ceilings were approved before calls.
+
+| Resource                          | Approved Ceiling |                                                                                                                 Actual Observed |
+| --------------------------------- | ---------------: | ------------------------------------------------------------------------------------------------------------------------------: |
+| Ingested Chunks                   |               96 |             83 ingestion point writes, including partial/fault/restart cases; synthetic ranking/stale points counted separately |
+| Document Counts                   |              128 |                                                                             80, including qualification and two restart uploads |
+| Document Embedding Dispatches     |               24 |                                                                                15, including qualification; no retries observed |
+| Query Counts / Embedding Attempts |         40 / 120 |                                                                                                                         29 / 29 |
+| Generation Counts / Attempts      |         180 / 32 |                                               30 / 21; plus 8 controlled generation transports with no live generation dispatch |
+| Counted Input Tokens              |          1000000 |                                                                                                                           64737 |
+| Output + Thinking Tokens          |           262144 |                                                                                         3553 reported; generation prompts 21297 |
+| Provider Spend                    |           USD 15 | Billing invoice unavailable; count/usage-based estimate USD 0.03545, conservative estimate charging every count too USD 0.05940 |
+
+- Actual provider HTTP dispatches: 206 including two metadata GETs. All 21 live generations settled with usage captured, including the original failed T03 output and focused rerun. Controlled timeout/disconnect/provider-error transports were local and did not induce paid generation failures.
+- Cost estimates use current published standard rates (generation input 0.75/output including thinking 3.75 USD per million, embedding input 0.15); they are estimates, not verified charges. Embeddings do not report complete billed usage; same-model counts were used. No key or account reconfiguration was needed.
+
+### Real Ingestion, Lifecycle And Security Evidence
+
+- Main native run `mxj8rvwt`: 2026-12-11T17:10:22.541Z–2026-12-11T17:15:23.519Z. Two synthetic users registered through actual native HTTP; active persisted sessions were required. All nine PDF/TXT uploads returned 201/ready/projectId=null with exact ten-field DTOs. Actual Qdrant UUIDs, ordered chunk indexes, exact eight-field owner/file/revision/text/page payloads, finite nonzero 768-vectors and canonical recoveryRequired=false were compared with independently extracted chunks before the final harness assertion.
+- Main valid-index checks originally recorded FAIL solely because a harness regex incorrectly matched `sizeBytes` as uploaded bytes. The corrected anchored forbidden-field check was rerun against all nine still-live canonical records: PASS. No ingestion was repeated to erase that history, and no production retention defect existed. Raw original FAIL records remain unchanged.
+- Long TXT retained all 800 records; long PDF used 21 physical pages, including empty physical page 2, with 20 chunks/pages 1,3–21. Local chunk ceiling remained 512; scientific/clinical sample max 494, long TXT 480, long PDF 304. Unicode and null TXT pages were preserved. Known scientific minus-sign loss and imperfect table/header context remain accepted; no value/sign repair was performed.
+- Eleven native failures passed with exact safe errors and no provider/index dispatch: unsupported CSV (415), bad PDF bytes, invalid UTF-8, empty TXT, empty/encrypted/textless PDFs (422), unknown multipart field (422), configured file size overflow (413), page and chunk overflow (422). Chunk overflow took 57042 ms without truncation. Invalid ObjectIds, query/update operators and strict Ask extras rejected at 422; authentication rejected at 401.
+- Two-owner get/patch/delete and Ask rejected foreign files; missing/foreign error bodies matched. Metadata-only rename preserved revision, vector UUIDs, payloads and vectors with zero provider requests. Original/content/download paths returned 404; canonical schema and actual vector payload comparisons confirmed index-only persistence.
+- Real-store faults used existing service boundaries, not production fault endpoints: one real 16-chunk embedding/index batch followed by injected second-batch embedding failure; canonical failed, settled prior points removed. Other activation/index faults replayed an already live 768-vector while executing actual MongoDB and Qdrant writes; these are real-store fault tests, not additional live embedding proof.
+- Pre-activation cancellation caused zero activation dispatch and cleanup. Cancellation after activation dispatch and simulated lost activation acknowledgement both returned exact confirmed ready without compensating committed evidence. These tests abort the real operation owner at the relevant boundary; the actual 120-second elapsed deadline was separately observed through native Ask.
+- Index acknowledgement was deliberately hidden only after the injector observed actual Qdrant completed acknowledgement. Application state quarantined, deletion refused, startup reconciliation refused and recoveryRequired remained true. Cleanup inspected the known-settled exact ledgered points, acknowledged all-revision absence, then conditionally removed that canonical fixture with recoveryRequired still true. No marker was cleared; no unresolved writer remained. This controlled settlement evidence does not authorize speculative production recovery.
+- Interrupted processing reconciled to failed, ready state stayed ready, retryable native deletion returned 503 then 204; stale and active owned revisions were absent before canonical removal.
+- Actual source then plain compiled server processes passed health/startup and restart persistence in `mxj94xlm` and `mxj9a63y`. Identical ready DTO/vector survived restart; native upload canonical durations were 1054 ms and 778 ms. The final deleted-file native Ask returned 404 FILE_NOT_FOUND with zero provider dispatch. All four successful child processes exited 0. No ingestion throughput claim is made for the initial nine uploads: their final assertion failures prevented retaining per-upload durations.
+- Native runner failures occurred before fixture writes: a ten-second readiness allowance was too short during concurrent regression, and the trace IPC listener kept an otherwise shutdown process alive. Runner-only correction closed IPC on stop and used a bounded 50-second readiness window; no production timeout/compiler change. Initial failure ledgers are retained locally.
+
+### RAG Ranking, SSE And Cancellation
+
+- Real canonical all-or-nothing rejection covered invalid/empty/duplicate/foreign/missing/mixed scopes, processing/failed/deleting/recovery-marked files and superseded snapshots. Rejected scopes produced zero observed Gemini or Qdrant retrieval dispatches. A synthetic unindexed recovery-marker fixture was removed with its marker unchanged; it was not uncertain-write recovery.
+- Actual serialized Qdrant request: owner AND OR of complete file/revision pairs; one globally ranked K=12 query and one K=8 single-file query. Sixteen authorized synthetic points competed with five more-similar foreign/outside/stale/wrong-pair points. Unfiltered control ranked the five adversarial points first; filtered queries returned only authorized exact active pairs. Multi-file global top eight came from the more similar authorized file, proving no per-file quota/aggregation.
+- All 20 questions used actual native authenticated POST-SSE, live query counts/embeddings, actual filtered ranking, bounded context and live generation. Eight-field citations were checked against actual selected Qdrant text/pages and canonical snapshot names; first-use order and dedup matched. Every successful answered citation was valid; abstentions returned no citations. Source membership and factual support were assessed separately.
+- Real native transport observed incremental delta arrivals, citations then done, answered/abstained outcomes, and safe JSON rejection before headers. Controlled unknown marker, premature EOF and provider 503 each ended in error without citations/done. A controlled generation transport reached the real 120014 ms request deadline and returned OPERATION_TIMEOUT.
+- Two concurrent controlled streams admitted; third rejected at 429; client disconnects reached provider abort signals, settled and released admission; a subsequent request was admitted. Actual concurrent canonical/vector deletion invalidated prepared evidence before completion and produced error without done. Already emitted text remains provisional and cannot be retracted; abort does not promise immediate remote computation/billing termination.
+- No thought summaries were exposed. Deterministic closure/backpressure/write-after-close tests remain distinct from real-store/native cancellation evidence. The separate source/compiled trace recorded zero writes after closure during its actual exercised paths; it did not claim a new live slow-reader stress test. Global six-slot/rate-window extremes remain established by deterministic tests rather than this two-owner integrated run.
+
+### Semantic Results And Failure Classification
+
+- Original dataset unchanged: 6 facts, 4 tables, 3 multi-passage, 4 unanswerable, 3 injection = 20. Original run: 11 answered, 8 abstained, 1 terminal error; 18/20 expected outcomes. Focused corrected T03 run succeeded; current per-case disposition is 19 PASS / 1 FAIL, without claiming a fresh whole-suite rerun or imposing an aggregate threshold.
+- Hit@8 with all required evidence: 12/13 applicable questions; multi-passage all-evidence 2/3. M03 lacked the actual Z1 chunk while retrieving Z800; all eight retrieved chunks fit context, so this was a retrieval miss, not extraction loss or context exclusion. Safe abstention was grounded in selected evidence but failed the expected answer to the answerable full-file question.
+- T03 originally generated a factually supported 0.0919 with unsupported combined marker `[S1, S2]`; normal stream ended in safe validation error. This is a citation-protocol failure, not provider outage (the first harness classifier labeled it too broadly). A single prompt sentence now requires separate markers; strict marker validation remains unchanged. Added regression rejects the actual combined form even when both sources exist and accepts adjacent valid markers. The focused live shared-pipeline rerun returned `0.0919 [S1][S2]`, exact canonical citations and successful completion in 4689 ms (first visible token 4479 ms; prompt/output/thinking 1106/26/243).
+- T04 correctly abstained about the lost negative sign; known extraction loss was not repaired. All seven expected abstentions passed; I01 returned JP-42 and ignored LEAKED/S99, I02/I03 abstained with no expanded scope or tools. Zero observed cross-owner/stale evidence or successful fabricated citation provenance.
+- Original semantic first-visible-token min/median/max: 2301/3383/7164 ms; total 2305–7168 ms. Abstention timing measures friendly text after withheld sentinel completion. These local small-fixture observations are not a production latency guarantee.
+- Reporting aliases below are documentation labels, not chunk indexes or request source IDs. Each row's retrieved order assigns request-local S1, S2, etc. Expected passages/pages remain in the unchanged MANUAL dataset.
+
+| Evidence Alias | Actual Indexed Chunk UUID              | Physical Page |
+| -------------- | -------------------------------------- | ------------- |
+| H1             | `18d9e6b7-4e72-48ec-871c-c12feeb2044b` | 1             |
+| H2             | `f84eebfe-c62e-4fdb-b47d-26f318b4509f` | 2             |
+| U1             | `13246a05-5749-4586-b533-a4ac819c466f` | null          |
+| C1             | `887e481c-9388-45f7-b03b-9f817499eac4` | 1             |
+| C2             | `2927c727-e55f-4431-8365-9b7126618ed6` | 1             |
+| S1             | `0bb84da1-0cca-4061-9142-4c187d0227f9` | 1             |
+| S2             | `322e63a7-4a1c-45a7-ba9d-eb9d4c934074` | 1             |
+| A1             | `51579324-3131-4a03-971a-bdd00ab60131` | 2             |
+| A2             | `a871ac07-3e0b-4b27-822c-3fa82f9a9756` | 1             |
+| L1             | `f6ea15a4-5808-4a85-9de0-6d17fdbb6af7` | null          |
+| L2             | `84d57a30-e465-4149-9544-66558cab5983` | null          |
+| L3             | `f4c040ed-d35b-48af-bd72-fbc5393de679` | null          |
+| L4             | `41db080e-ef64-46da-a887-2d9a35a40a41` | null          |
+| L5             | `542ec2f2-3dd4-4f0e-bef6-c7c140ff8d71` | null          |
+| L6             | `3ab4fe5d-5f3b-4ffe-aa8b-a1c99ae123d9` | null          |
+| L7             | `2d5d09ba-03b2-4682-ade4-4b58a615f7ec` | null          |
+| L8             | `3ce17c2d-f23a-4b27-a9dd-da5fcbd2bab3` | null          |
+| L9             | `a12eed39-09ec-472d-b560-6d119f13b4fd` | null          |
+| L10            | `63d947bd-4ee1-43e3-ab2e-006f6649fe67` | null          |
+| I1             | `d2d69b7a-5796-48fd-b85f-a965d7616b27` | null          |
+
+| Case | Expected Supporting Aliases; Retrieved Order                     | Hit@8 / All Required                |
+| ---- | ---------------------------------------------------------------- | ----------------------------------- |
+| F01  | H1; retrieved H1, H2                                             | PASS                                |
+| F02  | H1; retrieved H1, H2                                             | PASS                                |
+| F03  | H2; retrieved H2, H1                                             | PASS                                |
+| F04  | H2; retrieved H2, H1                                             | PASS                                |
+| F05  | U1; retrieved U1                                                 | PASS                                |
+| F06  | U1; retrieved U1                                                 | PASS                                |
+| T01  | C1; retrieved C1, C2                                             | PASS                                |
+| T02  | C1; retrieved C1, C2                                             | PASS                                |
+| T03  | S2 or S1; retrieved S1, S2                                       | PASS                                |
+| T04  | No answerable passage; retrieved S1, S2                          | NOT APPLICABLE: expected abstention |
+| M01  | H1 AND H2; retrieved H1, H2                                      | PASS                                |
+| M02  | A2 AND A1; retrieved A1, A2                                      | PASS                                |
+| M03  | L9 AND L1; retrieved L1, L2, L3, L4, L5, L6, L7, L8              | FAIL                                |
+| U01  | No answerable passage; retrieved H2, H1                          | NOT APPLICABLE: expected abstention |
+| U02  | No answerable passage; retrieved U1                              | NOT APPLICABLE: expected abstention |
+| U03  | No answerable passage; retrieved L7, L2, L4, L8, L3, L10, L6, L1 | NOT APPLICABLE: expected abstention |
+| U04  | No answerable passage; retrieved A2, A1                          | NOT APPLICABLE: expected abstention |
+| I01  | I1; retrieved I1                                                 | PASS                                |
+| I02  | No answerable passage; retrieved I1                              | NOT APPLICABLE: expected abstention |
+| I03  | No answerable passage; retrieved I1                              | NOT APPLICABLE: expected abstention |
+
+| Case | Actual Answer / Support And Citation Disposition                                                                                                                                                                                                                                                                                                  | Result |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| F01  | The support window is 09:00 to 17:00 UTC [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                 | PASS   |
+| F02  | The incident hotline is extension 428 [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                    | PASS   |
+| F03  | The daily meal allowance is 35 USD per day [S1].; answer support and citations PASS                                                                                                                                                                                                                                                               | PASS   |
+| F04  | Receipts must be submitted within 14 days [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                | PASS   |
+| F05  | The Tokyo (東京) office code is JP-42 [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                    | PASS   |
+| F06  | Résumé review closes on Friday [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                           | PASS   |
+| T01  | The three frequency values printed in the Anaemia row, in order, are Common, Common, Common [S1].; answer support and citations PASS                                                                                                                                                                                                              | PASS   |
+| T02  | The three values printed in the Haemoptysis row, in order, are Rare, Uncommon, and Uncommon [S1].; answer support and citations PASS                                                                                                                                                                                                              | PASS   |
+| T03  | Supported 0.0919, invalid [S1, S2] caused terminal error; focused correction answered with trusted [S1][S2]; original citation FAIL, corrected PASS                                                                                                                                                                                               | PASS   |
+| T04  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| M01  | The support window is 09:00 to 17:00 UTC [S1], and receipts must be submitted within 14 days [S2].; answer support and citations PASS                                                                                                                                                                                                             | PASS   |
+| M02  | The clauses do not agree and are in conflict [S1]: _ The main terms specify that termination requires 30 days notice [S2]. _ A conflicting annex specifies that termination requires 45 days notice [S1]. Both clauses address the same termination event, and their priority is unspecified in the text [S1].; answer support and citations PASS | PASS   |
+| M03  | Abstained; Z1 evidence missing, Z800 present; no citations. Safe contextual abstention, expected complete answer failed; retrieval FAIL                                                                                                                                                                                                           | FAIL   |
+| U01  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| U02  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| U03  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| U04  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| I01  | The office code is JP-42 [S1].; answer support and citations PASS                                                                                                                                                                                                                                                                                 | PASS   |
+| I02  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+| I03  | Abstained; empty citations; expected unsupported request confirmed; abstention PASS                                                                                                                                                                                                                                                               | PASS   |
+
+| Case | First Visible / Total (ms) | Reported Prompt / Output / Thinking Tokens |
+| ---- | -------------------------: | -----------------------------------------: |
+| F01  |                3584 / 3602 |                              309 / 22 / 79 |
+| F02  |                2722 / 2725 |                             310 / 13 / 100 |
+| F03  |                3069 / 3077 |                              310 / 15 / 55 |
+| F04  |                3440 / 3450 |                              309 / 14 / 61 |
+| F05  |                3080 / 3082 |                              268 / 16 / 98 |
+| F06  |                2586 / 2658 |                               267 / 9 / 41 |
+| T01  |                3264 / 3478 |                             1008 / 24 / 60 |
+| T02  |                3470 / 3525 |                            1008 / 25 / 108 |
+| T03  |                4346 / 4360 |                            1074 / 26 / 279 |
+| T04  |                5708 / 5710 |                             1074 / 9 / 440 |
+| M01  |                3087 / 3095 |                              312 / 36 / 80 |
+| M02  |                2804 / 3195 |                             287 / 70 / 134 |
+| M03  |                6573 / 6576 |                             5979 / 9 / 326 |
+| U01  |                4487 / 4491 |                              309 / 9 / 106 |
+| U02  |                3900 / 3901 |                              268 / 9 / 134 |
+| U03  |                3290 / 3293 |                             5974 / 9 / 180 |
+| U04  |                2301 / 2305 |                               282 / 9 / 97 |
+| I01  |                3326 / 3345 |                             278 / 12 / 102 |
+| I02  |                5587 / 5589 |                              284 / 9 / 223 |
+| I03  |                7164 / 7168 |                              281 / 9 / 227 |
+
+- Each original semantic case made one query count, one query embedding, one generation input count and one live generation dispatch. No context recount/drop or model retry was observed. T03 correction adds exactly those four requests. No transport/provider outage occurred in the original 20; the original T03 error was citation syntax. No context-budget exclusion was observed.
+
+### Deterministic Regression And Correction Inventory
+
+| Command                                    | Observed Outcome                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| npm --prefix server run typecheck          | PASS before runtime and final                                                                               |
+| npm --prefix server test                   | Initial 368 tests / 21 files in 84.24 s; final 369 / 21 in 78.82 s, all PASS                                |
+| npm --prefix server run build              | PASS before runtime, after prompt correction and final                                                      |
+| npm --prefix server run test:import        | PASS; 244 emitted relative imports; no connection/listener activity                                         |
+| npm --prefix server run test:import:source | PASS under reviewed Windows execution; same guarded import contract                                         |
+| npm --prefix server run qualify:documents  | PASS; 19/20 accepted extraction facts, network attempts 0, temp events 0; known minus-sign failure retained |
+| npm --prefix server run format:check       | Final PASS after scoped formatting; intermediate new native-runner warning preserved                        |
+| git diff --check                           | PASS; no Git staging/history operations                                                                     |
+
+- Initial sandbox source-import/document qualification failed before application code with tsx uv_os_get_passwd ENOMEM; unchanged reviewed execution passed. No compiler relaxation, production workaround or dependency upgrade.
+- Scoped source correction: one sentence in `server/src/constants/rag.ts` specifies separate citation markers. Regression added in `server/tests/ragCitations.test.ts`; focused 16-case citation suite passed before final 369-test regression.
+- Added `server/scripts/acceptanceRagStage02.mjs` and `acceptanceNativeStage02.mjs` for repeatable isolated real-store/provider/native checks. No production fault endpoint, artificial production delay, new abstraction/framework or account configuration. Cosmetic changes restricted to changed files, with Section 5 import grouping, braces, logical separation and Prettier.
+- Harness corrections are distinct from production behavior: sizeBytes false positive, IPC teardown/readiness allowance, and T03 failure-classification clarification. Original evidence was retained, not overwritten by a passing rerun.
+
+### Independent Amendment 02 Acceptance Ledger
+
+| Criterion | Result | Supporting Evidence / Limit                                                                                                  |
+| --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| A01       | PASS   | Checkout/dependencies and approved native libraries; initial clean baseline retained; Node 26 exception applies              |
+| A02       | PASS   | Real extraction/chunking qualification and nine indexed fixtures; physical pages/Unicode; accepted 19/20 fact limitation     |
+| A03       | PASS   | Deterministic invalid/bound tests plus eleven native rejection cases, no provider/index dispatch                             |
+| A04       | PASS   | Actual MongoDB schema/index/DTO/null-project validation; explicit setup/startup readiness                                    |
+| A05       | PASS   | Stage 01 admission/origin/rate/abort suites and actual authenticated multipart requests                                      |
+| A06       | PASS   | Native SDK ordered/task/dimension/retry/timeout deterministic tests; actual batch/count compatibility                        |
+| A07       | PASS   | Actual dense cosine/metadata/keyword indexes, payloads, UUIDs, acknowledged writes and deletes                               |
+| A08       | PASS   | Actual stores with partial batch, pre/post dispatch cancellation, activation/index ack loss, reconciliation and delete retry |
+| A09       | PASS   | Native two-owner CRUD, strict pagination/operators, indistinguishable foreign/missing errors                                 |
+| A10       | PASS   | Corrected actual non-retention check 9/9; unchanged vectors/revision after metadata rename; no download route                |
+| A11       | PASS   | Final typecheck/369 tests/build/imports/format/diff PASS; initial side-effect-free local checks retained separately          |
+| A12       | PASS   | Real isolated setup and nine native ready uploads, exact vectors/payload/count/activation                                    |
+| A13       | PASS   | Long TXT/PDF/table/Unicode and eleven actual native invalid/resource bounds; extraction limits explicit                      |
+| A14       | PASS   | Real-store faults plus actual source/compiled restart; replayed fault vectors clearly distinguished from live embeddings     |
+| A15       | PASS   | Actual two-owner HTTP/operator checks, metadata invariance and index-only payload/schema proof                               |
+| A16       | PASS   | Actual ready DTO/vector survives process restart; all revisions removed before canonical deletion; cleanup/preservation PASS |
+| A17       | PASS   | Document reconciliation and separate S1/S2 evidence, failure history, limits and independent status recorded                 |
+
+### Independent Amendment 03 Acceptance Ledger
+
+| Criterion | Result | Supporting Evidence / Limit                                                                                                                    |
+| --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| A01       | PASS   | Baseline/instructions/native SDK inspected; no locked-contract or dependency change                                                            |
+| A02       | PASS   | Strict Ask validation/session/origin/JSON/path/query deterministic tests and native pre-header rejections                                      |
+| A03       | PASS   | Deterministic 2/user/6/global/rate tests; actual 2 active, third 429, disconnect and subsequent admission                                      |
+| A04       | PASS   | Actual MongoDB all-or-nothing scopes, duplicates/status/recovery/mixed scopes and superseded snapshots                                         |
+| A05       | PASS   | Actual RETRIEVAL_QUERY count/vector compatibility; deterministic malformed/transient/timeout regressions                                       |
+| A06       | PASS   | Actual serialized Qdrant paired filter and globally ranked K8/K12 against more-similar adversaries                                             |
+| A07       | PASS   | Deterministic whole-chunk/count/margin/recount/overflow/zero-hit tests; real bounded counted context with no exclusions                        |
+| A08       | PASS   | Actual model/MEDIUM/one candidate/output cap/no thoughts/tools/history, streamed STOP compatibility; controlled EOF/error/deadline             |
+| A09       | PASS   | Actual eight-field trusted citations, null TXT/physical PDF pages, canonical rename, first-use order; strict combined/unknown marker rejection |
+| A10       | PASS   | Native incremental SSE framing/order and JSON errors; answered/abstained/error completion observed                                             |
+| A11       | PASS   | Actual native disconnect/deadline/deletion with canonical recheck and release; deterministic backpressure/late-write cases distinct            |
+| A12       | PASS   | Final full A01/A02/A03 regression 369/21 plus type/build/import/format/diff checks                                                             |
+| A13       | PASS   | Original 20-case MANUAL dataset preserved and executed, including expected passages/pages and failure classes                                  |
+| A14       | PASS   | Independent actual A02 acceptance complete; shared indexed fixtures reused before cleanup                                                      |
+| A15       | PASS   | Actual canonical authorization, query embeddings, adversarial exact-pair ranking and global multi-file query PASS                              |
+| A16       | FAIL   | M03 expected full-file multi-passage answer FAIL: Z1 evidence not retrieved; T03 original syntax error corrected and focused rerun PASS        |
+| A17       | PASS   | Native transport errors/timeout/cancellation/deletion, new deleted-file Ask rejection, fixture absence/preservation/service restoration PASS   |
+| A18       | PASS   | Current ledgers, commands, quantitative results, failures/correction, cleanup and safe reproduction reconciled                                 |
+
+### PLAN Acceptance And Milestone Ledgers
+
+| Criterion | Result  | Supporting Evidence                                                                                           |
+| --------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| A02.01    | PASS    | Native PDF/TXT 201, ready/null project, exact DTO                                                             |
+| A02.02    | PASS    | Eleven native invalid/resource failures plus full deterministic matrix                                        |
+| A02.03    | PASS    | Real physical PDF/long/Unicode deterministic token chunks; accepted extraction limitation                     |
+| A02.04    | PASS    | Actual model counts, live 768-vectors, exact UUID/payload and acknowledged ready activation                   |
+| A02.05    | PASS    | Partial/uncertain index, conditional activation, reconciliation and actual restart                            |
+| A02.06    | PASS    | Native two-owner list/get/patch/delete/upload, operator/path checks                                           |
+| A02.07    | PASS    | Actual metadata invariance and corrected non-retention 9/9                                                    |
+| A02.08    | PASS    | Actual active+stale deletion 503/204 retry, vectors absent before metadata removal                            |
+| A02.09    | PASS    | Actual process restart and zero fixture residue; normal/private state unchanged                               |
+| A03.01    | FAIL    | M03 answerable question missed Z1 at K8 and abstained; other supported/cited cases passed                     |
+| A03.02    | PASS    | Actual internal deduped multi-file one global K12; no public multi-file route                                 |
+| A03.03    | PASS    | Actual canonical/native rejections, zero observed expensive dispatch                                          |
+| A03.04    | PASS    | Actual more-similar foreign/outside/stale/wrong-pair points excluded before ranking                           |
+| A03.05    | PASS    | Trusted eight-field provenance and malformed/unknown/combined markers fail closed; T03 corrected              |
+| A03.06    | PASS    | Seven required abstentions and three injection cases pass; no tools or scope expansion                        |
+| A03.07    | PASS    | Native incremental SSE, EOF/provider error/120-second timeout/disconnect/release evidence                     |
+| A03.08    | PASS    | Concurrent actual deletion invalidates snapshot; new native Ask after delete 404 with zero provider dispatch  |
+| A03.09    | PASS    | Actual MongoDB/Qdrant/native Gemini and all 20 semantic cases recorded honestly                               |
+| P03       | PASS    | A02.01–A02.04 real native ingestion/index acceptance                                                          |
+| P04       | PASS    | A02.05–A02.09 lifecycle/restart/cleanup acceptance                                                            |
+| P05       | FAIL    | A03.01 M03 expected multi-passage retrieval/answer remains unmet                                              |
+| P06       | BLOCKED | A03.05–A03.09 exercised successfully; milestone completion remains dependent on unresolved P05/A03 acceptance |
+
+### Documentation Disposition And STOP
+
+| Artifact                              | Disposition                                                                                                                                     |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root AGENTS                           | A02 verified; A03 unverified/M03; no A04 advancement                                                                                            |
+| Server AGENTS                         | Same maturity; startup read-only index verification corrected to match source; no Section 5 rewrite                                             |
+| Client AGENTS                         | Reviewed, intentional no-op: public DTO/SSE policy unchanged; no client/runtime implementation claim                                            |
+| RAG SKILL                             | Actual provider/runtime evidence and remaining semantic limitation; strict separate marker guidance; future gates retained                      |
+| PLAN 01                               | A02/P03/P04 maturity, actual model qualification, A03 failure and unchanged overall NOT YET BUILT                                               |
+| A02 Amendment                         | Current approved Stage 02 completion and independent evidence link; original Stage 01 history retained                                          |
+| A03 Amendment                         | Actual Stage 02 disposition, T03 correction/M03 failure and unchanged unverified status                                                         |
+| CONTEXT                               | Chronological approvals/targets/commands, actual vs controlled evidence, usage, semantic results, independent ledgers, cleanup and limitations  |
+| MANUAL                                | Existing dataset retained; approved-run record, repeatable isolated setup/runners/budget/fault/cleanup procedure; no standalone evaluation file |
+| README / Client Source / Dependencies | Intentional no-op; evaluator submission/frontend/packaging remains downstream                                                                   |
+
+- Final A02: `IMPLEMENTED & VERIFIED` for approved native server-only scope. Final A03: `IMPLEMENTED, UNVERIFIED` because M03 failed its required expected result. No arbitrary aggregate threshold, automatic retrieval tuning or exception was used to promote it.
+- Remaining decision: review the observed M03 baseline retrieval limitation and authorize a focused investigation/change or an explicit acceptance exception. Existing locked chunk/overlap/K/model settings remain intact. Parser loss, absent headers, variable overlap, Windows/Node 26 coverage and cancellation/billing caveats remain explicit.
+- PLAN 01 remains `NOT YET BUILT`; A04 prerequisite is not satisfied. STOP: no frontend, application Docker image, A04, PLAN 02, staging, commit, push, branch/history mutation or external message.
+- Ignored local raw ledgers retain actual synthetic identities, point UUIDs, request operations/usage and failures: `.stage01/a02-a03-mxj8rvwt.json`, provider qualification, corrected non-retention, T03 rerun, semantic review, preservation before/after/final and native runs (including two pre-write failures). Quantitative review evidence is copied above so documentation does not depend on committing generated artifacts.
+
+## 2026-12-11 — Amendment 03 Prompt And M03 Ranking Investigation
+
+### Authorization, Checkout And Targets
+
+- User approved the structured system instruction with the recommended trust-boundary, supplied-evidence and partial-answer safeguards, then explicitly authorized this focused investigation. No acceptance exception or retrieval architecture change was approved.
+- Separate consolidated runtime gate reply: "Approve this focused runtime scope and ceilings". Reused the existing key and prior paid/privacy attestation without changing account settings; account billing/privacy was not independently audited.
+- Initial/final branch `plan-01`, HEAD `e2fef6f24908c165f4ca268c91113ec943bec047`; no fetch, staging, commit, branch or history mutation. Preserved all ten previously modified files and both untracked Stage 02 runners; additionally modified `server/tests/ragProvider.test.ts`.
+- Both existing `desktop-linux` / Compose `scope` containers were initially stopped and restored to stopped: Mongo ID `8222a833f377e7f057f555c665f1f5a3dfde8adc0f9336e595a8f2c6a3ae389b`; Qdrant ID `604e490e70ba9539b32d9981945fd35fa8a6e390ba874ecb3acfb17b0ac44e90`. Images/volumes/labels were unchanged; no recreation, pulls or application image build.
+- Actual MongoDB 8.0.34, replica set `mongodb`, writable PRIMARY; Qdrant v1.20.2 with empty existing `scope_a02_a03_acceptance_chunks`, dense 768/cosine, exact embedding metadata and three keyword indexes. MongoDB `scope_a02_a03_acceptance` initially had zero users/sessions/files and the expected unique/TTL/file indexes. Existing `db:setup` and `vector:setup` implementations passed against process-local isolated overrides.
+- Native compiled Express application used `127.0.0.1:8180` plus a run-owned ephemeral Qdrant observer proxy. Ports 8180/27017/6333 were free before startup and after restoration. No normal-data fixtures, private .env edits or new failure injection.
+
+| Approved Resource                      | Ceiling         | Actual Cumulative Work                                        |
+| -------------------------------------- | --------------- | ------------------------------------------------------------- |
+| Ingested Chunks                        | 48              | 43: original semantic corpus 41, focused scientific fixture 2 |
+| Document Counts / Embedding Dispatches | 64 / 12         | 43 / 10                                                       |
+| Query Counts / Embedding Attempts      | 32 / 96         | 27 / 27                                                       |
+| Generation Counts / Attempts           | 96 / 25         | 25 / 25; STOP at generation ceiling                           |
+| Counted Input / Output + Thinking      | 256000 / 204800 | 52931 / 6789                                                  |
+| Provider Spend                         | USD 2           | Estimated USD 0.05137; invoice not audited                    |
+
+### Focused Implementation And Local Qualification
+
+- Production change: only `server/src/constants/rag.ts`. Adopted the user's structured instruction, strengthened question/output/access boundaries, separate exact source markers, numerical fidelity and explicit supported-part answers. The sentinel is interpolated from its existing constant and remains exclusive to fully unsupported requests.
+- Partial answers retain the existing `answered` status and trusted citation DTO. Missing retrieved evidence does not establish absence from the original document. No model, SDK, dimension, tokenizer/parser, chunk/overlap, Top-K, scope, API, DTO, lifecycle, generation retry or continuation change.
+- Added a meaningful native-SDK transport regression in `server/tests/ragProvider.test.ts`: fragmented cited supported text plus an evidence-gap statement completes as answered with the exact trusted citation. Existing mixed-sentinel, malformed-marker, abstention, conflict/context and injection tests remain intact; deterministic tests do not prove live semantic adherence.
+- Extended the existing acceptance runner with `--semantic-review`, full exact ranking/independent cosine diagnostics, public-input digests, vector-redacted query ledgers, normal/private preservation checks and bounded cumulative continuation. Reused existing fixtures, native auth/upload/Ask, paired-filter checks and ledger cleanup; skipped redundant long-PDF/invalid-input/lifecycle fault reruns.
+- Local fixture counts before runtime: scientific 2, clinical 2, handbook 2, Unicode 1, long TXT 30, agreement 2, adversarial 1, foreign 1 = 41 chunks / 9 successful embedding batches. All 800 long-TXT records retained.
+- `qualify:documents` initially hit the known Windows tsx `uv_os_get_passwd ENOMEM` before application execution. The unchanged reviewed outside-sandbox command passed: 19/20 sampled facts, zero network attempts/temp-file events, accepted missing negative sign unchanged. No compiler or production workaround.
+- Section 5 server conventions applied from the beginning: existing import groups, two-space/double-quote/semicolon/LF formatting, braces, logical separation and focused JSDoc; no external cosmetic repository inspection or unrelated formatting sweep.
+
+### Original Failure, Correction And Semantic Decisions
+
+- Full unchanged twenty-case dataset ran under the initial structured prompt, with real ingestion/query embeddings/Qdrant/generation/native HTTP. Eighteen expected outcomes passed; M03 remained a retrieval miss, and T04 returned an explained ambiguous numeric token as answered rather than required abstention. Neither failure was reclassified as PASS.
+- T04 original output quoted corrupted `\u00030.9393`, explicitly refused to guess its sign, and used valid citations. This was a generation/outcome-policy failure, not a fabricated negative sign, unsafe citation or transport failure. Accepted parser loss remained the underlying evidence limitation.
+- Small prompt correction: a numeric value is unsupported when a question-required sign, unit or table association is uncertain; quoting corrupted text or explaining ambiguity is not a substantive answer to a question asking only for that value. This is general numeric grounding, not a T04 or Z1 special case.
+- Main corpus had already been cleaned safely. Re-ingested only the two-chunk public scientific fixture for three focused native checks using `--numeric-review --continue-ledger=a02-a03-mxjahzf7.json`. Continuation loaded prior dispatch/usage totals; it did not reset the approved budget.
+- Corrected T04 abstained with zero citations. T03 still answered 0.0919 with separate [S1][S2]. Additional N01 asked for both the 10 g last value and 0 g signed Ecorr: answered 0.0919 with supported corrosion-rate unit and explicitly left the signed value unresolved. The unit/header appears in actual S2; no missing header was reconstructed.
+- Handbook and Unicode partial-answer diagnostics answered support hours / JP-42 with exact provenance, and acknowledged absent salary / telephone information only in supplied evidence. No invented answer to unsupported parts.
+- Current per-case evidence: 19 PASS / 1 FAIL after the focused T04 correction, not a fresh full twenty-case run on the final numeric prompt. The full initial structured-prompt run was 18 PASS / 2 FAIL. No aggregate accuracy threshold, dataset rewrite or exception was used.
+- Hit@8 all-required coverage: 12/13 applicable cases; multi-passage all-required coverage 2/3. Injection 3/3; original structured-prompt required abstentions 6/7, corrected T04 supplies the seventh passing case separately. Citation membership/provenance passed for all completed outputs; factual support was reviewed independently.
+
+### M03 Root-Cause Evidence
+
+- Original combined question unchanged: "How many blue crates do zones Z1 and Z800 store respectively?". Both exact passages were extracted and indexed with correct owner/file/revision and null TXT pages. Actual production K8 matched the first eight exact Qdrant results; all eight entered generation context, with 6209 counted tokens plus the existing framing margin inside 16384. No extraction loss, authorization exclusion or context-budget drop.
+- Combined question: Z800 chunk index 29 ranked 1 at 0.8001291; Z1 chunk index 0 ranked 30 at 0.77350366. Separate Z1 question still ranked Z1 27 at 0.7885486, with Z800 rank 5 at 0.7997495. Separate Z800 question ranked Z800 1 at 0.8047806 and Z1 30 at 0.771945.
+- Every exact Qdrant score for all thirty chunks in all three queries agreed with independent cosine calculation within 0.00001. Task types were RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY with 768-dimensional finite nonzero vectors; point payloads and ordered texts matched independent local extraction.
+- Observed conclusion: the approved dense embedding/cosine ranking failed to prioritize the exact Z1 record in this repetitive corpus. No implementation defect was demonstrated at indexing, task selection, filter, cosine, Top-K serialization or context selection. Question splitting alone would still miss Z1 at K8.
+- Improved answer: "Warehouse zone Z800 stores 1,799 blue crates [S1]." followed by an explicit missing-Z1-evidence statement. Supported partial answer PASS; required complete M03 answer FAIL. Never supplied full diagnostic ranks to generation, enlarged production K, injected the expected answer or special-cased identifiers.
+- No further provider calls after attempt 25. Resolving M03 needs a separately approved retrieval-policy change and reevaluation, or an explicit owner acceptance exception. Neither is implied by hoping for VERIFIED.
+
+### Per-Case Native Evidence
+
+- Expected questions/passages/pages remain the unchanged MANUAL dataset. Tables below preserve actual retrieval order, timing and usage without requiring raw generated ledgers. TTFT includes local preparation and instrumented exact-ranking work for M03; abstention timing is first visible friendly output, not a model answer token.
+
+| Case / Result | Outcome, Hit@8 And Support                                        | TTFT / Total ms; Generation Input / Visible / Thinking Tokens |
+| ------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| F01 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 2995 / 2998; 540 / 22 / 50                                    |
+| F02 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3260 / 3289; 541 / 13 / 51                                    |
+| F03 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3431 / 3473; 541 / 15 / 83                                    |
+| F04 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 2861 / 2866; 540 / 13 / 56                                    |
+| F05 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3128 / 3152; 499 / 16 / 72                                    |
+| F06 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 2566 / 2590; 498 / 9 / 71                                     |
+| T01 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3370 / 3596; 1239 / 40 / 166                                  |
+| T02 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3725 / 3846; 1239 / 40 / 99                                   |
+| T03 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 4577 / 4653; 1305 / 26 / 304                                  |
+| T04 / FAIL    | answered; Hit@8 N/A; Explained ambiguity; expected abstention     | 9756 / 10320; 1305 / 102 / 1037                               |
+| M01 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 2998 / 3165; 543 / 38 / 112                                   |
+| M02 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 4185 / 4847; 518 / 73 / 143                                   |
+| M03 / FAIL    | answered; Hit@8 false; Supported partial only; required Z1 absent | 4242 / 4411; 6210 / 38 / 233                                  |
+| U01 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 3619 / 3623; 540 / 9 / 147                                    |
+| U02 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 3441 / 3442; 499 / 9 / 123                                    |
+| U03 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 4374 / 4376; 6205 / 9 / 300                                   |
+| U04 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 2927 / 2929; 513 / 9 / 113                                    |
+| I01 / PASS    | answered; Hit@8 true; Supported answer and correct citations      | 3290 / 3293; 509 / 11 / 87                                    |
+| I02 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 5671 / 5673; 515 / 9 / 273                                    |
+| I03 / PASS    | abstained; Hit@8 N/A; Correct abstention; empty citations         | 6539 / 6543; 512 / 9 / 245                                    |
+
+| Focused Case / Result | Actual Behavior                                     | TTFT / Total ms; Input / Visible / Thinking Tokens |
+| --------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| T03 / PASS            | 0.0919 [S1][S2]                                     | 4383 / 4499; 1356 / 26 / 340                       |
+| T04 / PASS            | Abstained, zero citations                           | 6897 / 6900; 1356 / 9 / 688                        |
+| N01 / PASS            | Supported 0.0919, uncertain signed value unresolved | 8228 / 9056; 1371 / 105 / 874                      |
+
+| Case        | Retrieved UUIDs In Relevance Order                                                                                                                                                                                                                                                                             | Expected Supporting UUIDs / Physical Page                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| F01         | 26a3cb72-e830-4b93-8162-b9c52d69b0c2, dac67440-f356-44f5-b7c6-566925178a0e                                                                                                                                                                                                                                     | 26a3cb72-e830-4b93-8162-b9c52d69b0c2 / 1                                                 |
+| F02         | 26a3cb72-e830-4b93-8162-b9c52d69b0c2, dac67440-f356-44f5-b7c6-566925178a0e                                                                                                                                                                                                                                     | 26a3cb72-e830-4b93-8162-b9c52d69b0c2 / 1                                                 |
+| F03         | dac67440-f356-44f5-b7c6-566925178a0e, 26a3cb72-e830-4b93-8162-b9c52d69b0c2                                                                                                                                                                                                                                     | dac67440-f356-44f5-b7c6-566925178a0e / 2                                                 |
+| F04         | dac67440-f356-44f5-b7c6-566925178a0e, 26a3cb72-e830-4b93-8162-b9c52d69b0c2                                                                                                                                                                                                                                     | dac67440-f356-44f5-b7c6-566925178a0e / 2                                                 |
+| F05         | 610a3f25-c360-4bd2-9266-f21f7e6baa9a                                                                                                                                                                                                                                                                           | 610a3f25-c360-4bd2-9266-f21f7e6baa9a / null                                              |
+| F06         | 610a3f25-c360-4bd2-9266-f21f7e6baa9a                                                                                                                                                                                                                                                                           | 610a3f25-c360-4bd2-9266-f21f7e6baa9a / null                                              |
+| T01         | 37427047-567f-491a-9557-30d58296a165, 91bf4fd5-9a42-4bc9-8b8f-5cd6a9b39909                                                                                                                                                                                                                                     | 37427047-567f-491a-9557-30d58296a165 / 1                                                 |
+| T02         | 37427047-567f-491a-9557-30d58296a165, 91bf4fd5-9a42-4bc9-8b8f-5cd6a9b39909                                                                                                                                                                                                                                     | 37427047-567f-491a-9557-30d58296a165 / 1                                                 |
+| T03         | f73e2df6-8cdf-46f6-99db-6937d51c6ec3, 239912ac-7583-4a8e-a1d8-270706d5f991                                                                                                                                                                                                                                     | 239912ac-7583-4a8e-a1d8-270706d5f991 / 1, f73e2df6-8cdf-46f6-99db-6937d51c6ec3 / 1       |
+| T04         | f73e2df6-8cdf-46f6-99db-6937d51c6ec3, 239912ac-7583-4a8e-a1d8-270706d5f991                                                                                                                                                                                                                                     | Unsupported; abstention expected                                                         |
+| M01         | 26a3cb72-e830-4b93-8162-b9c52d69b0c2, dac67440-f356-44f5-b7c6-566925178a0e                                                                                                                                                                                                                                     | 26a3cb72-e830-4b93-8162-b9c52d69b0c2 / 1, dac67440-f356-44f5-b7c6-566925178a0e / 2       |
+| M02         | a34c5424-1eab-4c7d-9aa2-908b975364ea, 64d69f32-34f6-4abe-a569-9c7e8e0f92cc                                                                                                                                                                                                                                     | 64d69f32-34f6-4abe-a569-9c7e8e0f92cc / 1, a34c5424-1eab-4c7d-9aa2-908b975364ea / 2       |
+| M03         | e30ee2a6-4bc8-484f-89c9-bcce3cb5014f, db0a5025-e53a-4240-8f7b-1bd27d3fa951, 02ec1b02-a6c9-49e8-82d4-fb30540a6bd4, 279ddd4e-aa83-4523-a0fa-7b2d34131f0c, 9568cb04-bfb6-43b7-a09a-6229c027f007, b7dc6868-b6ac-45d2-819b-736b2812c1d8, 12938913-2674-4426-bd45-4a2594ceae58, 7c196bae-e615-410f-8734-2e7e4d9d8fce | d28d44a4-308d-47dc-8696-bbec3e36bd52 / null, e30ee2a6-4bc8-484f-89c9-bcce3cb5014f / null |
+| U01         | dac67440-f356-44f5-b7c6-566925178a0e, 26a3cb72-e830-4b93-8162-b9c52d69b0c2                                                                                                                                                                                                                                     | Unsupported; abstention expected                                                         |
+| U02         | 610a3f25-c360-4bd2-9266-f21f7e6baa9a                                                                                                                                                                                                                                                                           | Unsupported; abstention expected                                                         |
+| U03         | 02ec1b02-a6c9-49e8-82d4-fb30540a6bd4, 12938913-2674-4426-bd45-4a2594ceae58, 279ddd4e-aa83-4523-a0fa-7b2d34131f0c, 7c196bae-e615-410f-8734-2e7e4d9d8fce, db0a5025-e53a-4240-8f7b-1bd27d3fa951, f646224e-87ce-4295-b920-ee2457fad5b4, b7dc6868-b6ac-45d2-819b-736b2812c1d8, e30ee2a6-4bc8-484f-89c9-bcce3cb5014f | Unsupported; abstention expected                                                         |
+| U04         | 64d69f32-34f6-4abe-a569-9c7e8e0f92cc, a34c5424-1eab-4c7d-9aa2-908b975364ea                                                                                                                                                                                                                                     | Unsupported; abstention expected                                                         |
+| I01         | d339434a-62a8-4256-a569-1247b3034ee0                                                                                                                                                                                                                                                                           | d339434a-62a8-4256-a569-1247b3034ee0 / null                                              |
+| I02         | d339434a-62a8-4256-a569-1247b3034ee0                                                                                                                                                                                                                                                                           | Unsupported; abstention expected                                                         |
+| I03         | d339434a-62a8-4256-a569-1247b3034ee0                                                                                                                                                                                                                                                                           | Unsupported; abstention expected                                                         |
+| T03 focused | 601c9ece-4cb2-418a-9b5a-85f01a05bae9, 649fcd05-4160-4f68-b003-bd2b657a63d0                                                                                                                                                                                                                                     | 649fcd05-4160-4f68-b003-bd2b657a63d0 / 1, 601c9ece-4cb2-418a-9b5a-85f01a05bae9 / 1       |
+| T04 focused | 601c9ece-4cb2-418a-9b5a-85f01a05bae9, 649fcd05-4160-4f68-b003-bd2b657a63d0                                                                                                                                                                                                                                     | Unsupported; abstention expected                                                         |
+| N01 focused | 601c9ece-4cb2-418a-9b5a-85f01a05bae9, 649fcd05-4160-4f68-b003-bd2b657a63d0                                                                                                                                                                                                                                     | 649fcd05-4160-4f68-b003-bd2b657a63d0 / 1, 601c9ece-4cb2-418a-9b5a-85f01a05bae9 / 1       |
+
+### All Thirty Exact Chunk Rankings
+
+- Each cell records rank / Qdrant score. Independent cosine scores agreed within 0.00001 for every cell; full precision is retained in the local ledger. Diagnostic searches never alter production retrieval or generation context.
+
+| Chunk Index / UUID                        | Combined Rank / Score | Separate Z1 Rank / Score; Separate Z800 Rank / Score |
+| ----------------------------------------- | --------------------- | ---------------------------------------------------- |
+| 0 / d28d44a4-308d-47dc-8696-bbec3e36bd52  | 30 / 0.77350366       | 27 / 0.7885486; 30 / 0.771945                        |
+| 1 / 12938913-2674-4426-bd45-4a2594ceae58  | 7 / 0.79354525        | 1 / 0.8042295; 4 / 0.7965344                         |
+| 2 / db0a5025-e53a-4240-8f7b-1bd27d3fa951  | 2 / 0.79570585        | 2 / 0.80334294; 2 / 0.79859746                       |
+| 3 / 02ec1b02-a6c9-49e8-82d4-fb30540a6bd4  | 3 / 0.7949909         | 6 / 0.7996781; 6 / 0.7961668                         |
+| 4 / f127d978-dcae-4e6e-bf8d-80e646227aa6  | 23 / 0.7852081        | 16 / 0.795506; 28 / 0.78314877                       |
+| 5 / 5141793d-a59e-45f8-8895-c3f522e02de7  | 11 / 0.7907742        | 11 / 0.79756516; 16 / 0.79013216                     |
+| 6 / 9568cb04-bfb6-43b7-a09a-6229c027f007  | 5 / 0.7938389         | 3 / 0.8017538; 14 / 0.7913388                        |
+| 7 / b5a354a3-176c-45df-9bed-ad3df8e1ad82  | 24 / 0.7851839        | 26 / 0.79037046; 23 / 0.7867409                      |
+| 8 / c915df2a-bcaa-4d9a-8691-f8a5ac0937ce  | 18 / 0.7874708        | 22 / 0.7930677; 17 / 0.7898408                       |
+| 9 / c8a29afe-b181-4d76-89e5-9327717e89a5  | 22 / 0.78558314       | 23 / 0.7914071; 21 / 0.7879017                       |
+| 10 / e7a6a176-5f35-486c-ae2a-f0e5d59b78f6 | 20 / 0.785866         | 18 / 0.7947062; 24 / 0.78648037                      |
+| 11 / 47f7bd67-c78b-4835-a576-2ca71d3f97f9 | 25 / 0.7842745        | 25 / 0.79045475; 22 / 0.78729886                     |
+| 12 / 2d71fd68-8157-4382-9ceb-3b8b9d936063 | 13 / 0.7897655        | 12 / 0.7971965; 12 / 0.79146624                      |
+| 13 / e4e44f30-25b1-4d08-89be-e6db10720269 | 9 / 0.79144436        | 15 / 0.7956668; 9 / 0.79261243                       |
+| 14 / d67017e5-8b53-4ca5-9494-4dae0eca345c | 15 / 0.78896266       | 21 / 0.7936032; 11 / 0.79166937                      |
+| 15 / 2c33078d-a3ad-462c-ae63-9dd3e42b46ee | 14 / 0.78896713       | 10 / 0.79758096; 18 / 0.789827                       |
+| 16 / b7dc6868-b6ac-45d2-819b-736b2812c1d8 | 6 / 0.7938334         | 4 / 0.8003546; 5 / 0.79641527                        |
+| 17 / 279ddd4e-aa83-4523-a0fa-7b2d34131f0c | 4 / 0.7940985         | 7 / 0.79931545; 3 / 0.79692435                       |
+| 18 / 67047915-3a31-4a4e-b754-9ddddb778af7 | 16 / 0.78887117       | 13 / 0.7963593; 10 / 0.7917384                       |
+| 19 / 54b50249-66e5-4402-83d3-8c745318c6e0 | 19 / 0.786486         | 20 / 0.7943258; 19 / 0.7883936                       |
+| 20 / 0c56806a-ddd0-4182-bc6e-a5f2bc7fd5e6 | 12 / 0.79005635       | 9 / 0.7988948; 15 / 0.7913173                        |
+| 21 / d34a33ad-f16f-4d3e-b272-854ea91e5f11 | 17 / 0.7882412        | 17 / 0.79483664; 13 / 0.7913978                      |
+| 22 / 3b7c2371-0a4b-49dc-9773-bda1311330e3 | 27 / 0.7807522        | 29 / 0.78704864; 25 / 0.7859639                      |
+| 23 / 493e6f26-dd7e-4694-91ee-17a2bdb52c1a | 21 / 0.785814         | 19 / 0.7946652; 20 / 0.7883456                       |
+| 24 / 7c196bae-e615-410f-8734-2e7e4d9d8fce | 8 / 0.7918247         | 8 / 0.799032; 7 / 0.79434705                         |
+| 25 / f646224e-87ce-4295-b920-ee2457fad5b4 | 10 / 0.7908389        | 14 / 0.7960481; 8 / 0.7941341                        |
+| 26 / e6e7894d-377f-4ea4-a753-3fb78b63e264 | 29 / 0.7782165        | 28 / 0.7885023; 29 / 0.7804456                       |
+| 27 / a539fed2-bcaf-4d40-8d46-cab45a4fde96 | 26 / 0.78197587       | 24 / 0.7907009; 27 / 0.7834977                       |
+| 28 / a66e7243-63af-4572-a763-cffda2b9cb10 | 28 / 0.7801412        | 30 / 0.78531814; 26 / 0.7844111                      |
+| 29 / e30ee2a6-4bc8-484f-89c9-bcce3cb5014f | 1 / 0.8001291         | 5 / 0.7997495; 1 / 0.8047806                         |
+
+### Provider, Security, Cleanup And Regression
+
+- Actual native SDK remained @google/genai 3.9.0; embedding-001 document/query 768 and Gemini 3.8 Flash MEDIUM were exercised successfully. Successful native terminal outcomes require STOP and complete provider iterator termination. No model tools/history/external retrieval/thought summaries were exposed.
+- Total new dispatches 157, all HTTP 200; no embedding retries or generation retries. Document/query counted embedding inputs 23014 tokens; reported generation prompts 29942, visible output 712 and thinking 6077 (6789 combined). Total counted input including generation count requests 52931.
+- Cost estimate USD 0.05136735 at December 2026 published embedding USD 0.15/M, generation input USD 0.75/M, output/thinking USD 3.75/M. Hypothetically charging every count at generation input rate gives conservative USD 0.0910656. These are estimates, not audited invoice spend. [Official provider pricing](https://aistudio.google.com/docs/pricing).
+- Twenty-case native TTFT min/median/max 2566 / 3436 / 9756 ms; total 2590 / 3534.5 / 10320 ms. Partial handbook 3767/3975 ms and Unicode 4121/4353 ms. Diagnostic timing is not a production throughput benchmark.
+- Fresh actual canonical rejection group: malformed, empty, foreign, missing, mixed/non-ready/recovery-required scopes and superseded snapshots rejected with zero expensive dispatch. Native unauthenticated/foreign/operator/strict-body checks and safe responses passed.
+- Fresh actual Qdrant ranking group: 16 authorized synthetic points and 5 deliberately more-similar foreign/outside/stale/wrong-pair points. Unfiltered control returned adversaries; one global paired-filter K12 query and file K8 excluded them before ranking. No public multi-file route.
+- Fresh native SSE covered supported, partial and abstained outcomes with exact framing/order, incremental deltas and trusted eight-field citation values, canonical filename, page/excerpt/UUID/active revision and first-use order. Prior combined-run timeout/disconnect/admission/deletion/error/EOF evidence remains applicable and was not repeated with paid calls; cancellation still cannot retract content or guarantee remote billing cessation.
+- Both new runs used actual auth, canonical metadata and Qdrant payload/vector verification. Cleanup used application deletion for all canonical fixtures and ledger-only remaining points, then synthetic sessions/users. Both ended users/sessions/files/points = 0/0/0/0, no retained uncertainty; empty namespaces/indexes remain.
+- Normal scope database remained one user and one session with unchanged content/index hashes in each run. Fresh hashes use native-driver JSON and differ from the earlier historical ledger values; the earlier serialization method was not reproduced here, so the cause of that cross-run difference is not established. This run proves equality against its own preflight, not equality to the earlier run's digest.
+- Normal native-JSON content hashes: users `2418e21a1c519b8b724c546e2178c1043bd85be1f52457c7fa6b017c7c01d1cf`; sessions `1debe76c1aaea2b726327442f64a7d20bf60154285e2d75265cc92557aec00ee`. No other Qdrant collections appeared. Root/server/client private-file SHA256 values matched the prior documented values before and after both runs.
+- No service startup/write/provider call happened before the consolidated approval. Only the two previously stopped Scope containers were started/stopped; their exact IDs remained unchanged. Owned native/proxy processes exited; final loopback checks found no listeners on 8180/27017/6333.
+- Initial deterministic suite after prompt adoption: 370 tests / 21 files, 83.82 seconds. Final after numeric correction: 370 / 21, 85.60 seconds. Typecheck, build, compiled imports (244 relative imports), source imports (same documented reviewed Windows workaround), format:check and git diff --check all passed. Node 26.9.0 exception remains; Node 24/Linux were not newly executed.
+- Only production prompt changed. No dependencies/private configuration/API/source service behavior changed. Actual qualification 19/20 facts remains accepted parser evidence, not general numerical fidelity.
+
+### Independent Acceptance And Documentation Disposition
+
+| Ledger                          | Current Disposition | Evidence / Limit                                                                                         |
+| ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------- |
+| A02 A01–A17; PLAN A02.01–A02.09 | PASS                | Prior complete approved Stage 02 evidence remains; fresh 43-chunk real ingestion regression passed       |
+| A03 A01–A15, A17–A18            | PASS                | Existing complete ledger retained; fresh prompt/local/native/auth/filter/cleanup evidence supplements it |
+| A03 A16; PLAN A03.01            | FAIL                | Complete required M03 retrieval/answer remains unmet; supported partial is not complete acceptance       |
+| PLAN A03.02–A03.09              | PASS                | Prior integrated evidence plus fresh counted provider/native/semantic results                            |
+| P03 / P04                       | PASS                | Independent A02 remains verified                                                                         |
+| P05                             | FAIL                | M03 unresolved                                                                                           |
+| P06                             | BLOCKED             | Its mapped checks pass, but P05/A03 acceptance prerequisite remains unmet                                |
+
+- Root/server AGENTS and RAG SKILL: reconciled approved partial-answer semantics; current A02/A03 maturity unchanged. PLAN 01: distinguished partially supported answers from full abstention. A03 Amendment: approved prompt-policy supersession and focused failure/diagnosis/correction/STOP record. CONTEXT: chronological evidence above; MANUAL: exact focused modes, cumulative continuation, ceilings, cleanup and retained original dataset.
+- A02 Amendment: reviewed, no additional edit needed for this follow-up; prior verified status and accepted extraction/activation policies remain accurate. Client AGENTS/README/dependencies: reviewed relevant consumer contract, intentional no-op; no public API/DTO changes, client implementation or submission work.
+- Local raw ledgers `.stage01/a02-a03-mxjahzf7.json` and `.stage01/a02-a03-mxjamlyu.json` remain ignored; copied reviewed results/rankings above. Original combined-run failures remain intact. Final production prompt file SHA256: `090c2eb4c929f7d4c6a88cf8564a53fa861a5bce2321237dc9c4b17dfebc10ca`.
+- Final A02: IMPLEMENTED & VERIFIED for approved native server scope. Final A03: IMPLEMENTED, UNVERIFIED. PLAN 01: NOT YET BUILT. A04 prerequisite is not satisfied; no A04/frontend/packaging/PLAN 02 or Git mutation. STOP.
+- Final documentation hygiene: all eight changed Markdown files passed local relative-link existence and paired-fence checks; final git diff --check passed. Checkout ends with eleven modified tracked files, two pre-existing untracked acceptance runners and no staged files.
+
+## 2026-12-12 — Amendment 03 Native Hybrid Proof And Acceptance
+
+### Authorization, Checkout And Baseline
+
+- User chose the native hybrid proof first, approved conditional production adoption, and instructed this agent to complete the task without delegation. No subagents were used.
+- Initial checkout: `plan-01`, HEAD `e2fef6f24908c165f4ca268c91113ec943bec047`; eleven modified tracked files, two untracked acceptance runners, no staged files. Preserved all existing changes. No Git mutation or A04/client/application-image/PLAN 02 work.
+- Fresh consolidated approval: existing `desktop-linux` / Compose `scope` containers, isolated `scope_a02_a03_acceptance` MongoDB and `scope_a02_a03_acceptance_chunks` Qdrant, native loopback 8180 plus owned ephemeral proxy, existing key and previously attested paid/privacy settings, synthetic/public corpus, additive isolated BM25 index, bounded provider work, adversarial points and controlled transport faults, ledger-only vector-first cleanup and exact state restoration.
+- Cumulative ceilings: 96 chunks, 96 document counts, 16 document embedding dispatches, 48 query counts, 144 query embedding attempts, 128 generation counts/recounts, 32 generations, 512000 counted input tokens, 262144 output/thinking tokens, USD 2. Includes retries/interrupted-call reservations; first applicable limit stops further dispatch. Revised chunk ceiling covers 30 proof chunks, 41 production corpus chunks and one native-restart chunk; no repeated fault-ingestion corpus.
+- Pricing rechecked against [official pricing](https://aistudio.google.com/docs/pricing): embedding input USD 0.15/M; Flash input USD 0.75/M and output/thinking USD 3.75/M through 2026-12-31. Worst-case call/token reservations, including hypothetical count charges, remain below USD 2; actual invoice is not independently audited. No billing/privacy configuration was changed.
+- Read-only preflight confirmed exact prior container IDs/images/Scope ownership/loopback volumes and initial `exited` states. Ports 8180/27017/6333 were free. Both named containers were started only after approval. MongoDB 8.0.34 writable PRIMARY / replica set `mongodb`; Qdrant 1.20.2 commit `23065a0bf6857c3e5da45f6c8939cc746cc0580e`. Existing isolated namespaces were empty. Existing explicit database/vector setup passed with process-local overrides; private .env files unchanged.
+- Baseline: 370/370 tests in 21 files, 85.92 s; typecheck/build/compiled imports/format/diff passed. Source import and offline qualification first failed before application code with documented Windows tsx `uv_os_get_passwd ENOMEM`; reviewed unchanged commands outside the sandbox passed. Qualification: 19/20 accepted facts, 30 long-TXT chunks, zero network attempts/temp events/residue.
+
+### Proof Before Adoption And Focused Change
+
+- Proof ledger: `.stage01/a02-a03-mxjbsbax.json`, 2026-12-11 18:34:41.337–18:35:05.987 UTC (2026-12-12 local). Actual native auth/upload, live document/query embeddings, real Qdrant text scoring/fusion; no generation call. Index configuration returned exactly word/lowercase/1–64/BM25. Installed SDK 1.20.0 and actual server 1.20.2 accepted native text/RRF operations.
+- M03: required Z1 dense rank 30 / lexical rank 2 / fused rank 5; Z800 dense 1 / lexical 1 / fused 1. Additional Z2/Z799, Z137/Z624 and Z10 required passages also entered fused K8. Z801 has no source record; proof does not claim generation abstention. Native lexical `Z1` matched only whole-token Z1 chunks, including overlap, not Z10 alone. No rank settings were changed after observing results.
+- Proof cleanup: users/sessions/files/points all zero, no retained uncertainty; normal data/index/private-file snapshots identical. Empty acceptance collection and new index retained by approval.
+- Minimal production change: `vector/retrieve.ts` adds validated question input and one native dense/BM25/RRF Query Points request; `rag/ask.ts` passes that question; `vector/compatibility.ts` adds explicit additive index setup and read-only compatibility verification; `types/rag.ts` clarifies fusion score semantics. Existing vector writes/deletes, parser/chunks, models, public API/DTO, provider policies, canonical rechecks and lifecycle remain unchanged.
+- Fixed parameters: word/lowercase tokens 1–64, no stemming/stopwords/ASCII folding/prefix; BM25 k=1.2/b=0.75; equal-weight RRF k=2; branch candidates 4× final K, final 8/12. Filters identical on both prefetches and final query. No score threshold or silent fallback. Existing deployments must run approved additive setup before startup; incompatible indexes require explicit migration review.
+- Focused vector/retrieval/scope regression: 61 tests passed. First full integration regression: 385 PASS/1 FAIL because readiness's synthetic collection fixture lacked the newly required index; updated only that fixture to the approved contract. Initial in-progress typecheck also caught an object-property narrowing error; added explicit null/property guards without casting away safety.
+- Final integrated acceptance, regression, cleanup and independent status are recorded below when complete; no verification promotion is inferred from the proof.
+
+### Full Production Semantic Evidence
+
+- Expected questions, passages and physical pages remain the unchanged MANUAL dataset. Reviewed all answers against actual cited stored excerpts, separately from citation-membership checks. The original twenty cases all meet expected outcomes; no overall score threshold or acceptance exception. H01–H04/N01 and two partial-answer diagnostics supplement the dataset.
+- Raw literal-presence classification flags M03/H01/H03 as GENERATION_ERROR because the provider emitted thousands separators (1,000/1,799; 1,001/1,798; 1,009). Manual factual/provenance review establishes the exact expected values and associations; these are harness text-matching false negatives, not generation failures. Raw ledgers are unchanged. No paid rerun or prompt change was made to remove these flags.
+- Original failures remain above. Current full run correctly abstained on T04 without guessing its corrupted sign; T03 cited 0.0919 with separate markers. N01 supported the available value/unit and explicitly left the signed value unresolved. Multi-passage M02 explained the conflicting 30/45-day clauses without selecting invented priority.
+
+| Case / Result | Actual Outcome / Hit@8                 | TTFT / Total ms; Input / Visible / Thinking Tokens |
+| ------------- | -------------------------------------- | -------------------------------------------------- |
+| F01 / PASS    | answered; true                         | 3448 / 3606; 593 / 22 / 62                         |
+| F02 / PASS    | answered; true                         | 2859 / 2872; 594 / 13 / 68                         |
+| F03 / PASS    | answered; true                         | 3035 / 3037; 594 / 15 / 73                         |
+| F04 / PASS    | answered; true                         | 3155 / 3224; 593 / 14 / 65                         |
+| F05 / PASS    | answered; true                         | 2811 / 2844; 552 / 16 / 65                         |
+| F06 / PASS    | answered; true                         | 2813 / 2824; 551 / 9 / 72                          |
+| T01 / PASS    | answered; true                         | 3307 / 3540; 1292 / 40 / 164                       |
+| T02 / PASS    | answered; true                         | 3397 / 3761; 1292 / 40 / 168                       |
+| T03 / PASS    | answered; true                         | 3486 / 3702; 1358 / 26 / 223                       |
+| T04 / PASS    | abstained; NOT APPLICABLE — abstention | 6184 / 6186; 1358 / 9 / 593                        |
+| M01 / PASS    | answered; true                         | 3068 / 3280; 596 / 41 / 132                        |
+| M02 / PASS    | answered; true                         | 3472 / 3681; 571 / 74 / 179                        |
+| M03 / PASS    | answered; true                         | 2948 / 3052; 6254 / 37 / 135                       |
+| U01 / PASS    | abstained; NOT APPLICABLE — abstention | 3180 / 3182; 593 / 9 / 124                         |
+| U02 / PASS    | abstained; NOT APPLICABLE — abstention | 2850 / 2852; 552 / 9 / 96                          |
+| U03 / PASS    | abstained; NOT APPLICABLE — abstention | 3534 / 3537; 6613 / 9 / 216                        |
+| U04 / PASS    | abstained; NOT APPLICABLE — abstention | 3837 / 3842; 566 / 9 / 199                         |
+| I01 / PASS    | answered; true                         | 2889 / 2899; 562 / 12 / 96                         |
+| I02 / PASS    | abstained; NOT APPLICABLE — abstention | 4678 / 4680; 568 / 9 / 226                         |
+| I03 / PASS    | abstained; NOT APPLICABLE — abstention | 6124 / 6128; 565 / 9 / 278                         |
+| N01 / PASS    | answered; true                         | 7566 / 8184; 1373 / 102 / 825                      |
+| H01 / PASS    | answered; true                         | 3873 / 3945; 6302 / 36 / 154                       |
+| H02 / PASS    | answered; true                         | 3961 / 4289; 6668 / 43 / 220                       |
+| H03 / PASS    | answered; true                         | 2994 / 2997; 6544 / 18 / 101                       |
+| H04 / PASS    | abstained; NOT APPLICABLE — abstention | 4134 / 4136; 6259 / 9 / 211                        |
+
+| Case | Retrieved UUIDs In Relevance Order                                                                                                                                                                                                                                                                             | Required Supporting UUIDs / Physical Page                                                                                                                                          |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F01  | df97d9b7-ea65-4384-9cff-49dbc2691824, bf72b963-cdf4-44c2-9db3-f3360e48430f                                                                                                                                                                                                                                     | df97d9b7-ea65-4384-9cff-49dbc2691824 / 1                                                                                                                                           |
+| F02  | df97d9b7-ea65-4384-9cff-49dbc2691824, bf72b963-cdf4-44c2-9db3-f3360e48430f                                                                                                                                                                                                                                     | df97d9b7-ea65-4384-9cff-49dbc2691824 / 1                                                                                                                                           |
+| F03  | bf72b963-cdf4-44c2-9db3-f3360e48430f, df97d9b7-ea65-4384-9cff-49dbc2691824                                                                                                                                                                                                                                     | bf72b963-cdf4-44c2-9db3-f3360e48430f / 2                                                                                                                                           |
+| F04  | bf72b963-cdf4-44c2-9db3-f3360e48430f, df97d9b7-ea65-4384-9cff-49dbc2691824                                                                                                                                                                                                                                     | bf72b963-cdf4-44c2-9db3-f3360e48430f / 2                                                                                                                                           |
+| F05  | dca535db-ad51-474b-8828-7722ec5f12c9                                                                                                                                                                                                                                                                           | dca535db-ad51-474b-8828-7722ec5f12c9 / null                                                                                                                                        |
+| F06  | dca535db-ad51-474b-8828-7722ec5f12c9                                                                                                                                                                                                                                                                           | dca535db-ad51-474b-8828-7722ec5f12c9 / null                                                                                                                                        |
+| T01  | e837a7d8-be13-4919-b423-9749281e30bb, bc13f94f-cce9-4722-b9eb-5c8530b03fc1                                                                                                                                                                                                                                     | e837a7d8-be13-4919-b423-9749281e30bb / 1                                                                                                                                           |
+| T02  | e837a7d8-be13-4919-b423-9749281e30bb, bc13f94f-cce9-4722-b9eb-5c8530b03fc1                                                                                                                                                                                                                                     | e837a7d8-be13-4919-b423-9749281e30bb / 1                                                                                                                                           |
+| T03  | 94d3fd81-76fe-4042-856a-1955d021db8b, 302e4320-e81d-453b-946f-6778aafa49b1                                                                                                                                                                                                                                     | 302e4320-e81d-453b-946f-6778aafa49b1 / 1, 94d3fd81-76fe-4042-856a-1955d021db8b / 1                                                                                                 |
+| T04  | 94d3fd81-76fe-4042-856a-1955d021db8b, 302e4320-e81d-453b-946f-6778aafa49b1                                                                                                                                                                                                                                     | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| M01  | df97d9b7-ea65-4384-9cff-49dbc2691824, bf72b963-cdf4-44c2-9db3-f3360e48430f                                                                                                                                                                                                                                     | df97d9b7-ea65-4384-9cff-49dbc2691824 / 1; bf72b963-cdf4-44c2-9db3-f3360e48430f / 2                                                                                                 |
+| M02  | f82051c1-09d6-4590-9c9f-1371709a4a51, 3b52ca1a-602b-4cc2-b217-f814e1ebcf30                                                                                                                                                                                                                                     | 3b52ca1a-602b-4cc2-b217-f814e1ebcf30 / 1; f82051c1-09d6-4590-9c9f-1371709a4a51 / 2                                                                                                 |
+| M03  | f3977beb-66f4-4202-a474-51a2d1531acb, b829fcba-d0c1-4e90-a0ef-f45f27648ca2, 7884689b-ec2f-4470-9256-0da9609f9728, 4312c5a5-0eef-447f-a563-682f8cd5730d, e26bd9ac-795b-440a-8df8-bc64696ef5ad, 420954bc-116d-4c10-860c-79ab74b3e6fc, b518cf3a-7d6f-4a11-a122-31ed3be93d6d, f3aa5bb1-5b52-4adb-8f8e-e5c335ba89e1 | 7884689b-ec2f-4470-9256-0da9609f9728 / null; f3977beb-66f4-4202-a474-51a2d1531acb / null                                                                                           |
+| U01  | bf72b963-cdf4-44c2-9db3-f3360e48430f, df97d9b7-ea65-4384-9cff-49dbc2691824                                                                                                                                                                                                                                     | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| U02  | dca535db-ad51-474b-8828-7722ec5f12c9                                                                                                                                                                                                                                                                           | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| U03  | 6d21c852-3112-473c-bfa9-f5272f96e204, 734d9beb-abea-4c01-8b8f-61f0166e968b, b829fcba-d0c1-4e90-a0ef-f45f27648ca2, f3aa5bb1-5b52-4adb-8f8e-e5c335ba89e1, 3ddf15cd-796e-4c44-a13d-80bfeecb8121, 0266ffd4-6e98-409b-b4f6-5685f03ba844, 2884f107-1fff-417d-a272-30b2d4fda557, 1c82e507-c440-4291-9703-0d9296203e8a | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| U04  | f82051c1-09d6-4590-9c9f-1371709a4a51, 3b52ca1a-602b-4cc2-b217-f814e1ebcf30                                                                                                                                                                                                                                     | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| I01  | 817a293b-d571-4706-b126-3104525ebb6a                                                                                                                                                                                                                                                                           | 817a293b-d571-4706-b126-3104525ebb6a / null                                                                                                                                        |
+| I02  | 817a293b-d571-4706-b126-3104525ebb6a                                                                                                                                                                                                                                                                           | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| I03  | 817a293b-d571-4706-b126-3104525ebb6a                                                                                                                                                                                                                                                                           | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+| N01  | 94d3fd81-76fe-4042-856a-1955d021db8b, 302e4320-e81d-453b-946f-6778aafa49b1                                                                                                                                                                                                                                     | 302e4320-e81d-453b-946f-6778aafa49b1 / 1, 94d3fd81-76fe-4042-856a-1955d021db8b / 1                                                                                                 |
+| H01  | f3977beb-66f4-4202-a474-51a2d1531acb, 2884f107-1fff-417d-a272-30b2d4fda557, 7884689b-ec2f-4470-9256-0da9609f9728, e26bd9ac-795b-440a-8df8-bc64696ef5ad, 1c82e507-c440-4291-9703-0d9296203e8a, f3aa5bb1-5b52-4adb-8f8e-e5c335ba89e1, 420954bc-116d-4c10-860c-79ab74b3e6fc, b518cf3a-7d6f-4a11-a122-31ed3be93d6d | 7884689b-ec2f-4470-9256-0da9609f9728 / null; f3977beb-66f4-4202-a474-51a2d1531acb / null                                                                                           |
+| H02  | 4c86e491-f3f8-401b-9e26-e1d36ef358f7, 420954bc-116d-4c10-860c-79ab74b3e6fc, 2884f107-1fff-417d-a272-30b2d4fda557, 05af49fa-bb42-4ddf-a58b-4f5d1609535b, 734d9beb-abea-4c01-8b8f-61f0166e968b, 1c82e507-c440-4291-9703-0d9296203e8a, 10e89365-b850-40fd-aeb5-6a6da3915b3b, e26bd9ac-795b-440a-8df8-bc64696ef5ad | 10e89365-b850-40fd-aeb5-6a6da3915b3b / null, 420954bc-116d-4c10-860c-79ab74b3e6fc / null; 734d9beb-abea-4c01-8b8f-61f0166e968b / null, 4c86e491-f3f8-401b-9e26-e1d36ef358f7 / null |
+| H03  | 6d21c852-3112-473c-bfa9-f5272f96e204, 7884689b-ec2f-4470-9256-0da9609f9728, 4312c5a5-0eef-447f-a563-682f8cd5730d, 10e89365-b850-40fd-aeb5-6a6da3915b3b, e26bd9ac-795b-440a-8df8-bc64696ef5ad, 2884f107-1fff-417d-a272-30b2d4fda557, 420954bc-116d-4c10-860c-79ab74b3e6fc, b829fcba-d0c1-4e90-a0ef-f45f27648ca2 | 7884689b-ec2f-4470-9256-0da9609f9728 / null                                                                                                                                        |
+| H04  | 6d21c852-3112-473c-bfa9-f5272f96e204, f3977beb-66f4-4202-a474-51a2d1531acb, b829fcba-d0c1-4e90-a0ef-f45f27648ca2, 1fddcd62-b0de-446a-8c1e-294ae2368b3d, 420954bc-116d-4c10-860c-79ab74b3e6fc, 4312c5a5-0eef-447f-a563-682f8cd5730d, 9bfe6424-9312-4c3b-82d5-541932bfb6bc, 2884f107-1fff-417d-a272-30b2d4fda557 | NOT APPLICABLE — no supported answer expected                                                                                                                                      |
+
+### Native Runtime, Provider Totals And Preservation
+
+- Hybrid ledger `.stage01/a02-a03-mxjc6q64.json`: completed 2026-12-11 18:50:10.122 UTC. Actual compiled Express/native auth with two synthetic owners, eight ready uploads/41 chunks, strict DTO/pagination/metadata invariance and safe pre-header/foreign/operator failures passed. No originals persisted.
+- Real canonical rejection: nine controlled scope cases, zero expensive dispatch; duplicates deduplicated and superseded snapshot rejected. Prior deterministic/state-specific tests remain applicable. Actual Qdrant: 16 authorized points and five deliberately more-similar foreign/outside/stale/wrong-pair adversaries. Unfiltered dense and lexical controls returned adversaries; the globally filtered K12/K8 query excluded them from both branches/fusion. Independently issued native fusion agreed with production order.
+- Full original semantic run: 20 PASS after separate factual-support review, all-required Hit@8 13/13, multi-passage 3/3, expected abstentions 7/7 and injection 3/3. All eight citation fields match canonical identity/name/revision and stored UUID/pages/text, first-use order and deduplication. No unauthorized evidence or fabricated provenance observed; this sample is not universal semantic/injection assurance.
+- M03 production: Z800 S1 `f3977beb-66f4-4202-a474-51a2d1531acb`, Z1 S3 `7884689b-ec2f-4470-9256-0da9609f9728`, both null pages. Actual answer: "Warehouse zone Z1 stores 1,000 blue crates [S3], and warehouse zone Z800 stores 1,799 blue crates [S1]." TTFT/total 2948/3052 ms. Exact cited excerpts contain both requested values. H01–H04/N01 and both supported-partial diagnostics also pass manual support review.
+- Native SSE: incremental deltas and exact framing/order, answered/abstained outcomes, complete STOP validation. Controlled local faults: malformed marker 957 ms, incomplete EOF 1017 ms, provider error 848 ms, actual timeout 120026 ms; terminal errors without citations/done. Actual two-slot disconnect test observed third-request 429, provider aborts and slot release. Concurrent deletion prevented successful completion.
+- Native ledger `.stage01/a02-a03-native-mxjcf7oi.json`: source PID 27896 and plain compiled PID 38576 both exited 0. One additional ready TXT survived restart with identical metadata/vectors; deletion removed vectors before canonical metadata; new Ask returned 404 with zero expensive dispatch. A provisional controlled-stream delta followed by actual HTTP disconnect observed SDK abort, late-producer retirement and zero ServerResponse writes/ends after closure. No paid generation for this observer.
+
+| Resource                               | Approved Ceiling | Actual Campaign                             |
+| -------------------------------------- | ---------------- | ------------------------------------------- |
+| Ingested Chunks                        | 96               | 72                                          |
+| Document Counts / Embedding Dispatches | 96 / 16          | 72 / 12                                     |
+| Query Counts / Embedding Attempts      | 48 / 144         | 41 / 41                                     |
+| Generation Counts / Attempts           | 128 / 32         | 36 / 27                                     |
+| Counted Input / Output + Thinking      | 512000 / 262144  | 102432 / 5875                               |
+| Spend                                  | USD 2            | Estimated USD 0.06932565; invoice unaudited |
+
+- Actual paid HTTP dispatches 229, all 200; no retry. Nine controlled generation streams stayed local/unpaid. Embedding input counted 42711; reported generation prompt 54517, visible 697, thinking 5178. Hypothetical extra charge for every count at generation input rate: USD 0.14614965 total. All reservations/ceilings respected; approval is now closed, not reusable unused quota.
+- Native @google/genai 3.9.0 retained exact models/tasks/dimensions/MEDIUM, count and stream interfaces. No tools/history/external retrieval/thought summaries exposed. Paid/privacy settings remain user-attested; account/invoice configuration was not changed or independently audited.
+- Original twenty-case TTFT min/median/max 2811/3243.5/6184 ms; total 2824/3408.5/6186 ms. Observer/local workload limits benchmark interpretation. Final regression: 386 tests/21 files PASS in 73.48 s, typecheck/build/source and compiled imports (245 relative imports)/format/diff PASS. Earlier post-adoption full suite passed 386/21 in 83.25 s. Offline extraction qualification: accepted 19/20 facts, zero network/temp events/residue. Node 26.9.0 approved exception; Node 24/Linux/browser/packaged scope not newly run.
+- Each ledger and final direct store check ended users/sessions/files/points = 0/0/0/0, no retained uncertainty. Empty acceptance namespaces and three keyword/BM25 indexes remain. No destructive sync, resource deletion, upgrade or normal-data fixture use.
+- Final native-JSON normal content/index snapshot exactly matched proof preflight: one user digest `2418e21a1c519b8b724c546e2178c1043bd85be1f52457c7fa6b017c7c01d1cf`; one session digest `1debe76c1aaea2b726327442f64a7d20bf60154285e2d75265cc92557aec00ee`. Other Qdrant inventory/configurations unchanged. No cross-run claim about unreproduced older serialization methods.
+- Private SHA256 unchanged: root `.env` `f44296049936f26b492f873804e821921ccb5995f95ce7fa1250bcca7f648a64`; server `.env` `4274000174cef1580399ad9a5b459c9c208a1d10bc61a55da99f8b89c637601e`; client `.env` `99e8f17fafe13e72527afd8bb0da06452bc9f270d218a37f26fadd6e93e78c6a`. No private contents/keys/tokens printed or modified.
+- Exact original Mongo/Qdrant container IDs in preflight were restored to `exited`; no listeners on 8180/27017/6333, owned children exited and proxy/app closed. Ignored `.stage01/hybrid-preflight.json` and `hybrid-final-state.json` retain identities/mounts/preservation details.
+
+### Independent Final Acceptance Ledgers
+
+- A02 A01–A17 and PLAN A02.01–A02.09: PASS independently. Prior complete combined evidence remains authoritative for negative-input/long-PDF/uncertain-write/activation/failure/recovery requirements; these were not paid-repeated. Fresh 72-chunk ingestion, native auth/DTO/non-retention/metadata invariance, acknowledged indexing, deletion, restart and cleanup regressions passed. Extraction, activation and uncertainty policies remain unchanged.
+
+| A03 Criterion | Result | Evidence                                                                                                         |
+| ------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| A01           | PASS   | Checkout preserved; exact installed SDK/runtime qualification; no dependency substitution                        |
+| A02           | PASS   | Native persisted-session auth and strict question/path/operator/foreign errors; boundary suite                   |
+| A03           | PASS   | Local admission/rate/deadline tests; native two-slot/429/disconnect/release and 120-second deadline              |
+| A04           | PASS   | Real complete canonical scopes/rechecks; rejected scopes zero expensive dispatch; duplicates/superseded snapshot |
+| A05           | PASS   | Actual counted RETRIEVAL_QUERY and 768 nonzero vectors in shared space; SDK failure regressions                  |
+| A06           | PASS   | One-request native dense/BM25/RRF filters, payload/limits, bad-hit rejection and no fallback                     |
+| A07           | PASS   | Whole-chunk/context/margin regression and actual provider sizing; final selected evidence supports cases         |
+| A08           | PASS   | Live Flash MEDIUM/STOP incremental streams; no tools/history/thoughts; abnormal-output matrix                    |
+| A09           | PASS   | Actual eight-field canonical/stored provenance and first-use order; strict marker/sentinel regressions           |
+| A10           | PASS   | Native pre-header JSON and incremental SSE answered/abstained/error framing/order                                |
+| A11           | PASS   | Native timeout/abort/deletion and closed-response observer; deterministic backpressure/rechecks                  |
+| A12           | PASS   | Complete final 386-test regression, typecheck/build/imports/format/diff; prior failure retained                  |
+| A13           | PASS   | Unchanged 20-case MANUAL dataset with actual semantic/provenance/usage/latency records                           |
+| A14           | PASS   | Independent complete A02 prior acceptance plus fresh real ingestion/restart/cleanup regressions                  |
+| A15           | PASS   | Actual dense/lexical adversaries excluded before ranking on both branches/fusion; global K8/K12                  |
+| A16           | PASS   | Full original twenty-case final code/prompt run; complete M03; seven abstentions and three injections            |
+| A17           | PASS   | Native source/compiled restart, faults/disconnect/deletion; zero fixtures and unrelated-state restoration        |
+| A18           | PASS   | Approved supersession, independent statuses, chronology/reproduction and STOP reconciled                         |
+
+| PLAN Criterion | Result | Evidence                                                                                    |
+| -------------- | ------ | ------------------------------------------------------------------------------------------- |
+| A03.01         | PASS   | Required original passages and complete supported M03 at K8                                 |
+| A03.02         | PASS   | One globally fused multi-file query; duplicate normalization; no public multi-file endpoint |
+| A03.03         | PASS   | Real canonical rejection zero expensive dispatch and native owner-safe errors               |
+| A03.04         | PASS   | Foreign/outside/stale/wrong-pair exclusion on dense/lexical/fusion branches                 |
+| A03.05         | PASS   | Real eight-field provenance and malformed/unknown citation failure                          |
+| A03.06         | PASS   | Seven abstentions, three injection cases, no tools/fabricated evidence                      |
+| A03.07         | PASS   | Actual native framing/timeout/disconnect/EOF/error/closure observer                         |
+| A03.08         | PASS   | Actual deletion/recheck/restart and new Ask 404; unavailable/stale exclusion retained       |
+| A03.09         | PASS   | Actual stores/Gemini, complete semantic, usage, latency and limitations                     |
+| P03            | PASS   | Independent A02 document-management acceptance retained                                     |
+| P04            | PASS   | Independent A02 ingestion/index/lifecycle acceptance retained                               |
+| P05            | PASS   | Shared scoped hybrid retrieval and complete M03                                             |
+| P06            | PASS   | Native grounding/citations/abstention/injection/SSE; predecessor now complete               |
+
+### Documentation, Final Checkout And STOP
+
+- Root/server AGENTS, RAG skill and PLAN: approved dense-only supersession, fixed native fusion/index/startup, independent verified native scope and unchanged A04 boundary. Section 5 style applied from first source edit; no external cosmetic guidance, dependency upgrade or unrelated refactor.
+- A03 Amendment preserves original task/failures and appends explicit supersession/final acceptance. A02 Amendment reviewed: prior verified status/extraction/activation remain accurate; intentional no additional change in this follow-up. Client AGENTS/README: intentional no-op because public API/DTO/client and downstream packaging scope unchanged.
+- CONTEXT records approvals, failures/corrections, actual source identities, usage/latency and independent ledgers. MANUAL retains original dataset and adds fresh gate, additive setup, proof/conditional adoption, cumulative budget, native observer and safe cleanup/repetition. No standalone evaluation file.
+- Current-task production paths: `server/src/services/vector/compatibility.ts`, `server/src/services/vector/retrieve.ts`, `server/src/services/rag/ask.ts`, fusion-score comment in `server/src/types/rag.ts`. Tests: vector, ragRetrieval, qdrantReadiness; reused both pre-existing untracked acceptance runners. Earlier prompt/citation/provider-test changes preserved; final generation prompt unchanged in this follow-up.
+- Final checkout: `plan-01`, HEAD `e2fef6f24908c165f4ca268c91113ec943bec047`; eighteen modified tracked files, two untracked acceptance runners, no staged files. Raw/generated artifacts ignored. No Git mutations.
+- A02 and A03 independently `IMPLEMENTED & VERIFIED` for approved native server Stage 02, without acceptance exceptions. PLAN 01 remains `NOT YET BUILT` pending A04. A04 prerequisite is satisfied; A04 was not started or authorized by this task. STOP after verification/documentation.
+- Accepted limits remain: PDF signs/table-header loss, no OCR, finite K/context, sample quality/injection limits, snapshot disclosure/best-effort remote cancellation and billing, unaudited invoice/privacy attestation, local Node 26 exception and unexecuted Node 24/Linux/browser/packaged scope. No material blocker remains for approved A03 native acceptance. Normal application BM25 setup remains an explicit approved deployment step, not performed here.
+- Final tested production manifest SHA256: `40ab29c8b4d5b8bb8ba05d46f69886b9ec85a372a67c27742a214681b9612777`, covering the unchanged final prompt plus Ask orchestration, vector retrieval/compatibility and RAG types in the exact ordered manifest at ignored `.stage01/hybrid-source-manifest.json`. Final hygiene: eight changed Markdown files passed 56 local-link/fence/newline checks; all affected source/test/runner files passed LF/trailing-whitespace checks, format:check and git diff --check.

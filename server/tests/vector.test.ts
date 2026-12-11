@@ -6,6 +6,7 @@ import {
   setupVectorCollection,
   verifyVectorCollection,
   vectorMetadata,
+  textIndexParams,
 } from "@services/vector/compatibility";
 import {
   createVectorPoints,
@@ -37,12 +38,15 @@ const collection = () => ({
     params: { vectors: { size: 768, distance: "Cosine" } },
     metadata: vectorMetadata,
   },
-  payload_schema: Object.fromEntries(
-    ["user_id", "file_id", "revision_id"].map((key) => [
-      key,
-      { data_type: "keyword" },
-    ]),
-  ),
+  payload_schema: {
+    ...Object.fromEntries(
+      ["user_id", "file_id", "revision_id"].map((key) => [
+        key,
+        { data_type: "keyword" },
+      ]),
+    ),
+    text: { data_type: "text", params: textIndexParams, points: 0 },
+  },
 });
 
 beforeEach(() => {
@@ -109,7 +113,90 @@ describe("vector schema, explicit setup and acknowledgement", () => {
       vectors: { size: 768, distance: "Cosine" },
       metadata: vectorMetadata,
     });
-    expect(qdrant.createPayloadIndex).toHaveBeenCalledTimes(3);
+    expect(qdrant.createPayloadIndex).toHaveBeenCalledTimes(4);
+    expect(qdrant.createPayloadIndex).toHaveBeenCalledWith("document_chunks", {
+      field_name: "text",
+      field_schema: textIndexParams,
+      wait: true,
+    });
+  });
+  it("requires explicit setup for a missing BM25 index and preserves dense resources", async () => {
+    const existing = collection();
+    const { text, ...keywords } = existing.payload_schema;
+    vi.mocked(qdrant.getCollection).mockResolvedValue({
+      ...existing,
+      payload_schema: keywords,
+    } as never);
+
+    await expect(verifyVectorCollection()).rejects.toThrow("BM25 text index");
+    expect(qdrant.createPayloadIndex).not.toHaveBeenCalled();
+    vi.mocked(qdrant.getCollection)
+      .mockResolvedValueOnce({
+        ...existing,
+        payload_schema: keywords,
+      } as never)
+      .mockResolvedValueOnce(existing as never);
+    vi.mocked(qdrant.createPayloadIndex).mockResolvedValue({
+      status: "completed",
+    });
+
+    await setupVectorCollection();
+
+    expect(qdrant.createCollection).not.toHaveBeenCalled();
+    expect(qdrant.createPayloadIndex).toHaveBeenCalledExactlyOnceWith(
+      "document_chunks",
+      {
+        field_name: "text",
+        field_schema: textIndexParams,
+        wait: true,
+      },
+    );
+  });
+  it.each([
+    { tokenizer: "prefix" },
+    { lowercase: false },
+    { min_token_len: 2 },
+    { max_token_len: 40 },
+    { scoring: false },
+    { scoring: undefined },
+    { ascii_folding: true },
+    { stemmer: { type: "snowball", language: "english" } },
+    { stopwords: "english" },
+  ])(
+    "never rebuilds an incompatible existing text index %j",
+    async (change) => {
+      vi.mocked(qdrant.getCollection).mockResolvedValue({
+        ...collection(),
+        payload_schema: {
+          ...collection().payload_schema,
+          text: {
+            data_type: "text",
+            params: { ...textIndexParams, ...change },
+            points: 0,
+          },
+        },
+      } as never);
+
+      await expect(setupVectorCollection()).rejects.toThrow(
+        "Incompatible vector text index",
+      );
+      expect(qdrant.createPayloadIndex).not.toHaveBeenCalled();
+      expect(qdrant.createCollection).not.toHaveBeenCalled();
+    },
+  );
+  it("rejects an unconfirmed additive text index creation", async () => {
+    const { text, ...keywords } = collection().payload_schema;
+    vi.mocked(qdrant.getCollection).mockResolvedValue({
+      ...collection(),
+      payload_schema: keywords,
+    } as never);
+    vi.mocked(qdrant.createPayloadIndex).mockResolvedValue({
+      status: "acknowledged",
+    });
+
+    await expect(setupVectorCollection()).rejects.toThrow(
+      "text index setup not completed",
+    );
   });
   it("allocates UUID point identities with exactly eight trusted payload fields", async () => {
     const chunks = [

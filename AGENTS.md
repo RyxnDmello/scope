@@ -4,8 +4,8 @@
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
 - Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
-- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 code/local checks are complete under the approved extraction limitations and activation completion rule. See PLAN 01 CONTEXT. Combined Stage 02 requires separate approval.
-- Amendment 03 is `IMPLEMENTED, UNVERIFIED`: Stage 01 shared RAG/File Ask code and deterministic local acceptance are complete. Combined A02/A03 Stage 02 remains separately approved; no live provider/store acceptance or A04 work occurred. See PLAN 01 CONTEXT.
+- Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; A04 is not started or authorized by this result.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -147,7 +147,7 @@ flowchart TD
   - Folders, nested projects, sharing and collaboration.
   - OAuth, OTP/email verification and password recovery.
   - OCR, persistent chat history and model conversation memory.
-  - Hybrid retrieval, reranking, Redis and distributed ingestion workers.
+  - Reranking, Redis and distributed ingestion workers.
 - Do not scaffold deferred features unless the current approved task requires a defined extension point.
 
 ---
@@ -236,7 +236,7 @@ flowchart TD
     PM --> A
     A --> DB[("MongoDB owner / ready / revision checks")]
     DB --> S["Authorized file/revision pairs"]
-    S --> Q["Qdrant pre-ranking filter + dense retrieval"]
+    S --> Q["Qdrant filtered dense + BM25 / RRF"]
     Q --> V["Validate result membership"]
     V --> G["Grounded generation + trusted citations"]
     G --> O["Native SSE"]
@@ -252,6 +252,7 @@ flowchart TD
 - Authorize owner, readiness and exact file/revision pairs before vector ranking.
 - Reject invalid scope; never perform unrestricted retrieval for an empty scope.
 - Apply Top-K globally within the authorized scope, not per file.
+- Approved A03 supersession: one native Qdrant dense/BM25 fusion request, with exact owner/file/revision filters on both candidate branches and fusion. The RAG skill owns fixed index and ranking parameters; no additional embedding provider.
 - Resolve citations from server-owned provenance, not model-authored metadata.
 
 ---
@@ -519,6 +520,7 @@ flowchart TD
 - [RAG SKILL.md](.agents/skills/rag/SKILL.md) owns detailed pipeline mechanics and provenance.
 - Preserve page and table relationships; TXT page fields are null.
 - Treat numerical settings as initial baselines, not measured optima.
+- Grounded partial answers cite supported parts and identify gaps in supplied evidence; abstain when no requested information is supported. Partial answers do not satisfy evaluation questions requiring all supporting passages.
 - Changing the embedding space requires an approved reindexing approach.
 - Verify provider model availability, task/dimension support, privacy and billing before applicable live calls.
 
@@ -594,9 +596,9 @@ flowchart TD
 | Identifier Strategy       | `LOCKED` | Canonical ObjectIds; Qdrant point UUIDs                    |
 | Backend / Frontend        | `LOCKED` | Express + TypeScript / Next.js + Tailwind CSS              |
 | Retrieval Scope / Top-K   | `LOCKED` | File ID arrays; 8 / 12                                     |
-| RAG Model Family          | `LOCKED` | Native Gemini; dense Qdrant retrieval                      |
+| RAG Model Family          | `LOCKED` | Native Gemini; Qdrant dense/BM25 fusion                    |
 | Initial Numeric Baseline  | `LOCKED` | 768 dimensions, 512/64 token targets; evaluation required  |
-| Exact Generation Model ID | `LOCKED` | `gemini-3.8-flash`; account/live acceptance remains OPEN   |
+| Exact Generation Model ID | `LOCKED` | `gemini-3.8-flash`; native live acceptance passed          |
 | Development / Packaging   | `LOCKED` | Native applications + Docker infrastructure; A04 packaging |
 
 ### Execution Authority
@@ -615,7 +617,7 @@ flowchart TD
 
 - Material changes to frameworks, dependencies, provider, data model or API contracts.
 - Changes to auth/session architecture, retrieval scope, embeddings, chunking, similarity or Top-K.
-- Additional formats, hybrid search, reranking, workers, queues or cache infrastructure.
+- Additional formats, alternative retrieval policies, reranking, workers, queues or cache infrastructure.
 - Features belonging to a later PLAN or deferred scope.
 - Side-effectful verification outside the approved stage, provider budget or target environment.
 

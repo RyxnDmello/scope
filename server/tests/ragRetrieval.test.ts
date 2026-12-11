@@ -24,7 +24,13 @@ const run = async (points: unknown[], topK = 8, current = scope) => {
   const operation = createOperation(5000);
 
   try {
-    const result = await retrieve(current, vector(), topK, operation);
+    const result = await retrieve(
+      current,
+      vector(),
+      "What is the notice period?",
+      topK,
+      operation,
+    );
 
     return { result, ...wire };
   } finally {
@@ -75,6 +81,21 @@ describe("actual Qdrant Query Points SDK serialization and response boundary", (
       "text",
     ]);
     expect(calls[0]?.body).not.toHaveProperty("score_threshold");
+    expect(calls[0]?.body.query).toEqual({ rrf: { k: 2, weights: [1, 1] } });
+    expect(calls[0]?.body.prefetch).toEqual([
+      { query: vector(), filter: calls[0]?.body.filter, limit: 48 },
+      {
+        query: {
+          text: {
+            query: "What is the notice period?",
+            scoring: { bm25: { k: 1.2, b: 0.75 } },
+          },
+        },
+        using: "text",
+        filter: calls[0]?.body.filter,
+        limit: 48,
+      },
+    ]);
     expect(result[0]?.file.name).toBe("Agreement.txt");
   });
 
@@ -183,15 +204,64 @@ describe("actual Qdrant Query Points SDK serialization and response boundary", (
 
     try {
       await expect(
-        retrieve({ ...scope, files: [] }, vector(), 8, operation),
+        retrieve({ ...scope, files: [] }, vector(), "Question", 8, operation),
       ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
       await expect(
-        retrieve(scope, vector(), 13, operation),
+        retrieve(scope, vector(), "Question", 13, operation),
       ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
       await expect(
-        retrieve(scope, Array(768).fill(0), 8, operation),
+        retrieve(scope, Array(768).fill(0), "Question", 8, operation),
       ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
       expect(wire.calls).toHaveLength(0);
+    } finally {
+      operation.dispose();
+    }
+  });
+
+  it("bounds both file candidate branches to 32", async () => {
+    const { calls } = await run([hit()]);
+
+    expect(calls[0]?.body.limit).toBe(8);
+    expect(calls[0]?.body.prefetch).toHaveLength(2);
+    for (const branch of calls[0]?.body.prefetch as {
+      limit: number;
+      filter: unknown;
+    }[]) {
+      expect(branch.limit).toBe(32);
+      expect(branch.filter).toEqual(calls[0]?.body.filter);
+    }
+  });
+
+  it.each(["", " ", "x".repeat(2001)])(
+    "rejects invalid lexical input before dispatch",
+    async (question) => {
+      const wire = mockWire(() => {
+        throw new Error("Unexpected dispatch");
+      });
+      const operation = createOperation(5000);
+
+      try {
+        await expect(
+          retrieve(scope, vector(), question, 8, operation),
+        ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+        expect(wire.calls).toHaveLength(0);
+      } finally {
+        operation.dispose();
+      }
+    },
+  );
+
+  it("fails closed on unavailable BM25 instead of issuing a dense fallback", async () => {
+    const wire = mockWire(() =>
+      jsonResponse({ status: { error: "missing text index" } }, 400),
+    );
+    const operation = createOperation(5000);
+
+    try {
+      await expect(
+        retrieve(scope, vector(), "Question", 8, operation),
+      ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+      expect(wire.calls).toHaveLength(1);
     } finally {
       operation.dispose();
     }

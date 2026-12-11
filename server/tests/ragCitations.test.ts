@@ -51,4 +51,16 @@ describe("trusted citations independent of transport", () => {
       resolveCitations(" \n[[INSUFFICIENT_EVIDENCE]]\n", [citation]),
     ).toEqual({ status: "abstained", citations: [] });
   });
+
+  it("rejects combined live-provider markers even when both sources exist", () => {
+    const second = { ...citation, sourceId: "S2" };
+    const sources = [citation, second];
+
+    expect(() =>
+      resolveCitations("The last value is 0.0919 [S1, S2].", sources),
+    ).toThrow("validated");
+    expect(
+      resolveCitations("The last value is 0.0919 [S1][S2].", sources).citations,
+    ).toEqual(sources);
+  });
 });

@@ -7,9 +7,10 @@ import env from "@constants/environment";
 import { MAX_CHUNK_BYTES, MAX_TOP_K } from "@constants/rag";
 
 import { objectIdSchema } from "@validators/file/fields";
+import { askSchema } from "@validators/rag/ask.validator";
 
-import type { AuthorizedScope, RetrievedChunk } from "@type/rag";
 import type { Operation } from "@utils/operation";
+import type { AuthorizedScope, RetrievedChunk } from "@type/rag";
 
 import ApiError from "@errors/ApiError";
 
@@ -100,25 +101,31 @@ export const retrievalFilter = (scope: AuthorizedScope): Schemas["Filter"] => {
 };
 
 /**
- * Queries globally once and rejects the entire result on invalid provenance.
+ * Fuses globally scoped dense and native BM25 rankings in one Qdrant request.
  *
  * @param scope - Canonical authorization snapshot.
  * @param vector - Validated query embedding in the approved space.
+ * @param question - Validated current question for the native lexical branch.
  * @param topK - Bounded server-selected global ranking limit.
  * @param operation - Request-owned deadline; late bounded reads are discarded.
- * @returns Validated hits in Qdrant relevance order, with identical UUIDs deduped.
+ * @returns Validated hits in fusion order; scores are not cosine or confidence.
  * @throws A safe validation, timeout or index-unavailable error.
  */
 const retrieve = async (
   scope: AuthorizedScope,
   vector: readonly number[],
+  question: string,
   topK: number,
   operation: Operation,
 ): Promise<RetrievedChunk[]> => {
   operation.check();
   const filter = retrievalFilter(scope);
+  const request = askSchema.safeParse({
+    question,
+  });
 
   if (
+    !request.success ||
     !Number.isSafeInteger(topK) ||
     topK < 1 ||
     topK > MAX_TOP_K ||
@@ -133,7 +140,35 @@ const retrieve = async (
 
   try {
     const result = await qdrant.query(env.QDRANT.QDRANT_COLLECTION, {
-      query: [...vector],
+      prefetch: [
+        {
+          query: [...vector],
+          filter,
+          limit: topK * 4,
+        },
+        {
+          query: {
+            text: {
+              query: request.data.question,
+              scoring: {
+                bm25: {
+                  k: 1.2,
+                  b: 0.75,
+                },
+              },
+            },
+          },
+          using: "text",
+          filter,
+          limit: topK * 4,
+        },
+      ],
+      query: {
+        rrf: {
+          k: 2,
+          weights: [1, 1],
+        },
+      },
       filter,
       limit: topK,
       with_vector: false,
@@ -197,6 +232,7 @@ const retrieve = async (
       }
 
       seen.set(identity, signature);
+
       chunks.push({
         chunkId: identity,
         file,

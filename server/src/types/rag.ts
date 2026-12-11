@@ -26,7 +26,7 @@ export interface AuthorizedScope {
   readonly files: readonly AuthorizedFile[];
 }
 
-/** Runtime-validated evidence in global relevance order. */
+/** Runtime-validated evidence in global fusion order; score is not confidence. */
 export interface RetrievedChunk extends DocumentChunk {
   chunkId: string;
   file: AuthorizedFile;

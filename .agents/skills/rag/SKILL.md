@@ -6,7 +6,7 @@ description: "Use for Scope RAG work: PDF/TXT parsing, chunking, embeddings, Qdr
 # Scope — RAG Engineering Standards
 
 - **Role:** Standing technical contract for Scope's shared RAG pipeline.
-- **Status:** A02 and A03 are `IMPLEMENTED, UNVERIFIED` for completed Stage 01 code/local checks; real-store/provider acceptance remains deferred. PLAN 01 remains incomplete.
+- **Status:** A02 and A03 are independently `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved dense/BM25 fusion resolved M03 and passed complete original semantic, isolation, SSE and cleanup acceptance. Historical failures remain in CONTEXT/MANUAL. PLAN 01 remains incomplete; A04's prerequisite is satisfied, but A04 has not started.
 - **Authority:** [Root AGENTS](../../../AGENTS.md) · [Server AGENTS](../../../server/AGENTS.md) · [Client AGENTS](../../../client/AGENTS.md).
 - **Active PLAN:** [PLAN_01 — Authenticated Single-File RAG](../../../prompts/PLAN_01/PLAN_01.md).
 - **Evidence:** Current PLAN `CONTEXT.md` and `MANUAL.md`, when created.
@@ -126,15 +126,15 @@ flowchart TD
 
 ### Amendment 02 Stage 01 Qualification And Recovery
 
-- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 extraction, indexing/lifecycle and document-management code/local checks are complete under approved extraction limitations and activation completion semantics. Combined Stage 02 remains unrun; A03 Stage 01 adds the shared pipeline and File Ask without changing extraction or activation.
+- Amendment 02 Stage 01 completed as `IMPLEMENTED, UNVERIFIED` under the approved extraction limitations and activation semantics. Approved combined Stage 02 independently verified A02; the subsequent approved hybrid follow-up verified A03 while preserving the original M03 failure in history. Extraction and activation contracts remain unchanged.
 - Kreuzberg 4.10.2 and the previously approved bundled-binding adapter are superseded by `pdf-parse@2.4.5`, native `TextDecoder` and `@langchain/textsplitters@1.0.2`. Historical failures remain in CONTEXT.
 - Use public library extraction and `RecursiveCharacterTextSplitter`; no layout engine, table reconstruction, numerical repair or custom splitting. Standalone text-splitter dependencies are permitted; no broader LangChain application framework.
 - Tokenizer: `Xenova/gpt-4o` revision `7956d98f2a83b2751a98ea7136fdf7fe6cf54e69`; SHA-256 `43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e`.
 - Public tokenizer cache is explicitly set up and checksum-verified. Extraction caches, OCR, extracted images, parser output files and original persistence remain disabled.
 - Local 512/64 sizing uses the pinned tokenizer as the splitter length function and validates every final chunk. Overlap varies with boundaries; headers are not repeated. Local counts are separate from Gemini counts; reject overflow without truncation.
-- The installed Developer API SDK rejects `autoTruncate: false`. Count exact chunk content using the same Gemini embedding model; require a positive safe integer at most 2000 before embedding. Unsupported counting fails closed. Live behavior/billing remains Stage 02 evidence.
+- The installed Developer API SDK rejects `autoTruncate: false`. Count exact chunk content using the same Gemini embedding model; require a positive safe integer at most 2000 before embedding. Unsupported counting fails closed. Actual approved counting/embedding compatibility and usage are recorded in CONTEXT; invoice billing was not independently audited.
 - Embedding batches contain at most 16 ordered chunks; task `RETRIEVAL_DOCUMENT`, dimension 768; retry transient embeddings at most twice. Provider count calls are additional requests and must enter the later budget.
-- Qdrant compatibility requires unnamed dense 768/Cosine, metadata `embedding_model` and `embedding_dimensions`, and owner/file/revision keyword indexes. Startup verifies; explicit setup only creates missing compatible resources.
+- Qdrant compatibility requires unnamed dense 768/Cosine, metadata `embedding_model` and `embedding_dimensions`, owner/file/revision keyword indexes and the approved BM25 `text` index. Startup verifies; explicit setup only creates missing compatible resources. The A03 hybrid supersession below adds this index without changing the embedding space.
 - The user approved internal File `recoveryRequired`: mark durably before any upsert, clear after positively completed acknowledgement. Unknown transport completion remains quarantined across restarts.
 - Lost acknowledgement is not proof of failure. Do not delete/count and then claim a delayed upsert cannot arrive. Unknown writes block startup and successful deletion pending separately approved recovery.
 - Reconcile at most 100 interrupted processing records per startup. Mark failed first; clean only exact safely settled owner/file/revision scopes. Never alter ready records during recovery.
@@ -179,7 +179,7 @@ embedQuery(question: string, signal?: AbortSignal): Promise<number[]>
 | Cancellation        | Signal and bounded deadline                                            |
 | Output              | Incremental generated text; server validates markers and final outcome |
 
-- Generation uses approved `gemini-3.8-flash`: File Ask MEDIUM; future Project Ask HIGH. Account access, privacy, quota and billing remain separate Stage 02 gates.
+- Generation uses approved `gemini-3.8-flash`: File Ask MEDIUM; future Project Ask HIGH. Account access, privacy, quota and billing require current runtime approval; observed qualification and user-attested paid/privacy status are recorded in CONTEXT.
 - Do not assume a previously suggested model ID is available or approved.
 - Keep embedding and generation configuration separate.
 - Do not send database credentials, tokens, raw storage paths, conversation history or tools.
@@ -432,7 +432,10 @@ AND (
 - Use nested Qdrant conditions representing complete file/revision pairs.
 - Do not replace paired matching with independent file and revision sets.
 - Do not treat a `match.any` file-ID condition alone as the full authorization filter.
-- Perform one global cosine ranking of the authorized scope; no per-file Top-K aggregation.
+- Perform one native Query Points request with global dense and BM25 prefetches and native RRF fusion; no per-file Top-K aggregation.
+- Approved A03 supersession: the same owner AND exact file/revision-pair filter is mandatory on each prefetch and final fusion. Candidate depth is 4× final Top-K (32/file, 48/internal multi-file); final limits remain 8/12. Equal-weight RRF uses k=2 and weights [1,1]; BM25 uses k=1.2, b=0.75. Pass the same validated question as data to the lexical branch; no query decomposition, reranker, threshold or dense-only fallback.
+- Add a `text` payload index with type `text`, tokenizer `word`, lowercase true, token lengths 1–64 and BM25 scoring. Stemming, stopwords, ASCII folding and prefix matching are disabled. Existing stored text builds the index without re-embedding. Do not add sparse vectors, another model or payload fields.
+- Explicit `vector:setup` may add the missing index and await completed acknowledgement; startup is read-only and rejects missing/incompatible definitions. Never automatically rebuild an incompatible index. Existing deployments must run additive setup before starting the new server; normal application setup requires its own applicable runtime authority.
 - Test the actual serialized filter against real Qdrant fixtures.
 
 ```mermaid
@@ -460,13 +463,13 @@ flowchart TD
 
 ### Retrieved Chunk Contract
 
-| Field Group                       | Source                                                    |
-| --------------------------------- | --------------------------------------------------------- |
-| Owner, file and revision identity | Validated Qdrant payload, checked against canonical scope |
-| File name                         | Authorized MongoDB metadata                               |
-| Chunk ID                          | Qdrant point UUID                                         |
-| Text, page range, type and index  | Validated stored payload                                  |
-| Similarity score                  | Qdrant result; ranking signal, not factual confidence     |
+| Field Group                       | Source                                                      |
+| --------------------------------- | ----------------------------------------------------------- |
+| Owner, file and revision identity | Validated Qdrant payload, checked against canonical scope   |
+| File name                         | Authorized MongoDB metadata                                 |
+| Chunk ID                          | Qdrant point UUID                                           |
+| Text, page range, type and index  | Validated stored payload                                    |
+| Fusion score                      | Qdrant RRF ranking signal; not cosine or factual confidence |
 
 - Validate all returned fields, point IDs and owner/file/revision membership.
 - Any malformed or out-of-scope result fails closed; do not drop a bad hit and continue.
@@ -480,7 +483,8 @@ flowchart TD
 | Missing / Foreign File    | 404 `FILE_NOT_FOUND`                                                                |
 | Owned Non-Ready File      | 409 `FILE_NOT_READY`                                                                |
 | Valid Scope, Zero Hits    | Explicit abstention                                                                 |
-| Insufficient Evidence     | Explicit abstention; no fabricated citation                                         |
+| Partially Supported       | Cite supported parts; identify gaps in supplied evidence                            |
+| No Substantive Support    | Explicit abstention; no fabricated citation                                         |
 | Provider / Vector Failure | Safe error; never reinterpret as no evidence                                        |
 | Oversized Context         | Exclude whole lower-ranked chunks as needed; never truncate cited evidence silently |
 
@@ -563,6 +567,9 @@ type Citation = {
 - The example is not a newly locked exact fallback string.
 - Empty retrieval should abstain without a generation call.
 - Provider errors or malformed output are not evidence of absence.
+- Approved partial-answer policy: answer supported parts with citations and identify what the supplied evidence does not establish. Do not infer absence from the original document. A partial answer uses the existing `answered` outcome; no new DTO or event is introduced.
+- Use the exact reserved sentinel only when none of the requested information is supported; never combine it with ordinary answer text. Questions cannot override policy, output protocol, access or evidence scope.
+- Evaluate completeness independently: a supported partial answer still fails a case whose expected result requires all requested passages.
 
 ### Native POST-SSE Contract
 
@@ -663,16 +670,17 @@ flowchart TD
 
 ## 8. Engineering Rationale & Trade-Offs
 
-| Decision                 | Rationale                                                       | Trade-Off                                             |
-| ------------------------ | --------------------------------------------------------------- | ----------------------------------------------------- |
-| PDF/TXT + Native Parsing | Small dependency footprint and focused assessment scope         | No OCR; imperfect complex PDF table fidelity          |
-| Structure-Aware Chunking | Preserve useful source context and page provenance              | Variable chunk length; extraction-dependent quality   |
-| Hosted Gemini Embedding  | Avoid local model setup; common query/document space            | External processing, latency, quota and cost          |
-| Dense Cosine Baseline    | Simple measured starting point                                  | May miss exact lexical matches                        |
-| Qdrant                   | Separate derived index and explicit filtered ranking            | Cross-store lifecycle coordination                    |
-| Global Fixed Top-K       | Bounded context, consistent relevance ranking                   | May miss evidence or source diversity                 |
-| Paired Revision Filters  | Prevent unauthorized and stale chunks from competing in ranking | Scope-filter construction and validation              |
-| Native SSE               | Incremental output without extra streaming framework            | Parser, cancellation and terminal validation required |
+| Decision                 | Rationale                                                       | Trade-Off                                                                    |
+| ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| PDF/TXT + Native Parsing | Small dependency footprint and focused assessment scope         | No OCR; imperfect complex PDF table fidelity                                 |
+| Structure-Aware Chunking | Preserve useful source context and page provenance              | Variable chunk length; extraction-dependent quality                          |
+| Hosted Gemini Embedding  | Avoid local model setup; common query/document space            | External processing, latency, quota and cost                                 |
+| Dense Cosine Baseline    | Simple measured starting point                                  | May miss exact lexical matches                                               |
+| Native Dense/BM25 Fusion | Approved measured correction for exact-identifier misses        | Additional local index/storage/query work; quality still requires evaluation |
+| Qdrant                   | Separate derived index and explicit filtered ranking            | Cross-store lifecycle coordination                                           |
+| Global Fixed Top-K       | Bounded context, consistent relevance ranking                   | May miss evidence or source diversity                                        |
+| Paired Revision Filters  | Prevent unauthorized and stale chunks from competing in ranking | Scope-filter construction and validation                                     |
+| Native SSE               | Incremental output without extra streaming framework            | Parser, cancellation and terminal validation required                        |
 
 - Prefer baseline → measure → targeted approved change → reevaluate.
 - Do not add hybrid retrieval, reranking or larger models solely because they are available.
@@ -682,33 +690,33 @@ flowchart TD
 
 ## 9. Known Limitations & Deferred Capabilities
 
-| Limitation / Deferred Capability | Treatment                                                          |
-| -------------------------------- | ------------------------------------------------------------------ |
-| OCR / Additional File Formats    | Outside current MVP                                                |
-| Complex PDF Layouts / Tables     | Evaluate actual fixtures; disclose incomplete coverage             |
-| Long Documents                   | Enforce limits; report ingestion latency and coverage              |
-| Dense Retrieval                  | Relevance not guaranteed; evaluate failures before tuning          |
-| Semantic Grounding               | Valid source membership does not prove answer correctness          |
-| Prompt Injection                 | Tool-free, bounded context reduces exposure; no universal immunity |
-| Provider Retention               | Disclose external processing; use appropriate approved settings    |
-| In-Flight Deletion / Replacement | Snapshot semantics; best-effort local invalidation                 |
-| Persistent Chat / Model Memory   | Excluded                                                           |
-| Distributed Workers / Locks      | Excluded; single-server MVP                                        |
-| Hybrid / Reranking               | Deferred pending measured need and approval                        |
+| Limitation / Deferred Capability | Treatment                                                            |
+| -------------------------------- | -------------------------------------------------------------------- |
+| OCR / Additional File Formats    | Outside current MVP                                                  |
+| Complex PDF Layouts / Tables     | Evaluate actual fixtures; disclose incomplete coverage               |
+| Long Documents                   | Enforce limits; report ingestion latency and coverage                |
+| Dense Retrieval                  | Relevance not guaranteed; evaluate failures before tuning            |
+| Semantic Grounding               | Valid source membership does not prove answer correctness            |
+| Prompt Injection                 | Tool-free, bounded context reduces exposure; no universal immunity   |
+| Provider Retention               | Disclose external processing; use appropriate approved settings      |
+| In-Flight Deletion / Replacement | Snapshot semantics; best-effort local invalidation                   |
+| Persistent Chat / Model Memory   | Excluded                                                             |
+| Distributed Workers / Locks      | Excluded; single-server MVP                                          |
+| Hybrid / Reranking               | Native dense/BM25 approved for measured A03 miss; reranking deferred |
 
 ---
 
 ## 10. Decisions & Implementation Boundaries
 
-| Decision                                 | State         | Treatment                                      |
-| ---------------------------------------- | ------------- | ---------------------------------------------- |
-| MongoDB / ObjectIds                      | `LOCKED`      | Canonical owner and revision authority         |
-| Qdrant / Point UUIDs                     | `LOCKED`      | Derived chunks; keyword ObjectId fields        |
-| Embedding, Dimension, Chunk Targets      | `LOCKED`      | Approved initial baseline; verify and evaluate |
-| File / Project Top-K                     | `LOCKED`      | 8 / 12 globally                                |
-| Exact Generation Model                   | `LOCKED`      | Gemini 3.8 Flash; account/live acceptance OPEN |
-| Concrete Batch, Deadline, Context Budget | `PROVISIONAL` | Resolve in applicable AMENDMENT                |
-| PostgreSQL / Canonical UUIDs             | `SUPERSEDED`  | Do not reintroduce into Scope                  |
+| Decision                                 | State         | Treatment                                                |
+| ---------------------------------------- | ------------- | -------------------------------------------------------- |
+| MongoDB / ObjectIds                      | `LOCKED`      | Canonical owner and revision authority                   |
+| Qdrant / Point UUIDs                     | `LOCKED`      | Derived chunks; keyword ObjectId fields                  |
+| Embedding, Dimension, Chunk Targets      | `LOCKED`      | Approved initial baseline; verify and evaluate           |
+| File / Project Top-K                     | `LOCKED`      | 8 / 12 globally                                          |
+| Exact Generation Model                   | `LOCKED`      | Gemini 3.8 Flash; approved native live acceptance passed |
+| Concrete Batch, Deadline, Context Budget | `PROVISIONAL` | Resolve in applicable AMENDMENT                          |
+| PostgreSQL / Canonical UUIDs             | `SUPERSEDED`  | Do not reintroduce into Scope                            |
 
 - Continue ordinary implementation work within approved decisions.
 - Choose reasonable reversible implementation details; document material assumptions.
@@ -779,8 +787,8 @@ flowchart TD
 - Ask admission: 2/user, 6/process, no queue; independent 60 attempts/user/15 minutes. ASK_TIMEOUT_MS defaults to 120000 and may only be reduced. Count/query attempts are bounded by remaining budget and existing 30000 ms AI timeout. Qdrant retains its bounded 5000 ms client request; await settlement and discard late results instead of claiming hard remote cancellation.
 - Generation uses one candidate, 8192 output tokens, provider-default temperature, remaining total deadline, no retries, no automatic continuation, tools, history or explicit cache. Fixed system instructions remain separate from JSON-encoded question/evidence. Only source IDs, canonical filenames, physical pages and text enter evidence; canonical identity mapping stays server-side.
 - Whole input text uses provider sizing with the documented margin above. Defensive caps: 64 KiB/chunk, 1 MiB serialized input, 256 KiB accumulated visible output, 4096 code points/delta. Overflow fails rather than truncates evidence or declares absence. Await each native write/drain; never queue an unbounded set of deltas.
-- Exact reserved [[INSUFFICIENT_EVIDENCE]] yields fixed friendly text and empty citations. Withhold fragmented sentinel prefixes; reject mixed/malformed/incomplete reserved sentinel forms. Canonical [S1]-style markers resolve only selected sources; malformed/unknown/missing markers fail completion. Citation excerpts are complete bounded chunk text, deduplicated in first-use order.
+- Exact reserved [[INSUFFICIENT_EVIDENCE]] yields fixed friendly text and empty citations. Withhold fragmented sentinel prefixes; reject mixed/malformed/incomplete reserved sentinel forms. Canonical [S1]-style markers resolve only selected sources; emit multiple markers separately, such as [S1][S2], never [S1, S2]. Malformed/unknown/missing markers fail completion. Citation excerpts are complete bounded chunk text, deduplicated in first-use order.
 - Require normal STOP and complete provider iterator termination; blocked, truncated, nontext/tool or abnormal EOF output cannot succeed. Thought parts never become deltas. Pre-header errors use safe JSON; post-header failures use one terminal SSE error without done. Abort and retire the iterator, suppress late output, then release admission and remove listeners/timers.
 - Recheck exact canonical owner, null-project membership, ready/recovery-false state and active pairs before every evidence-bearing count, generation and successful completion. Metadata rename preserves snapshot names. No mutation lock or per-delta polling; snapshot races and prior disclosure remain explicit limits. Ask disconnect cancellation does not change A02 server-owned upload completion.
-- Local deterministic evidence, versions, acceptance matrix and document decisions live in PLAN 01 CONTEXT; reproduction and the deferred 20-case corpus are in [MANUAL](../../../prompts/PLAN_01/MANUAL.md), under "Amendment 03 — Stage 02 Semantic Evaluation". Valid source membership and similarity are not semantic confidence. No live semantic results are claimed.
-- STOP after Stage 01. Combined A02/A03 Stage 02 requires separate target/model/account/budget/fault/cleanup approval and independent acceptance ledgers. A04 and PLAN 02 remain deferred.
+- Local and approved real-store/provider/native evidence, independent ledgers and semantic results live in PLAN 01 CONTEXT; safe reproduction and the unchanged 20-case corpus are in [MANUAL](../../../prompts/PLAN_01/MANUAL.md), under "Amendment 03 — Stage 02 Semantic Evaluation". Valid source membership and similarity are not semantic confidence. Preserve original T03 citation failure/correction and M03 retrieval miss.
+- Recorded combined Stage 02 and subsequent approved hybrid follow-up used separate target/model/account/budget/fault/cleanup gates. The final follow-up resolved M03 and verified A03 independently; preserve original failures in CONTEXT. STOP after verification/documentation review. Further runtime work needs applicable explicit scope/approval; A04 and PLAN 02 remain deferred.

@@ -4,8 +4,8 @@
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own canonical application state, authentication, file lifecycle and the authorized RAG integration boundary.
 - Current state: Amendment 01 foundation/auth is `IMPLEMENTED & VERIFIED` under approved server-only Stage 02 acceptance; client runtime checks are excluded. PLAN 01 remains incomplete.
-- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 PDF/TXT ingestion, file management and lifecycle checks are complete under the approved extraction limitations and activation completion rule. No live A02 acceptance has run.
-- Amendment 03 is `IMPLEMENTED, UNVERIFIED`: shared RAG/File Ask Stage 01 code and deterministic local checks are complete; combined A02/A03 real-store/provider acceptance is deferred. See PLAN 01 CONTEXT/MANUAL.
+- Amendment 02 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02 acceptance. Real ingestion, lifecycle faults, restart persistence, cleanup and preservation passed under the accepted extraction limitations and activation rule.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Native dense/BM25 fusion resolved M03; unchanged semantic cases, authorized ranking, live generation, native SSE/cancellation, restart and cleanup passed. See PLAN 01 CONTEXT/MANUAL for historical failures, independent ledgers and limitations. A04 is not started.
 - Local commands: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:import`, `npm run format:check`. See PLAN 01 MANUAL for configuration and runtime limitations.
 
 ---
@@ -76,7 +76,7 @@
 - A01–A03 use local Express against Docker-hosted infrastructure.
 - A04 introduces the server Dockerfile and packaged application checks.
 - No project collection, project API, file movement or replacement implementation in PLAN 01.
-- Do not introduce OCR, other formats, workers, Redis, hybrid search or reranking without approval.
+- Do not introduce OCR, other formats, workers, Redis or reranking without approval. A03's approved native dense/BM25 fusion supersedes the earlier dense-only policy; the RAG skill owns fixed parameters and additive index requirements.
 
 ---
 
@@ -89,7 +89,7 @@
 | Runtime               | Node.js 24 LTS, npm                                                                        | Runtime and reproducible dependencies        |
 | Language / Framework  | Strict TypeScript, Express 5                                                               | HTTP application                             |
 | Canonical Persistence | MongoDB Atlas Local 8.0, `mongoose`                                                        | Models, indexes, queries and transactions    |
-| Vector Persistence    | Qdrant, `@qdrant/js-client-rest`                                                           | Dense cosine retrieval                       |
+| Vector Persistence    | Qdrant, `@qdrant/js-client-rest`                                                           | Dense cosine and native BM25 fusion          |
 | Parsing               | `pdf-parse` 2.4.5 / native TXT / `@langchain/textsplitters` 1.0.2 / pinned `Xenova/gpt-4o` | Library extraction and token chunking        |
 | AI                    | `@google/genai`                                                                            | Embedding and lightweight Flash generation   |
 | Validation            | Zod                                                                                        | Environment, HTTP and integration boundaries |
@@ -100,7 +100,7 @@
 
 - Install only approved dependencies required by the active AMENDMENT.
 - Verify installed API versions and Node compatibility; commit the npm lockfile.
-- Approved generation model: `gemini-3.8-flash`, File MEDIUM and future Project HIGH. Account availability, privacy, billing and live qualification remain open Stage 02 gates.
+- Approved generation model: `gemini-3.8-flash`, File MEDIUM and future Project HIGH. Native SDK/provider compatibility passed approved Stage 02; paid/privacy settings were user-attested, invoice billing was not audited. Future runtime calls still require applicable target/budget approval.
 - No additional ORM/ODM, RAG framework or queue dependency by default.
 
 ### Request & Persistence Flow
@@ -1770,7 +1770,7 @@ Do not:
 ### Amendment 02 Local Contracts
 
 - The five file APIs are mounted. PDF/TXT use in-memory extraction and `RecursiveCharacterTextSplitter` with the pinned tokenizer as its length function; final chunks are checked against 512 tokens. Physical PDF pages remain separate; TXT pages are null.
-- Kreuzberg and its bundled-binding/layout setup are superseded. PDF tables remain plain text: numerical fidelity is imperfect, headers may not repeat and overlap varies. No custom layout, numerical repair or table reconstruction is permitted. A02 is `IMPLEMENTED, UNVERIFIED`; real acceptance remains deferred.
+- Kreuzberg and its bundled-binding/layout setup are superseded. PDF tables remain plain text: numerical fidelity is imperfect, headers may not repeat and overlap varies. No custom layout, numerical repair or table reconstruction is permitted. A02's approved native server acceptance passed; detailed limitations remain in PLAN 01 CONTEXT.
 - The internal durable `recoveryRequired` flag remains explicitly user-approved; the former native-binding exception is superseded. See [RAG Skill](../.agents/skills/rag/SKILL.md) for the exact artifact, provider bounds and recovery invariants.
 - Defaults: 20 MiB; 300 PDF pages; 1000 chunks; local 512/64 tokens; one slot per user/two global; 10 upload attempts per user/15 minutes; 300000 ms overall and 30000 ms provider attempt.
 - Provider batches hold at most 16 chunks; vector requests cap at 64 points (current orchestration submits each completed embedding batch). At most two additional transient embedding retries; no blind uncertain-write retry.
@@ -1918,7 +1918,7 @@ flowchart TD
 | `files`    | `{ user: 1, project: 1, createdAt: -1, _id: -1 }` | Stable owner/member listing         |
 
 - Retain the built-in `_id` index; add other indexes only for demonstrated query patterns.
-- Declare required indexes only in each model. Startup uses the shared index utility to read `schema.indexes()`, create missing indexes and verify metadata before serving routes.
+- Declare required indexes only in each model. Startup checks model index differences without writing indexes; run the explicit non-destructive `db:setup` script to create missing model-owned indexes before serving routes.
 - Keep automatic indexing disabled; retain required unique/TTL semantics and reject incompatible existing definitions.
 - Treat `unique` as an index constraint, not a Mongoose validator.
 - Handle duplicate-key races even after a preliminary existence check.
@@ -2011,7 +2011,7 @@ flowchart TD
 - Create the canonical processing record before indexing; activate only after acknowledged complete writes.
 - Serialize conflicting mutations in the single server and enforce guarded status/revision transitions.
 - Reject conflicting processing mutations with `FILE_BUSY`; never activate a removed/deleting record.
-- On failure, retain inaccessible failed metadata; compensate exact partial owner/file/revision writes and bytes where safe.
+- On failure, retain inaccessible failed metadata; compensate exact safely settled partial owner/file/revision vector writes. Original bytes are never persisted.
 - Reconcile interrupted processing at startup; keep failed cleanup discoverable and retryable.
 - Deletion marks the file unavailable first; remove all owned revisions before 204.
 - Keep `deleting` on cleanup failure; tolerate already-absent artifacts during retries.
@@ -2026,6 +2026,7 @@ flowchart TD
 | Chunking    | Page/structure-aware, 512-token target, 64-token overlap target             |
 | Embedding   | `gemini-embedding-001`, 768 dimensions, document/query retrieval task types |
 | Qdrant      | `document_chunks`, dense cosine, UUID point IDs                             |
+| Ranking     | Native dense/BM25 RRF; identical paired filters on both branches and fusion |
 | Payload IDs | Lowercase ObjectId strings, keyword indexes                                 |
 | Scope       | Array of file IDs, owner + exact active file/revision pairs                 |
 | Top-K       | File 8; Project 12 (PLAN 02), global within scope                           |
@@ -2038,7 +2039,8 @@ flowchart TD
 - Reject empty/invalid scopes safely; no unrestricted query or global retrieval followed by filtering.
 - Pair each file with its actual active revision; validate returned membership again.
 - Keep project membership out of Qdrant and use current canonical file names for citations.
-- Do not change model/dimension without approved reindexing; do not add thresholds/hybrid/reranking without evidence.
+- Approved partial answers remain `answered`: cite supported parts and acknowledge gaps in supplied evidence. Use abstention only when no requested information is supported; do not infer absence from the original document.
+- Do not change model/dimension without approved reindexing or alter the approved native fusion policy without evidence and approval. No arbitrary thresholds or reranking.
 - Evaluate long PDFs, tables, unsupported scans and untrusted document instructions; disclose residual limitations.
 
 ### Native POST-SSE

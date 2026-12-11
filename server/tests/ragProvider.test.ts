@@ -325,6 +325,26 @@ describe("actual SDK generation stream and completion protocol", () => {
     },
   );
 
+  it("completes a cited partial answer without converting missing evidence to abstention", async () => {
+    const supported = "The notice period is 30 days [S1]. ";
+    const unavailable =
+      "The supplied evidence does not establish the renewal fee.";
+
+    const { events } = await collect([
+      candidate(supported),
+      candidate(unavailable, "STOP"),
+    ]);
+
+    expect(events.filter((event) => event.type === "delta")).toEqual([
+      { type: "delta", text: supported },
+      { type: "delta", text: unavailable },
+    ]);
+    expect(events.at(-1)).toEqual({
+      type: "complete",
+      outcome: { status: "answered", citations: [citation] },
+    });
+  });
+
   it("withholds every fragmented sentinel byte until validated abstention", async () => {
     const { events } = await collect(
       [...ABSTENTION_SENTINEL].map((text, index) =>

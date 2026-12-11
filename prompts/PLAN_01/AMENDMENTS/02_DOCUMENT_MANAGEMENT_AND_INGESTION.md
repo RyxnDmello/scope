@@ -9,23 +9,23 @@
 | Work Type        | SERVER-ONLY (RAG and persistence; documentation across affected scopes)       |
 | Expected Branch  | `plan-01`                                                                     |
 | Entry Status     | `NOT YET BUILT`                                                               |
-| Current Status   | `IMPLEMENTED, UNVERIFIED`; Stage 01 complete, STOP for review                 |
-| Execution Mode   | Stage 01 only, upon user's implementation instruction                         |
+| Current Status   | `IMPLEMENTED & VERIFIED`; approved native server Stage 02 acceptance passed   |
+| Execution Mode   | Original Stage 01 task; separately approved Stage 02 disposition below        |
 | Prerequisite     | A01 `IMPLEMENTED & VERIFIED` within approved server-only scope                |
 | Stage 01 Exit    | `IMPLEMENTED, UNVERIFIED`; STOP for review                                    |
-| Stage 02         | DEFERRED; combined A02/A03 runtime acceptance requires separate approval      |
-| Successor        | A03 — Shared RAG Pipeline & File Ask; Stage 01 only after A02 review approval |
+| Stage 02         | Approved combined run completed; independent A02 ledger PASS in CONTEXT       |
+| Successor        | A03 — Shared RAG Pipeline & File Ask; independent acceptance remains required |
 
 - **Approved Changes:** `pdf-parse` / native TXT / standalone library splitting (Kreuzberg superseded), pinned `Xenova/gpt-4o` tokenizer, index-only persistence, five file APIs, no original-file storage/view/download, combined A02/A03 Stage 02.
 - **Authority:** [PLAN](../PLAN_01.md), [CONTEXT](../CONTEXT.md), [MANUAL](../MANUAL.md), [Root AGENTS](../../../AGENTS.md), [Server AGENTS](../../../server/AGENTS.md), [Client AGENTS](../../../client/AGENTS.md), [RAG Skill](../../../.agents/skills/rag/SKILL.md).
-- **Reference:** [Lightning base](https://github.com/RyxnDmello/lightning/tree/base) for source style; [Atlas extraction](https://github.com/RyxnDmello/atlas/blob/phase-03/plan-02/server/app/pipeline/extraction.py) and [chunking](https://github.com/RyxnDmello/atlas/blob/phase-03/plan-02/server/app/pipeline/chunking.py) for library-driven boundaries, coverage and provenance, not Python implementation reuse.
+- **Historical Technical References:** Atlas extraction/chunking informed earlier library boundaries. Current server Section 5 owns cosmetic conventions; do not consult external repositories for style.
 - This document defines a task, not execution evidence or authority for live operations.
 
 ## 2. Required Reading & Preflight
 
 1. Read this Amendment completely.
 2. Read PLAN, latest CONTEXT/MANUAL closure, and A01 acceptance/approved exceptions. Preserve actual recorded results.
-3. Read root/server AGENTS and the RAG skill; review client AGENTS for superseded download/preview contracts only. Follow current scoped instructions and Lightning cosmetic conventions.
+3. Read root/server AGENTS and the RAG skill; review client AGENTS for superseded download/preview contracts only. Follow current server Section 5 conventions.
 4. Inspect targeted code, scripts, tests, configuration and callers. Confirm actual signatures before adapting.
 5. Inspect branch, HEAD, staged/unstaged/untracked files and affected diff. STOP on material branch mismatch or unsafe overlap. Do not switch branches or discard work.
 
@@ -578,3 +578,12 @@ flowchart LR
 - Amendment 02 is IMPLEMENTED, UNVERIFIED. PLAN 01 remains NOT YET BUILT overall; A01 remains independently IMPLEMENTED & VERIFIED for its approved scope. STOP for review; A03 Stage 01 and combined Stage 02 require separate user authorization.
 
 - Final workspace caveat: later concurrent edits introduced a global formatting warning in src/services/file/inspect.ts. All 238 tests, typecheck/build/imports and activation-file formatting pass; the unrelated file remains untouched. A11 current formatting caveat is recorded in CONTEXT; resolve it before Stage 01 review approval. No live acceptance or A03 authorization is implied by IMPLEMENTED, UNVERIFIED.
+
+## Stage 02 Execution Disposition — 2026-12-11
+
+- User separately approved the combined isolated targets, provider ceilings, controlled faults and ledger-only cleanup. Native server A02 A01–A17 and PLAN A02.01–A02.09: PASS; P03/P04: PASS. Current A02 status: `IMPLEMENTED & VERIFIED` for that scope.
+- Actual MongoDB PRIMARY/model indexes, Qdrant 768/cosine/keyword metadata, live document counts/embeddings, nine ready PDF/TXT native uploads, long/Unicode/page bounds, two-owner metadata isolation, lifecycle/uncertainty/activation faults, restart and all-revision deletion were exercised.
+- The original nine index-check FAIL records were a harness sizeBytes false positive; corrected non-retention checks passed against all nine live records. Existing extraction sign/header limitations remain accepted, not repaired. Replay-based real-store fault tests are distinguished from live embedding evidence.
+- Fixture users/sessions/files/points were absent after cleanup; normal data/private hashes matched; containers restored stopped. No recovery marker was cleared; only the exact known-settled injected acknowledgement-loss fixture received acknowledged vector-first operator cleanup.
+- Full independent criteria, commands, original failures/correction, usage, physical provenance, cleanup and limits: [CONTEXT](../CONTEXT.md). Repeatable safe setup/runners: [MANUAL](../MANUAL.md). Original Stage 01 disposition/matrix above remains historical.
+- A03 remains independently `IMPLEMENTED, UNVERIFIED` because semantic M03 failed expected multi-passage retrieval. PLAN 01 remains `NOT YET BUILT`; do not begin A04 or mutate Git.

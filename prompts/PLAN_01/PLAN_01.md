@@ -7,7 +7,7 @@
 | Status              | `NOT YET BUILT`                                                               |
 | Prerequisites       | Approved architecture and aligned AGENTS / RAG SKILL; no implemented baseline |
 | Canonical Authority | MongoDB identity, ownership, readiness and active content revision            |
-| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense cosine; trusted provenance      |
+| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense/BM25 fusion; trusted provenance |
 | Execution Gate      | Approved AMENDMENT; Stage 01 local checks; separately approved Stage 02       |
 | Amendments          | 4, sequential                                                                 |
 | Successor           | PLAN_02 — Project-Based RAG & Submission                                      |
@@ -58,7 +58,7 @@
 | Organization   | Project CRUD/direct uploads and project Ask (PLAN 02); file movement (future); no nested folders/projects or reference bridges |
 | Content        | Replacement (PLAN 02); OCR, DOCX, Markdown and other formats                                                                   |
 | Identity       | Sharing, OAuth, OTP/email verification and password recovery                                                                   |
-| RAG            | Persistent chat history, model memory, hybrid retrieval and reranking                                                          |
+| RAG            | Persistent chat history, model memory and reranking                                                                            |
 | Infrastructure | Redis, queue/worker infrastructure, speculative abstractions                                                                   |
 | Assessment     | No ready-made chat-with-documents product or template                                                                          |
 
@@ -67,10 +67,10 @@
 - Approved parser/chunker: `pdf-parse@2.4.5`, native strict UTF-8 `TextDecoder` and `@langchain/textsplitters@1.0.2` (`RecursiveCharacterTextSplitter`); preserve the pinned `Xenova/gpt-4o` artifact and 512/64 targets. Kreuzberg is superseded.
 - Accepted extraction trade-offs: imperfect numerical tables, non-repeated headers and variable overlap. The 19/20 sampled-fact result is exploratory evidence, not a general accuracy guarantee; no custom table/layout/value repair.
 - Original uploads are memory-only. MongoDB stores metadata, including approved internal `recoveryRequired`; Qdrant stores sensitive chunk text and vectors. No original storage/view/download/reconstruction or document volume.
-- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 implementation/local checks pass under the approved extraction limitations and activation completion rule. Check deadline before dispatch; confirmed fully indexed ready state succeeds even when confirmation crosses the deadline. Combined Stage 02 remains unrun.
-- Preserve A02.01–A02.09: original-storage/download checks are superseded by non-retention, metadata/revision invariance and all-revision vector cleanup. P03 and P04 remain independently unmet.
+- Amendment 02 is `IMPLEMENTED & VERIFIED` for approved native server acceptance. Real Stage 02 ingestion, lifecycle, restart and cleanup passed under the approved extraction limitations and activation rule. Check deadline before dispatch; exact confirmed ready completion may succeed after expiry.
+- Preserve A02.01–A02.09: original-storage/download checks are superseded by non-retention, metadata/revision invariance and all-revision vector cleanup. P03 and P04 passed; see the independent Stage 02 ledgers in CONTEXT.
 - A02 Stage 01 → STOP/review → separately approved A03 Stage 01 → STOP/review → separately approved combined Stage 02. Failed A02 qualification does not satisfy the A03 entry gate.
-- Provider counting and embedding are external processing; local token counts differ from Gemini counts. Provider privacy/billing and runtime model behavior remain unverified.
+- Provider counting and embedding are external processing; local token counts differ from Gemini counts. Approved native model compatibility passed Stage 02; paid/privacy settings were user-attested and invoice billing was not audited.
 - Re-parsing/rechunking and index-loss recovery normally require re-upload. Future replacement accepts new bytes, stages a new revision and removes superseded points.
 - Actual decisions, versions, qualification failures and checks: [CONTEXT](CONTEXT.md); repeatable local commands: [MANUAL](MANUAL.md).
 
@@ -113,8 +113,8 @@
 - Use the approved dependencies only when needed by the current amendment; commit lockfiles.
 - Verify supported versions and Node compatibility before installation.
 - Do not add another ODM/ORM, LangChain or additional orchestration frameworks.
-- Approved A03 generation model is `gemini-3.8-flash`: File MEDIUM and future Project HIGH. Account access, privacy, billing, usage and live compatibility remain separately approved Stage 02 evidence.
-- A03 is `IMPLEMENTED, UNVERIFIED`: Stage 01 shared RAG/File Ask code and deterministic local acceptance are complete. See [CONTEXT](CONTEXT.md), [MANUAL](MANUAL.md) and the [deferred evaluation dataset](MANUAL.md#amendment-03--stage-02-semantic-evaluation). P05/P06 and overall PLAN completion remain unmet.
+- Approved A03 generation model is `gemini-3.8-flash`: File MEDIUM and future Project HIGH. Approved Stage 02 confirmed model/account access, SDK counting/embedding/streaming compatibility and recorded usage; paid-tier/data-sharing status was user-attested without account changes.
+- A03 is `IMPLEMENTED & VERIFIED` for approved native server acceptance. The approved dense/BM25 follow-up resolved M03; a full run on final code/prompt passed all twenty original cases, isolation, native SSE/cancellation, restart and cleanup. T03/T04/M03 historical failures remain in [CONTEXT](CONTEXT.md); keep the [MANUAL dataset](MANUAL.md#amendment-03--stage-02-semantic-evaluation) unchanged. P05/P06 pass within native server scope; A04's prerequisite is satisfied, but A04 is not authorized or started. Overall PLAN remains `NOT YET BUILT`.
 - Confirm embedding model/task/dimension support and provider privacy/billing before A02 live calls.
 - Use billing-enabled/private-data-appropriate settings for evaluator documents and disclose external processing/retention limitations.
 - Provider credentials and paid-call budgets require approval.
@@ -552,7 +552,7 @@ flowchart TD
     D -.-> C
     C --> E["Shared RAG service: authorize canonical active pairs"]
     E --> F["Embed question"]
-    F --> G["One filtered cosine search"]
+    F --> G["One filtered dense + BM25 / RRF query"]
     G --> H["Validate result membership"]
     H --> I["Context and source IDs"]
     I --> J["Tool-free grounded generation"]
@@ -583,6 +583,7 @@ flowchart TD
 - One collection `document_chunks`, dense cosine, 768 dimensions, owner/file/revision/chunk/page/type/text payload.
   - Canonical IDs are lowercase hexadecimal ObjectId strings; Qdrant point IDs alone are UUIDs.
   - Use keyword indexes for `user_id`, `file_id`, `revision_id`.
+  - Add the approved native BM25 text index over existing `text` evidence through explicit setup; startup only verifies compatibility. No additional embedding space or point-payload field.
   - No project ID or authoritative filename in vectors.
   - Preserve embedding model identity, validate existing collection compatibility, do not recreate it on mismatch.
 - PDF parsing must preserve physical page provenance and library-extracted wording. The focused A02 replacement accepts imperfect table values/headers; no fabricated reconstruction or general table-fidelity claim.
@@ -592,7 +593,8 @@ flowchart TD
   - Use shared embedding space with document/query task types.
 - Assign request-local source IDs `S1`, `S2`, etc.; fixed prompt treats document text as untrusted evidence.
   - Generation uses only bounded retrieved context, no tools/memory.
-  - Abstain if evidence is insufficient.
+  - Answer supported parts with citations; identify unsupported parts as missing from supplied evidence, without claiming absence from the original document.
+  - Abstain when none of the requested information is supported.
   - Model cannot create trusted source metadata.
 - Unknown source IDs or invalid citation output prevent successful answered completion.
   - Citation mapping is not a proof of entailment; measure answer and citation correctness separately.
@@ -600,25 +602,26 @@ flowchart TD
 
 ### Scope & Ranking Cases
 
-| Input                               | Required Outcome                                              |
-| ----------------------------------- | ------------------------------------------------------------- |
-| Owned ready selected file           | Exact owner/file/active-revision search; up to 8 chunks       |
-| Missing or foreign file             | 404 `FILE_NOT_FOUND`; no AI/vector calls                      |
-| Owned non-ready file                | 409 `FILE_NOT_READY`; no AI/vector calls                      |
-| Empty or invalid internal array     | Fail closed; no provider/vector access                        |
-| Duplicate IDs                       | Normalize and deduplicate before authorization                |
-| Valid internal multi-file fixture   | One global ranking; server-defined limit; no public endpoint  |
-| Stale revision / wrong owner        | Excluded before ranking; any out-of-scope result fails closed |
-| No evidence / insufficient evidence | Successful abstention, no citations                           |
+| Input                             | Required Outcome                                              |
+| --------------------------------- | ------------------------------------------------------------- |
+| Owned ready selected file         | Exact owner/file/active-revision search; up to 8 chunks       |
+| Missing or foreign file           | 404 `FILE_NOT_FOUND`; no AI/vector calls                      |
+| Owned non-ready file              | 409 `FILE_NOT_READY`; no AI/vector calls                      |
+| Empty or invalid internal array   | Fail closed; no provider/vector access                        |
+| Duplicate IDs                     | Normalize and deduplicate before authorization                |
+| Valid internal multi-file fixture | One global ranking; server-defined limit; no public endpoint  |
+| Stale revision / wrong owner      | Excluded before ranking; any out-of-scope result fails closed |
+| Partially supported question      | Cited supported answer; acknowledge gaps in supplied evidence |
+| No substantive supported answer   | Successful abstention, no citations                           |
 
 ### Retrieval Policy & Resource Bounds
 
 - File Top-K = 8; future project Top-K = 12 globally, not per file.
-- Use one exact pre-ranking filter with paired file/revision membership.
+- Use the same exact pre-ranking filter on both global candidate branches and final fusion. Approved A03 supersession: native dense/BM25, equal-weight RRF k=2, 4× final K candidates per branch; retain final K=8/12. Fixed text-index/query parameters belong to the RAG skill.
 - Set no arbitrary similarity cutoff in the initial baseline.
 - Bound context by the selected model's input budget, including system instructions and question.
 - Exclude whole lower-ranked chunks as needed; never silently truncate a cited passage.
-- A03 fixes Gemini 3.8 Flash, File MEDIUM/future Project HIGH, provider sizing of complete text with conservative framing margin, 16384 input and 8192 output tokens. The RAG skill owns concrete mechanics; live qualification remains deferred.
+- A03 fixes Gemini 3.8 Flash, File MEDIUM/future Project HIGH, provider sizing of complete text with conservative framing margin, 16384 input and 8192 output tokens. The RAG skill owns concrete mechanics; approved live qualification and remaining semantic limitations are recorded in CONTEXT.
 - Do not add a retrieval technique to address an unmeasured problem.
 
 ## 9. Public API, Fallback & Native SSE
@@ -954,7 +957,7 @@ flowchart LR
 
 - **Implementation Scope:**
   - Authorized ObjectId-array resolver and paired active-revision filters.
-  - Query embeddings and global dense ranking.
+  - Query embeddings and global dense/BM25 fusion ranking.
   - Bounded context, source mapping and lightweight generation.
   - Abstention, citations, SSE and cancellation.
 - No public multi-file or project endpoints; no new retrieval techniques.
@@ -1097,7 +1100,7 @@ flowchart LR
 | Canonical Identity                                | `LOCKED`      | ObjectIds; Qdrant point UUIDs only                             |
 | Backend / Client                                  | `LOCKED`      | Express/TypeScript; Next.js/Tailwind                           |
 | Document Formats                                  | `LOCKED`      | PDF and UTF-8 TXT                                              |
-| Retrieval                                         | `LOCKED`      | Dense cosine; owner/paired active revisions; global K=8/12     |
+| Retrieval                                         | `LOCKED`      | Native dense/BM25 RRF; exact paired filters; final K=8/12      |
 | Embedding                                         | `LOCKED`      | `gemini-embedding-001`, 768 dimensions; verify before live use |
 | Chunking                                          | `LOCKED`      | 512/64 token targets; evaluate                                 |
 | Generation Model                                  | `LOCKED`      | `gemini-3.8-flash`; account/live qualification remains OPEN    |

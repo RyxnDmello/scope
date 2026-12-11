@@ -9,10 +9,11 @@
 | Work Type        | SERVER-ONLY — RAG, authorization, provider integration and HTTP streaming                                                             |
 | Expected Branch  | `plan-01`                                                                                                                             |
 | Entry Status     | `NOT YET BUILT`                                                                                                                       |
+| Current Status   | `IMPLEMENTED & VERIFIED` for approved native server Stage 02; approved hybrid follow-up resolved M03                                  |
 | Execution Mode   | Stage 01 only, upon the user's implementation instruction                                                                             |
 | Prerequisite     | A01 `IMPLEMENTED & VERIFIED` within approved server-only scope; A02 Stage 01 `IMPLEMENTED, UNVERIFIED`, user-approved entry exception |
 | Stage 01 Exit    | `IMPLEMENTED, UNVERIFIED` only after applicable local acceptance; STOP for review                                                     |
-| Stage 02         | DEFERRED — combined A02/A03 real-store/provider acceptance requires separate explicit approval                                        |
+| Stage 02         | Separately approved combined acceptance executed; independent results and remaining M03 failure recorded in CONTEXT                   |
 | Successor        | A04 — Frontend, Containerization & Acceptance, only after independent A02 and A03 integrated acceptance                               |
 
 - **Approved Decisions:** Gemini 3.8 Flash; server-selected MEDIUM thinking for File Ask and HIGH for future Project Ask; existing embedding space, global dense retrieval, native SSE, balanced provisional budgets and pragmatic implementation choices in Section 5.
@@ -532,3 +533,33 @@ Provide a concise, evidence-backed Stage 01 STOP report in this order:
 - Current reproducible procedures and request/SSE examples: [MANUAL](../MANUAL.md#amendment-03-stage-01--current-reproduction). Deferred 20-case fixture plan: [MANUAL evaluation dataset](../MANUAL.md#amendment-03--stage-02-semantic-evaluation).
 - Installed SDK qualification uses supported complete-text counting plus max(512, ceil(count \* 0.05)) framing headroom; fixed system instructions remain separate for generation. This is conservative sizing, not exact role-equivalent request counting or live provider verification.
 - A01 retains its verified server-only acceptance. A02 remains independently `IMPLEMENTED, UNVERIFIED`; PLAN 01 remains `NOT YET BUILT`. STOP for Stage 01 review before any separately approved combined A02/A03 Stage 02.
+
+## Stage 02 Execution Disposition — 2026-12-11
+
+- Separate consolidated approval authorized existing Scope containers, isolated MongoDB/Qdrant targets, bounded Gemini calls, controlled faults and ledger cleanup. Combined runtime verification completed and stopped; no A04/client/packaging/PLAN 02 or Git mutation occurred.
+- Independent A02 acceptance passed. A03 A01–A15/A17/A18: PASS; A16: FAIL because M03 retrieved Z800 but missed the required Z1 passage at K8 and safely abstained. PLAN A03.01: FAIL; A03.02–A03.09: PASS. P05: FAIL; P06: BLOCKED by unfinished predecessor acceptance despite passing mapped runtime checks.
+- Original twenty-case run: 18 expected outcomes passed, T03 citation-format error and M03 retrieval miss. T03 passed a focused prompt clarification/live rerun; current per-case evidence is 19 PASS/1 FAIL, not a fresh full rerun or an aggregate acceptance threshold. A03 remains `IMPLEMENTED, UNVERIFIED`; no exception was assumed.
+- Actual native SDK/model/counts/query vectors, serialized paired-filter ranking against more-similar adversaries, real native SSE, trusted citations, abstention/injection, 120-second timeout, disconnect/admission release and concurrent deletion were observed. Strict validation remains unchanged; separate [S1][S2] syntax is now explicit in the fixed prompt.
+- Full independent criteria, actual chunk identities/pages, per-case factual support/citations/latency/usage, original failures, focused correction, cleanup and preservation: [CONTEXT](../CONTEXT.md). Existing dataset and safe reproduction: [MANUAL](../MANUAL.md).
+- Review the M03 limitation before approving any focused retrieval investigation/change or explicit acceptance exception. Locked model/dimensions/chunking/overlap/K/API/DTO/lifecycle decisions are intact. A04's prerequisite remains unsatisfied; STOP.
+
+## Focused Prompt And Retrieval Review — 2026-12-11
+
+- User approved the structured system instruction with explicit question/access/output trust boundaries, supported partial answers and supplied-evidence-only gap statements. This supersedes Section 6's original all-or-nothing prompt example; existing API, DTO, sentinel and citation validation remain unchanged.
+- Partial answers use `answered` and cite supported claims. Abstain when none of the requested information is supported. An ambiguous numeric token is unsupported for a request requiring its uncertain sign/unit/table association; explaining corruption alone does not answer that numeric-value request.
+- Separate consolidated approval covered the existing isolated Scope targets, bounded provider calls, fresh semantic corpus, ranking diagnostics and ledger-only cleanup. No new controlled failure injection or retrieval-policy change was approved.
+- Repeated all original twenty questions: 18 expected outcomes passed, T04 outcome-policy failure and M03 retrieval miss. A general numeric-grounding prompt correction then passed focused T03/T04 plus a mixed numeric partial-answer case. Current per-case evidence: 19 PASS/1 FAIL, not a fresh full twenty-case run on the final corrected prompt.
+- M03 exact ranking and independent cosine agree: Z800 rank 1, required Z1 rank 30; separate Z1 query still places Z1 rank 27. All eight production hits fit context. No indexing/filter/task/cosine/context defect was demonstrated; no K/model/chunk/hybrid/decomposition substitution was made.
+- Final deterministic checks passed: 370 tests across 21 files, typecheck/build/source and compiled imports/format/whitespace. Actual usage: 157 new provider HTTP dispatches, 25 generations; stopped at the approved generation ceiling. Both focused runs ended with zero fixture users/sessions/files/points, unchanged normal/private state and initial stopped containers restored.
+- A03 A01–A15/A17/A18 remain PASS; A16 and PLAN A03.01 remain FAIL. A02 remains independently verified; A03 remains `IMPLEMENTED, UNVERIFIED`; A04 prerequisite remains unsatisfied. No acceptance exception was assumed.
+- Exact approvals, all thirty scores for each diagnostic query, per-case identities/provenance/usage/latency, original failures/corrections and independent ledgers: [CONTEXT](../CONTEXT.md). Reproduction and unchanged dataset: [MANUAL](../MANUAL.md). STOP pending a separate material retrieval decision or explicit acceptance exception.
+
+## Approved Hybrid Retrieval Supersession — 2026-12-12
+
+- User approved the fixed native hybrid proof and conditional adoption, followed by a fresh consolidated runtime gate. This supersedes earlier dense-only/no-new-index exclusions and R04's vector-only private input; all other contracts remain authoritative.
+- Preserve unnamed 768/Cosine Gemini vectors and eight payload fields. Add only a native BM25 index on existing `text`; no sparse model, additional provider, dependency, chunking change, query decomposition, reranker or public API change.
+- One native Query Points request contains global dense and BM25 branches, each at 4× final K, followed by equal-weight RRF k=2. Final K remains 8/file and 12/internal multi-file. Apply the identical owner AND OR-of-exact-pairs filter to both prefetches and fusion. The RAG skill owns precise index/query parameters.
+- Native proof ran before production adoption: original M03 Z1 dense rank 30, BM25 rank 2, fused rank 5; Z800 fused rank 1. Fixed additional identifier cases and Z1/Z10 token-boundary proof passed. No parameters were tuned against outcomes.
+- Startup only verifies the required text index. Explicit setup adds missing compatible resources with acknowledged completion; incompatible definitions fail without rebuilding. Existing deployments need additive setup before new-server startup under their applicable approval.
+- Production adoption and complete approved native server acceptance passed: original twenty cases, additional diagnostics, real paired-filter dense/lexical/fusion isolation, native SSE faults/disconnect/deletion, source/compiled restart and ledger cleanup. A01–A18 and PLAN A03.01–A03.09: PASS. P05/P06: PASS in native server scope. Full independent evidence and retained limitations are in [CONTEXT](../CONTEXT.md).
+- Final A03: `IMPLEMENTED & VERIFIED`; A02 independently remains verified. No acceptance exception or semantic accuracy threshold was used. PLAN 01 remains `NOT YET BUILT`; A04's prerequisite is satisfied, but no A04/frontend/application packaging/PLAN 02 or Git mutation occurred. STOP.

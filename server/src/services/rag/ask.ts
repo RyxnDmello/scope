@@ -40,7 +40,13 @@ const ask = async (input: AskInput): Promise<AsyncGenerator<AskEvent>> => {
   const scope = await resolveScope(userId, fileIds, operation);
   const query = await embedding.embedQuery(request.data.question, operation);
 
-  const chunks = await vector.retrieve(scope, query, topK, operation);
+  const chunks = await vector.retrieve(
+    scope,
+    query,
+    request.data.question,
+    topK,
+    operation,
+  );
 
   const context = chunks.length
     ? await buildContext(scope, request.data.question, chunks, operation)
