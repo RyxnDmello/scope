@@ -144,12 +144,57 @@ const secretValidatorSchema = z
   });
 
 /**
- * Defines the validation schema for Qdrant configuration.
+ * Creates a bounded positive integer setting with an explicit default.
  *
- * Requires the Qdrant connection URL to be provided as a string.
+ * @param fallback - The default when the setting is absent.
+ * @param maximum - The largest approved value.
+ * @returns A coercing integer schema with the configured bounds.
+ */
+const positiveSetting = (fallback: number, maximum: number) =>
+  z.coerce.number().int().positive().max(maximum).default(fallback);
+
+/**
+ * Bounds upload, chunking, admission and processing settings.
+ *
+ * Overlap must remain smaller than the chunk target.
+ */
+const ingestionValidatorSchema = z
+  .strictObject({
+    MAX_FILE_SIZE_MB: positiveSetting(20, 20),
+    MAX_PDF_PAGES: positiveSetting(300, 300),
+    MAX_DOCUMENT_CHUNKS: positiveSetting(1000, 1000),
+    CHUNK_SIZE: z.coerce.number().int().min(32).max(512).default(512),
+    CHUNK_OVERLAP: z.coerce.number().int().nonnegative().max(64).default(64),
+    MAX_CONCURRENT_INGESTIONS: z.coerce.number().int().min(1).max(1).default(1),
+    INGESTION_TIMEOUT_MS: positiveSetting(300000, 300000),
+    AI_TIMEOUT_MS: positiveSetting(30000, 30000),
+  })
+  .refine((value) => value.CHUNK_OVERLAP < value.CHUNK_SIZE);
+
+/**
+ * Pins the approved embedding space and requires server-side credentials.
+ */
+const aiValidatorSchema = z.strictObject({
+  GEMINI_API_KEY: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((value) => !value.startsWith("replace_")),
+  EMBEDDING_MODEL: z
+    .literal("gemini-embedding-001")
+    .default("gemini-embedding-001"),
+  EMBEDDING_DIMENSIONS: z.coerce.number().pipe(z.literal(768)).default(768),
+});
+
+/**
+ * Defines a bounded collection name and credential-free Qdrant service URL.
  */
 const qdrantValidatorSchema = z.strictObject(
   {
+    QDRANT_COLLECTION: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/)
+      .default("document_chunks"),
     QDRANT_URL: z.url({ protocol: /^https?$/ }).refine((value) => {
       const url = new URL(value);
       return (
@@ -192,10 +237,12 @@ const mongodbValidatorSchema = z.strictObject(
  * Defines grouped runtime settings with bounded durations and independent secrets.
  */
 export const envValidatorSchema = z.strictObject({
+  AI: aiValidatorSchema,
   GLOBAL: globalValidatorSchema,
   SECRET: secretValidatorSchema,
   QDRANT: qdrantValidatorSchema,
   MONGODB: mongodbValidatorSchema,
+  INGESTION: ingestionValidatorSchema,
 });
 
 /**

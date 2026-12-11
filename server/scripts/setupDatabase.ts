@@ -4,6 +4,7 @@ import connectMongo from "@config/mongo.config";
 
 import User from "@models/user.model";
 import Session from "@models/session.model";
+import File from "@models/file.model";
 
 /**
  * Creates model-owned collections and indexes only when explicitly requested.
@@ -16,13 +17,16 @@ try {
 
   await User.createCollection();
   await Session.createCollection();
+  await File.createCollection();
 
   await User.createIndexes();
   await Session.createIndexes();
+  await File.createIndexes();
 
   const differences = await Promise.all([
     User.diffIndexes(),
     Session.diffIndexes(),
+    File.diffIndexes(),
   ]);
 
   if (differences.some((difference) => difference.toCreate.length > 0)) {

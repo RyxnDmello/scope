@@ -10,6 +10,7 @@ dist/
 coverage/
 .storage/
 .stage01/
+.cache/
 
 # DOCUMENTATION
 /prompts/PRESETS/

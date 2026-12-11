@@ -51,6 +51,22 @@ export const readEnvironment = (values: NodeJS.ProcessEnv) => {
     },
     QDRANT: {
       QDRANT_URL: values.QDRANT_URL,
+      QDRANT_COLLECTION: values.QDRANT_COLLECTION,
+    },
+    INGESTION: {
+      CHUNK_SIZE: values.CHUNK_SIZE,
+      CHUNK_OVERLAP: values.CHUNK_OVERLAP,
+      AI_TIMEOUT_MS: values.AI_TIMEOUT_MS,
+      MAX_PDF_PAGES: values.MAX_PDF_PAGES,
+      MAX_FILE_SIZE_MB: values.MAX_FILE_SIZE_MB,
+      MAX_DOCUMENT_CHUNKS: values.MAX_DOCUMENT_CHUNKS,
+      INGESTION_TIMEOUT_MS: values.INGESTION_TIMEOUT_MS,
+      MAX_CONCURRENT_INGESTIONS: values.MAX_CONCURRENT_INGESTIONS,
+    },
+    AI: {
+      GEMINI_API_KEY: values.GEMINI_API_KEY,
+      EMBEDDING_MODEL: values.EMBEDDING_MODEL,
+      EMBEDDING_DIMENSIONS: values.EMBEDDING_DIMENSIONS,
     },
   };
 

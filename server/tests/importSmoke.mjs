@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 
 Object.assign(process.env, {
   NODE_ENV: "test",
+  GEMINI_API_KEY: "synthetic-not-a-real-provider-key",
   HOST: "127.0.0.1",
   PORT: "8080",
   ACCESS_TOKEN_EXPIRY: "900",

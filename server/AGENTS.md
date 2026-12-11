@@ -4,6 +4,7 @@
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own canonical application state, authentication, file lifecycle and the authorized RAG integration boundary.
 - Current state: Amendment 01 foundation/auth is `IMPLEMENTED & VERIFIED` under approved server-only Stage 02 acceptance; client runtime checks are excluded. PLAN 01 remains incomplete.
+- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 PDF/TXT ingestion, file management and lifecycle checks are complete under the approved extraction limitations and activation completion rule. No live A02 acceptance has run.
 - Local commands: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:import`, `npm run format:check`. See PLAN 01 MANUAL for configuration and runtime limitations.
 
 ---
@@ -34,7 +35,7 @@
 | --------------- | ---------------------------------------------------------------------- |
 | Authentication  | Registration, login, session restoration, refresh and logout           |
 | Canonical State | MongoDB-backed users, sessions, files and later projects               |
-| File Management | Private upload, metadata, download and permanent deletion              |
+| File Management | Memory-only uploads, metadata and index deletion                       |
 | Ingestion       | PDF/TXT validation, extraction, chunking, embedding and indexing       |
 | File Ask        | Exact owned, ready file scope; grounded SSE and trusted citations      |
 | Project Ask     | Future owned project membership resolution; reuse the same RAG service |
@@ -65,7 +66,7 @@
 | AMENDMENT | Server Deliverable                                        | Required Runtime Boundary                                 |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------- |
 | 01        | Application foundation, MongoDB models, auth and sessions | Native HTTP, real MongoDB, Qdrant connectivity            |
-| 02        | File management, storage and ingestion                    | Native HTTP, real stores, approved live embeddings        |
+| 02        | File management and index-only ingestion                  | Native HTTP, real stores, approved live embeddings        |
 | 03        | Shared RAG service and single-file Ask                    | Real filtered retrieval, approved live generation and SSE |
 | 04        | Packaging and integrated application acceptance           | Production images, real stores and browser workflow       |
 
@@ -82,20 +83,19 @@
 
 ### Technology Stack
 
-| Area                  | Approved Selection                               | Role                                         |
-| --------------------- | ------------------------------------------------ | -------------------------------------------- |
-| Runtime               | Node.js 24 LTS, npm                              | Runtime and reproducible dependencies        |
-| Language / Framework  | Strict TypeScript, Express 5                     | HTTP application                             |
-| Canonical Persistence | MongoDB Atlas Local 8.0, `mongoose`              | Models, indexes, queries and transactions    |
-| Vector Persistence    | Qdrant, `@qdrant/js-client-rest`                 | Dense cosine retrieval                       |
-| Original Storage      | Node filesystem APIs                             | Private original bytes                       |
-| Parsing               | `pdf-parse`, native UTF-8 TXT                    | Page-aware extraction                        |
-| AI                    | `@google/genai`                                  | Embedding and lightweight Flash generation   |
-| Validation            | Zod                                              | Environment, HTTP and integration boundaries |
-| Credentials           | `jose`, `argon2`, `node:crypto`, `cookie-parser` | JWT, password hash, refresh and cookies      |
-| Dates                 | `date-fns`                                       | Session expiry calculations                  |
-| HTTP Security         | `helmet`, `cors`, `express-rate-limit`, `multer` | Headers, origins, abuse limits and uploads   |
-| Tooling               | `tsx`, Prettier, Vitest, Supertest               | Development, formatting and testing          |
+| Area                  | Approved Selection                                                                         | Role                                         |
+| --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Runtime               | Node.js 24 LTS, npm                                                                        | Runtime and reproducible dependencies        |
+| Language / Framework  | Strict TypeScript, Express 5                                                               | HTTP application                             |
+| Canonical Persistence | MongoDB Atlas Local 8.0, `mongoose`                                                        | Models, indexes, queries and transactions    |
+| Vector Persistence    | Qdrant, `@qdrant/js-client-rest`                                                           | Dense cosine retrieval                       |
+| Parsing               | `pdf-parse` 2.4.5 / native TXT / `@langchain/textsplitters` 1.0.2 / pinned `Xenova/gpt-4o` | Library extraction and token chunking        |
+| AI                    | `@google/genai`                                                                            | Embedding and lightweight Flash generation   |
+| Validation            | Zod                                                                                        | Environment, HTTP and integration boundaries |
+| Credentials           | `jose`, `argon2`, `node:crypto`, `cookie-parser`                                           | JWT, password hash, refresh and cookies      |
+| Dates                 | `date-fns`                                                                                 | Session expiry calculations                  |
+| HTTP Security         | `helmet`, `cors`, `express-rate-limit`, `multer`                                           | Headers, origins, abuse limits and uploads   |
+| Tooling               | `tsx`, Prettier, Vitest, Supertest                                                         | Development, formatting and testing          |
 
 - Install only approved dependencies required by the active AMENDMENT.
 - Verify installed API versions and Node compatibility; commit the npm lockfile.
@@ -113,14 +113,13 @@ flowchart TD
     CT --> S["Functional Services"]
     S --> MD["Mongoose Models"]
     MD --> DB[("MongoDB — Canonical")]
-    S --> FS[("Private File Storage")]
     S --> V["Vector / RAG Services"]
     V --> Q[("Qdrant — Derived")]
     V --> AI["Gemini API"]
     CT --> RESP["JSON / Binary / SSE"]
     class C,RESP client;
     class R,M,CT,S,MD,V service;
-    class DB,FS,Q storage;
+    class DB,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -168,7 +167,6 @@ server/
 │   │   ├── mongo.config.ts
 │   │   ├── qdrant.config.ts
 │   │   ├── gemini.config.ts
-│   │   └── storage.config.ts
 │   ├── constants/
 │   │   ├── environment.ts
 │   │   └── rag.ts
@@ -196,7 +194,6 @@ server/
 │   │   ├── auth.service.ts / auth/
 │   │   ├── session.service.ts / session/
 │   │   ├── file.service.ts / file/
-│   │   ├── storage.service.ts / storage/
 │   │   ├── ingestion.service.ts / ingestion/
 │   │   ├── embedding.service.ts / embedding/
 │   │   ├── vector.service.ts / vector/
@@ -224,7 +221,6 @@ server/
 | `auth.service.ts`      | Registration, login, current user, refresh, logout             |
 | `session.service.ts`   | Session creation, conditional rotation and revocation          |
 | `file.service.ts`      | Ownership, metadata, lifecycle, file Ask entry                 |
-| `storage.service.ts`   | Private originals, safe key resolution and cleanup             |
 | `ingestion.service.ts` | Parse, chunk and coordinate bounded indexing                   |
 | `embedding.service.ts` | Document / query embedding                                     |
 | `vector.service.ts`    | Qdrant configuration, upsert, scoped query and deletion        |
@@ -239,72 +235,1484 @@ server/
 
 ## 5. Engineering & Documentation Conventions
 
-### Naming & Exports
+### 5.1. General Engineering Principles
+
+- Write clean, readable, explicit and consistently organized TypeScript.
+- Prioritize correctness, maintainability and simplicity over brevity or clever abstractions.
+- Follow the established MVC architecture and functional service organization.
+- Treat this section as the authoritative reference for server-side cosmetic coding conventions.
+  - The examples provided here are sufficient for understanding and applying the required style.
+  - Do not inspect external repositories solely to determine cosmetic coding conventions.
+  - Examples illustrate coding style and organization; they do not supersede approved technical contracts.
+- Preserve existing implementation behaviour when performing cosmetic alignment.
+- Apply these conventions to newly introduced and modified code.
+  - Leave already compliant code untouched.
+  - Do not perform unrelated formatting sweeps.
+  - Preserve existing user modifications.
+- Use Prettier for mechanical formatting and these conventions for semantic code organization.
+
+### 5.2. Naming & Exports
 
 | Category              | Convention                         | Example                         |
 | --------------------- | ---------------------------------- | ------------------------------- |
-| Layer Directory       | Lowercase plural where established | `controllers/`, `models/`       |
+| Layer Directory       | Lowercase plural                   | `controllers/`, `models/`       |
 | Domain File           | Singular domain + layer suffix     | `file.controller.ts`            |
+| Configuration File    | Domain + `.config.ts`              | `mongo.config.ts`               |
+| Middleware File       | Responsibility + `.middleware.ts`  | `authorize.middleware.ts`       |
+| Validator File        | Operation + `.validator.ts`        | `upload.validator.ts`           |
+| Service Aggregator    | Domain + `.service.ts`             | `file.service.ts`               |
 | Service Operation     | camelCase                          | `resolveScope.ts`               |
 | Controller Export     | Named, underscore-prefixed         | `_upload`, `_login`             |
-| Model / Error Class   | PascalCase symbol                  | `User`, `ApiError`              |
+| Model                 | PascalCase                         | `User`, `File`, `Session`       |
+| Error Class           | PascalCase                         | `ApiError`, `MongooseError`     |
 | Variables / Functions | camelCase                          | `refreshToken`, `createSession` |
-| Types / Interfaces    | PascalCase                         | `SessionSchema`                 |
+| Types / Interfaces    | PascalCase                         | `SessionSchema`, `FileStatus`   |
 | Constants / Env Keys  | UPPER_SNAKE_CASE                   | `FILE_TOP_K`                    |
-| Tests                 | Descriptive camelCase + `.test.ts` | `sessionRefresh.test.ts`        |
+| Test File             | Descriptive camelCase + `.test.ts` | `sessionRefresh.test.ts`        |
+| Database Result       | Descriptive `db`-prefixed name     | `dbUser`, `dbFile`, `dbSession` |
 
-- Preserve Lightning-style default exports for individual service operations and model modules.
-- Use named exports for shared types and controller handlers.
-- Prefer explicit names over abbreviations when intent is unclear.
-- Keep framework/tool-required filenames as exceptions.
+- Prefer descriptive names that communicate responsibility.
+- Avoid ambiguous abbreviations unless they are established domain terminology.
+- Prefer names such as `result`, `data`, `dbFile`, `chunks` and `payload` when their surrounding context makes their meaning clear.
+- Use plural names for collections and singular names for individual entities.
+- Use predicate names beginning with `is`, `has`, `can` or `should` where appropriate.
+- Preserve framework and tooling-required filename exceptions.
+- Do not rename established identifiers solely for cosmetic consistency.
 
-### Imports & Types
+#### Export Conventions
 
-- Group imports in order:
-  1. Node built-ins (`node:`).
-  2. Third-party dependencies.
-  3. Internal imports grouped by category.
-- Use one blank line between logical import groups.
-- Preserve established source-root aliases only where supported by the actual Node runtime.
-- Keep short relative imports within the same domain.
-- Candidate aliases: `@config/*`, `@constants/*`, `@controllers/*`, `@errors/*`, `@middlewares/*`, `@models/*`, `@routes/*`, `@services/*`, `@type/*`, `@utils/*`, `@validators/*`, `@/*`.
-- Configure only aliases actually used; verify local, test and compiled Node resolution.
-- Use extensionless cross-layer aliases, including singular `@type/*` and fallback `@/*`; tsconfig targets end in `*.ts` for strict NodeNext resolution.
-- Keep short same-domain relative imports ending in `.ts`; `rewriteRelativeImportExtensions` emits `.js`.
-- The user-approved development dependency `tsc-alias` rewrites aliases to full relative `.js` paths after compilation; production starts with plain Node.
-- Vitest uses the installed Vite `resolve.tsconfigPaths` option; keep mappings authoritative in tsconfig. Keep emitted-runtime `.mjs` smoke imports pointed at `.js`.
-- Do not add further alias tooling without a runtime need; the Stage 01 `tsc-alias` addition is explicitly user-approved.
-- Use strict TypeScript and `import type` where appropriate.
-- Treat external JSON and caught exceptions as `unknown` until narrowed.
-- Prefer named interfaces for domain shapes and type aliases for unions/inferred Zod data.
-- Avoid unchecked assertions, broad `any` and duplicate DTO definitions.
+| Declaration                  | Export Style                                      |
+| ---------------------------- | ------------------------------------------------- |
+| Individual Service Operation | Default export                                    |
+| Service Aggregator           | Default-exported object                           |
+| Mongoose Model               | Default export                                    |
+| Controller Handler           | Named export                                      |
+| Router                       | Default export                                    |
+| Primary Middleware           | Default export                                    |
+| Primary Validator            | Default export                                    |
+| Shared Types / Interfaces    | Named export                                      |
+| Shared Utilities             | Named exports where appropriate                   |
+| Error Class                  | Default export when primary module responsibility |
 
-### Readability & Formatting
+Prefer a named declaration followed by a standalone default export.
 
-- Follow root Lightning formatting/import/JSDoc rules; retain MVC and functional service boundaries.
-- Declare models in this order: imports → interface → schema → indexes/hooks → model → standalone default export.
-  - Organize schema fields and options vertically; preserve ObjectId types, projections, indexes and validation.
-- Keep named camelCase arrow operations in individual files and default-exported functional service aggregators.
-  - Separate queries, guards, business operations and results; prefer names such as `dbUser`, `dbSession` and `result`.
-- Keep underscore-prefixed controllers thin, with separate input extraction, service, cookie and response steps.
-- Prefer direct default-exported app/router declarations; keep startup/store operations outside app imports and group related routes.
-- Order validators as schema → middleware declaration → inferred types → default export; retain typed Express locals and native Zod adapters.
-- Use explicit static field messages and shared name/email schemas for Zod/Mongoose alignment; preserve Unicode counts, normalization and exact passwords.
-- Expose only allowlisted static validation messages; unknown keys and unrecognized diagnostics receive a generic error without raw issues or input values.
-- Use Prettier and existing package scripts; exclude generated output.
-- Prefer small arrow functions for functional service operations.
-- Use braced conditions and early guards; avoid redundant `else` after unconditional return/throw.
-- Separate logical operations with a blank line where helpful.
-- Prefer multiline object literals for meaningful filters, DTOs and options.
-- Use JSDoc for non-obvious security, lifecycle and provider contracts.
-- Do not add explanatory comments to every line or perform unrelated formatting sweeps.
+```ts
+const resolveScope = async (userId: string) => {
+  // Implementation.
+};
 
-### Documentation Ownership
+export default resolveScope;
+```
 
-- Follow root Title Case, concise points/tables and Catppuccin Mocha Mermaid conventions.
-- Keep approved endpoint and model contracts in the PLAN; pipeline mechanics in SKILL.
-- Record actual changes and verification in CONTEXT; reproducible steps in MANUAL.
-- Keep historical failures and subsequent corrections visible.
+Avoid anonymous default-exported functions.
+
+```ts
+// Avoid.
+export default async (userId: string) => {
+  // Implementation.
+};
+```
+
+### 5.3. Mechanical Formatting
+
+| Property               | Requirement   |
+| ---------------------- | ------------- |
+| Indentation            | Two spaces    |
+| Tabs                   | Disabled      |
+| Quotes                 | Double quotes |
+| Semicolons             | Required      |
+| Trailing Commas        | Enabled       |
+| Line Endings           | LF            |
+| Print Width            | 80 characters |
+| Arrow Parameters       | Parenthesized |
+| Object Bracket Spacing | Enabled       |
+| Final Newline          | Required      |
+
+The expected Prettier configuration is equivalent to:
+
+```json
+{
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": false,
+  "semi": true,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "printWidth": 80,
+  "arrowParens": "always",
+  "bracketSpacing": true
+}
+```
+
+- Use existing formatter configuration and package scripts.
+- Do not introduce additional formatting dependencies.
+- Respect generated files and formatter-managed line wrapping.
+- Do not manually force line breaks that the configured formatter consistently removes.
+- Exclude dependencies, generated output, build artifacts and unrelated files from formatting operations.
+
+### 5.4. Imports & Module Resolution
+
+#### Import Grouping
+
+Organize imports by architectural responsibility, not as one alphabetically sorted block.
+
+Use the following broad ordering:
+
+1. Node.js built-in modules.
+2. Third-party dependencies.
+3. Internal application modules grouped by responsibility.
+
+Internal groups commonly include:
+
+- Configuration.
+- Constants.
+- Models.
+- Services.
+- Controllers.
+- Middleware.
+- Routes.
+- Validators.
+- Types.
+- Utilities.
+- Errors.
+- Same-domain relative modules.
+
+Internal group ordering may follow the module's primary responsibility and dependency relationships.
+
+- Separate distinct logical import groups using exactly one blank line.
+- Keep related imports together without blank lines.
+- Do not place a blank line between every individual import.
+- Do not alphabetically sort unrelated architectural groups.
+- Keep imports from the same module consolidated.
+- Use `import type` for type-only imports.
+- Preserve side-effect import ordering where execution order matters.
+
+#### Service Import Example
+
+```ts
+import { randomUUID } from "node:crypto";
+
+import { Types } from "mongoose";
+
+import File from "@models/file.model";
+
+import embeddingService from "@services/embedding.service";
+import vectorService from "@services/vector.service";
+
+import type { DocumentChunk } from "@type/rag";
+import type { FileStatus } from "@type/file";
+
+import { serializeObjectId } from "@utils/objectId";
+
+import ApiError from "@errors/ApiError";
+
+import env from "@constants/environment";
+```
+
+#### Controller Import Example
+
+```ts
+import type { RequestHandler } from "express";
+
+import fileService from "@services/file.service";
+
+import { authenticatedIdentity } from "@type/auth";
+
+import { validatedInput } from "@middlewares/validator.middleware";
+
+import { updateValidatorSchema } from "@validators/file/update.validator";
+```
+
+#### Router Import Example
+
+```ts
+import { Router } from "express";
+
+import {
+  _get,
+  _list,
+  _upload,
+  _update,
+  _remove,
+} from "@controllers/file.controller";
+
+import origin from "@middlewares/origin.middleware";
+import authorize from "@middlewares/authorize.middleware";
+
+import listValidator from "@validators/file/list.validator";
+import updateValidator from "@validators/file/update.validator";
+```
+
+#### Service Aggregator Import Example
+
+Same-domain operations belong to one logical import group.
+
+```ts
+import get from "./file/get.ts";
+import list from "./file/list.ts";
+import upload from "./file/upload.ts";
+import update from "./file/update.ts";
+import remove from "./file/remove.ts";
+```
+
+Do not insert blank lines between closely related operation imports.
+
+#### Source-Root Aliases
+
+| Alias            | Target              |
+| ---------------- | ------------------- |
+| `@config/*`      | `src/config/*`      |
+| `@constants/*`   | `src/constants/*`   |
+| `@controllers/*` | `src/controllers/*` |
+| `@errors/*`      | `src/errors/*`      |
+| `@middlewares/*` | `src/middlewares/*` |
+| `@models/*`      | `src/models/*`      |
+| `@routes/*`      | `src/routes/*`      |
+| `@services/*`    | `src/services/*`    |
+| `@type/*`        | `src/types/*`       |
+| `@utils/*`       | `src/utils/*`       |
+| `@validators/*`  | `src/validators/*`  |
+| `@/*`            | `src/*`             |
+
+- Prefer extensionless cross-layer aliases.
+- Preserve singular `@type/*`.
+- Use short relative `.ts` imports within the same domain.
+- Configure aliases centrally through TypeScript configuration.
+- Preserve strict NodeNext module resolution.
+- Preserve `rewriteRelativeImportExtensions` for relative `.ts` imports.
+- Preserve the approved `tsc-alias` build-time rewrite to full relative `.js` paths.
+- Production must execute emitted JavaScript through plain Node.js.
+- Vitest uses the installed Vite `resolve.tsconfigPaths` option.
+- Keep emitted-runtime `.mjs` smoke imports pointed at `.js`.
+- Do not introduce additional alias tooling without an approved technical requirement.
+
+### 5.5. Whitespace & Logical Separation
+
+Blank lines communicate the boundaries between distinct operations.
+
+Use one blank line between:
+
+- Imports and module-level declarations.
+- Related constant groups and implementation declarations.
+- Database queries and their subsequent validation guards.
+- Separate validation conditions.
+- Data retrieval and transformation.
+- Validation and business operations.
+- Business operations and returned results.
+- Independent function declarations.
+- The final declaration and standalone default export.
+
+Do not insert unnecessary blank lines:
+
+- Between closely related assignments.
+- Between properties of the same object.
+- Between individual schema fields unless a meaningful logical grouping requires it.
+- Between consecutive imports belonging to the same responsibility.
+- Immediately inside the opening or closing braces of a function.
+
+#### Preferred Function Organization
+
+```ts
+const getFile = async (userId: string, fileId: string) => {
+  const dbFile = await File.findOne({
+    _id: fileId,
+    user: userId,
+  }).lean({
+    versionKey: false,
+  });
+
+  if (!dbFile) {
+    throw new ApiError("File Not Found", "FILE_NOT_FOUND");
+  }
+
+  const result = toPublicFile(dbFile);
+
+  return result;
+};
+```
+
+#### Avoid Dense Organization
+
+```ts
+const getFile = async (userId: string, fileId: string) => {
+  const dbFile = await File.findOne({ _id: fileId, user: userId }).lean({
+    versionKey: false,
+  });
+  if (!dbFile) throw new ApiError("File Not Found", "FILE_NOT_FOUND");
+  const result = toPublicFile(dbFile);
+  return result;
+};
+```
+
+Both examples may express equivalent behaviour, but the first provides clearer visual separation between retrieval, validation, transformation and return.
+
+- Prefer one logical operation per statement.
+- Group statements that participate in the same small operation.
+- Avoid extracting trivial expressions into unnecessary variables solely to increase whitespace.
+- Avoid multiple consecutive blank lines without a structural reason.
+
+### 5.6. Functions & Control Flow
+
+- Prefer named camelCase arrow functions for functional services, middleware and utilities.
+- Keep functions focused on a single responsibility.
+- Use descriptive parameter names and explicit domain types.
+- Use inferred return types where the contract is obvious and stable.
+- Add explicit return types where they clarify exported contracts, recursive functions or library boundaries.
+- Prefer early returns and guard clauses.
+- Use braces around conditional bodies.
+- Avoid redundant `else` branches following unconditional returns or throws.
+- Avoid deeply nested conditional structures.
+- Avoid nested ternaries when explicit branching is clearer.
+- Preserve meaningful execution order.
+- Do not introduce classes for operations that are adequately represented by functions.
+
+#### Guard Clauses
+
+```ts
+const assertReady = (status: FileStatus): void => {
+  if (status === "processing") {
+    throw new ApiError("File Is Being Processed", "FILE_BUSY");
+  }
+
+  if (status !== "ready") {
+    throw new ApiError("File Is Not Ready", "FILE_NOT_READY");
+  }
+};
+```
+
+#### Asynchronous Operations
+
+```ts
+const processDocument = async (content: Buffer) => {
+  const document = await extractDocument(content);
+
+  if (!document.chunks.length) {
+    throw new ApiError(
+      "Document Contains No Extractable Content",
+      "DOCUMENT_EXTRACTION_FAILED",
+    );
+  }
+
+  const vectors = await embedDocuments(document.chunks);
+
+  return {
+    chunks: document.chunks,
+    vectors,
+  };
+};
+```
+
+- Visually separate asynchronous operations that represent different processing stages.
+- Use `async` / `await` where it improves readability.
+- Use `Promise.all()` only for genuinely independent operations.
+- Do not introduce parallelism, sequential execution or cancellation changes for cosmetic reasons.
+- Preserve meaningful `return await` behaviour where required by error handling or cleanup.
+
+### 5.7. Objects, Arrays & Method Chains
+
+- Keep small and obvious expressions compact when appropriate.
+- Prefer multiline structures for meaningful filters, projections, configuration options, DTOs and nested conditions.
+- Keep related properties in a logical order.
+- Avoid constructing complex objects inside unnecessarily dense expressions.
+- Preserve property order where it has technical significance.
+- Do not force multiline formatting for trivial objects solely for appearance.
+
+#### Database Filter & Projection
+
+```ts
+const dbFile = await File.findOne(
+  {
+    _id: fileId,
+    user: userId,
+    status: "ready",
+  },
+  {
+    _id: 1,
+    name: 1,
+    revisionId: 1,
+    mimeType: 1,
+  },
+).lean({
+  versionKey: false,
+});
+```
+
+#### Conditional Database Update
+
+```ts
+const result = await File.updateOne(
+  {
+    _id: fileId,
+    user: userId,
+    revisionId,
+    status: "processing",
+  },
+  {
+    $set: {
+      status: "ready",
+    },
+  },
+  {
+    runValidators: true,
+  },
+);
+```
+
+#### Method Chaining
+
+```ts
+const dbFiles = await File.find({
+  user: userId,
+  project: null,
+})
+  .sort({
+    createdAt: -1,
+    _id: -1,
+  })
+  .skip(offset)
+  .limit(limit)
+  .lean({
+    versionKey: false,
+  });
+```
+
+- Place significant stages of long method chains on separate lines.
+- Keep nested object arguments vertically organized.
+- Preserve the configured formatter's output for shorter chains.
+
+### 5.8. TypeScript Types & Interfaces
+
+- Use strict TypeScript throughout the server.
+- Prefer named interfaces for domain objects and structured data.
+- Prefer type aliases for unions, intersections, mapped types and inferred Zod types.
+- Keep closely related types together.
+- Place domain-specific types near their owning module unless shared across architectural layers.
+- Avoid inline object types that obscure significant function contracts.
+- Avoid duplicate DTO definitions.
+- Avoid broad `any`, unchecked assertions and unnecessary non-null assertions.
+- Treat external responses, parsed JSON and caught exceptions as `unknown` until validated or narrowed.
+- Do not weaken compiler settings to bypass errors.
+
+#### Interface Example
+
+```ts
+/**
+ * Represents an extracted document chunk.
+ *
+ * Preserves source ordering, content classification and
+ * physical page provenance for subsequent indexing.
+ */
+export interface DocumentChunk {
+  chunkIndex: number;
+  pageStart: number | null;
+  pageEnd: number | null;
+  contentType: "text" | "table";
+  text: string;
+}
+```
+
+#### Union Type Example
+
+```ts
+/**
+ * Represents the canonical lifecycle state of a document.
+ */
+export type FileStatus = "processing" | "ready" | "failed" | "deleting";
+```
+
+For longer unions, allow Prettier to organize individual members across separate lines.
+
+```ts
+export type FileErrorCode =
+  | "FILE_NOT_FOUND"
+  | "FILE_NOT_READY"
+  | "FILE_BUSY"
+  | "FILE_TOO_LARGE"
+  | "FILE_CLEANUP_FAILED";
+```
+
+### 5.9. Mongoose Models
+
+#### Declaration Order
+
+Organize model modules in the following order:
+
+1. Imports.
+2. Domain interface or document type.
+3. Mongoose schema declaration.
+4. Index declarations.
+5. Applicable schema hooks.
+6. Model declaration.
+7. Standalone default export.
+
+#### Model Conventions
+
+- Use PascalCase model names.
+- Use camelCase schema identifiers.
+- Preserve the `DomainSchema` interface naming convention where established.
+- Use `Schema.Types.ObjectId` for schema references and `Types.ObjectId` for TypeScript types.
+- Organize schema fields and field options vertically.
+- Use explicit schema options and meaningful validation messages.
+- Keep indexes near their owning schema.
+- Preserve model-owned index declarations.
+- Do not duplicate index definitions in unrelated configuration modules.
+- Document meaningful schema constraints and hooks.
+- Preserve approved defaults, field types, validation rules, projections and collection identities.
+
+#### Representative Model Example
+
+The following example demonstrates model organization using a simplified document shape. Actual models must retain all fields and constraints required by the approved domain contract.
+
+```ts
+import { Schema, model } from "mongoose";
+import type { Types } from "mongoose";
+
+/**
+ * Represents the canonical metadata of an indexed document.
+ *
+ * Associates the document with its owner and stores the
+ * user-facing metadata independently of indexed content.
+ */
+export interface FileSchema {
+  user: Types.ObjectId;
+  name: string;
+  description: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+/**
+ * Defines the canonical document metadata schema.
+ *
+ * Configures field requirements, ownership references
+ * and automatic creation and update timestamps.
+ */
+const fileSchema = new Schema<FileSchema>(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "user",
+      required: [true, "User ID Must Be Provided"],
+    },
+    name: {
+      type: Schema.Types.String,
+      required: [true, "Name Must Be Provided"],
+      trim: true,
+      minLength: [1, "Name Must Not Be Empty"],
+      maxLength: [255, "Name Must Not Exceed 255 Characters"],
+    },
+    description: {
+      type: Schema.Types.String,
+      default: "",
+      maxLength: [1000, "Description Must Not Exceed 1000 Characters"],
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+/**
+ * The Mongoose model used to manage document metadata.
+ */
+const File = model("file", fileSchema);
+
+export default File;
+```
+
+#### Index Declaration Style
+
+Declare compound indexes using readable, multiline key definitions.
+
+```ts
+fileSchema.index({
+  user: 1,
+  project: 1,
+  createdAt: -1,
+  _id: -1,
+});
+```
+
+Use a separate options argument where required.
+
+```ts
+sessionSchema.index(
+  {
+    deletesAt: 1,
+  },
+  {
+    expireAfterSeconds: 0,
+  },
+);
+```
+
+These examples illustrate formatting only. Do not duplicate an index that is already declared through field options or another authoritative schema declaration.
+
+#### Schema Hook Style
+
+Use normal functions when Mongoose requires its document-bound `this` context.
+
+```ts
+/**
+ * Validates the relationship between session expiry and cleanup.
+ *
+ * Prevents the scheduled cleanup date from preceding the
+ * session expiration date.
+ */
+sessionSchema.pre("validate", function () {
+  if (this.deletesAt < this.expiresAt) {
+    this.invalidate(
+      "deletesAt",
+      "Session Cleanup Cannot Precede Expiry",
+      this.deletesAt,
+    );
+  }
+});
+```
+
+### 5.10. Functional Services
+
+#### Service Organization
+
+Use one functional service aggregator per meaningful domain.
+
+```text
+services/
+├── file.service.ts
+├── file/
+│   ├── get.ts
+│   ├── list.ts
+│   ├── upload.ts
+│   ├── update.ts
+│   └── remove.ts
+├── embedding.service.ts
+└── embedding/
+    └── embedDocuments.ts
+```
+
+- Keep significant business operations in individual operation files.
+- Use domain-local utilities only when they have a clear purpose.
+- Do not create empty service directories or one-line delegation modules without a meaningful responsibility.
+- Do not introduce repository, dependency-injection or service-class hierarchies solely for organization.
+
+#### Service Aggregator
+
+```ts
+import get from "./file/get.ts";
+import list from "./file/list.ts";
+import upload from "./file/upload.ts";
+import update from "./file/update.ts";
+import remove from "./file/remove.ts";
+
+/**
+ * Groups document management operations into a single module.
+ *
+ * Provides the public service interface for controllers
+ * while keeping individual business operations independent.
+ *
+ * @example
+ * const file = await fileService.get(userId, fileId);
+ */
+export default {
+  get,
+  list,
+  upload,
+  update,
+  remove,
+};
+```
+
+#### Individual Service Operation
+
+```ts
+import File from "@models/file.model";
+
+import type { PublicFile } from "@type/file";
+
+import { toPublicFile } from "@utils/file";
+
+import ApiError from "@errors/ApiError";
+
+/**
+ * Retrieves metadata for a document owned by the given user.
+ *
+ * Resolves the canonical document using an explicit ownership
+ * predicate and returns its public metadata representation.
+ *
+ * @param userId - The authenticated user's identifier.
+ * @param fileId - The requested document identifier.
+ * @returns The public document metadata.
+ * @throws An ApiError if the document is not accessible.
+ *
+ * @example
+ * const file = await get(userId, fileId);
+ */
+const get = async (userId: string, fileId: string): Promise<PublicFile> => {
+  const dbFile = await File.findOne({
+    _id: fileId,
+    user: userId,
+  }).lean({
+    versionKey: false,
+  });
+
+  if (!dbFile) {
+    throw new ApiError("File Not Found", "FILE_NOT_FOUND");
+  }
+
+  return toPublicFile(dbFile);
+};
+
+export default get;
+```
+
+- Separate database access, authorization checks, validation, business operations and response transformation.
+- Use explicit database filters and allowlisted updates.
+- Preserve canonical identity, ownership and lifecycle predicates.
+- Keep services independent of Express request and response objects where practical.
+- Return domain results rather than transport-specific responses.
+
+### 5.11. Controllers
+
+- Use named underscore-prefixed controller exports.
+- Use the established Express handler types.
+- Keep controllers thin and focused on HTTP adaptation.
+- Delegate business logic to functional services.
+- Retrieve authenticated identity from trusted request-local state.
+- Retrieve validated inputs through existing validation helpers.
+- Keep cookie handling, response headers and HTTP status selection at the transport boundary.
+- Do not embed database queries, provider orchestration or document-processing algorithms directly in controllers.
+
+#### Controller Organization
+
+Use the following sequence:
+
+1. Extract authenticated identity.
+2. Extract validated request inputs.
+3. Invoke the corresponding service.
+4. Perform applicable transport-specific operations.
+5. Send the response.
+
+```ts
+import type { RequestHandler } from "express";
+
+import fileService from "@services/file.service";
+
+import { authenticatedIdentity } from "@type/auth";
+
+import { validatedInput } from "@middlewares/validator.middleware";
+
+import { fileIdValidatorSchema } from "@validators/file/id.validator";
+
+/**
+ * A controller function that retrieves document metadata.
+ *
+ * Extracts the authenticated identity and validated document
+ * identifier before delegating to the file service.
+ *
+ * @param _req - The incoming Express request.
+ * @param res - The response containing validated request-local data.
+ * @returns A promise that resolves after sending the response.
+ *
+ * @example
+ * router.get("/:fileId", authorize, idValidator, _get);
+ */
+export const _get: RequestHandler = async (_req, res) => {
+  const { uid } = authenticatedIdentity(res);
+
+  const { fileId } = validatedInput(res, fileIdValidatorSchema, "params");
+
+  const result = await fileService.get(uid, fileId);
+
+  res.status(200).json(result);
+};
+```
+
+- Prefix intentionally unused handler parameters with `_`.
+- Do not suppress legitimate compiler errors by marking used parameters as unused.
+- Follow the existing Express 5 asynchronous error-handling contract.
+- Do not add repetitive `try/catch` blocks that merely rethrow unchanged errors.
+
+### 5.12. Routes & Application Composition
+
+- Use direct, named Router declarations.
+- Export the router at the bottom of the module.
+- Group routes by related resource and operation.
+- Use blank lines between meaningful route groups.
+- Keep simple route declarations compact.
+- Use multiline route declarations when several middleware functions participate.
+- Make middleware execution order visually apparent.
+- Preserve approved middleware ordering and authorization boundaries.
+- Do not place business logic directly inside route declarations.
+
+#### Route Organization Example
+
+```ts
+import { Router } from "express";
+
+import { _get, _list, _update } from "@controllers/file.controller";
+
+import origin from "@middlewares/origin.middleware";
+import authorize from "@middlewares/authorize.middleware";
+
+import idValidator from "@validators/file/id.validator";
+import listValidator from "@validators/file/list.validator";
+import updateValidator from "@validators/file/update.validator";
+
+/**
+ * Defines authenticated document management routes.
+ *
+ * Applies the required authorization and request-validation
+ * middleware before invoking document controllers.
+ */
+const router = Router();
+
+router.get("/", authorize, listValidator, _list);
+
+router.get("/:fileId", authorize, idValidator, _get);
+
+router.patch(
+  "/:fileId",
+  authorize,
+  origin,
+  idValidator,
+  updateValidator,
+  _update,
+);
+
+export default router;
+```
+
+Examples show formatting and route organization only; actual route declarations must include every middleware required by the approved API contract.
+
+#### Application Composition
+
+Separate logical application middleware and route groups.
+
+```ts
+const app = express();
+
+app.disable("x-powered-by");
+
+app.use(helmet());
+app.use(cors(corsOptions));
+
+app.use(express.json({ limit: "16kb" }));
+app.use(cookieParser(REFRESH_TOKEN_COOKIE_SECRET));
+
+app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/files", fileRoutes);
+
+app.use(notFound);
+app.use(onError);
+
+export default app;
+```
+
+- Preserve application import safety.
+- Do not connect stores, perform schema setup, invoke providers or listen for requests during application import.
+- Keep startup and shutdown responsibilities in the appropriate server lifecycle modules.
+
+### 5.13. Middleware
+
+- Use named arrow functions with the appropriate Express handler types.
+- Keep middleware focused on a single transport, validation, authorization or request-protection responsibility.
+- Separate request extraction, validation and continuation.
+- Use early guards to reject invalid requests.
+- Return immediately after forwarding an error where necessary.
+- Do not call `next()` multiple times.
+- Preserve asynchronous error propagation.
+- Document important middleware ordering requirements.
+
+#### Middleware Example
+
+```ts
+import type { RequestHandler } from "express";
+
+import ApiError from "@errors/ApiError";
+
+/**
+ * Requires incoming requests to contain a JSON content type.
+ *
+ * Rejects unsupported request content types before body
+ * validation or controller execution.
+ *
+ * @param req - The incoming Express request.
+ * @param _res - The Express response.
+ * @param next - The next middleware in the request pipeline.
+ *
+ * @example
+ * router.post("/", requireJson, bodyValidator, controller);
+ */
+const requireJson: RequestHandler = (req, _res, next) => {
+  if (!req.is("application/json")) {
+    return next(new ApiError("JSON Body Required", "BAD_REQUEST"));
+  }
+
+  next();
+};
+
+export default requireJson;
+```
+
+### 5.14. Zod Validators
+
+#### Declaration Order
+
+Organize validator modules in the following order:
+
+1. Imports.
+2. Zod schema declaration.
+3. Validator middleware declaration.
+4. Inferred types.
+5. Standalone default export.
+
+#### Validator Conventions
+
+- Use explicit, readable Zod method chains.
+- Place significant validation methods on separate lines.
+- Use strict object schemas where required by the API contract.
+- Infer TypeScript types from authoritative Zod schemas.
+- Export schemas when required by typed validated-input helpers.
+- Keep reusable field schemas close to their domain.
+- Use shared name and email schemas to preserve Zod/Mongoose alignment.
+- Preserve approved Unicode counts, normalization order and exact password handling.
+- Use static, descriptive validation messages.
+- Use Title Case for newly introduced field-validation messages where consistent with established messages.
+- Preserve existing public error messages and codes.
+- Expose only allowlisted static validation messages.
+- Do not expose raw Zod issues, unknown keys or user-provided invalid values.
+
+#### Validator Example
+
+```ts
+import { z } from "zod";
+
+import validator from "@middlewares/validator.middleware";
+
+import { VALIDATION_MESSAGES } from "@constants/validation";
+
+/**
+ * Defines the validation schema for document metadata updates.
+ *
+ * Accepts only the metadata fields supported by the public
+ * update contract and rejects empty update requests.
+ */
+export const updateValidatorSchema = z
+  .strictObject({
+    name: z
+      .string()
+      .trim()
+      .min(1, VALIDATION_MESSAGES.FILE_NAME_REQUIRED)
+      .max(255, VALIDATION_MESSAGES.FILE_NAME_TOO_LONG)
+      .optional(),
+    description: z
+      .string()
+      .max(1000, VALIDATION_MESSAGES.FILE_DESCRIPTION_TOO_LONG)
+      .optional(),
+  })
+  .refine(
+    (data) => data.name !== undefined || data.description !== undefined,
+    VALIDATION_MESSAGES.FILE_UPDATE_REQUIRED,
+  );
+
+/**
+ * Validates incoming document metadata update requests.
+ *
+ * @example
+ * router.patch("/:fileId", authorize, updateValidator, _update);
+ */
+const updateValidator = validator("body", updateValidatorSchema);
+
+/**
+ * Represents validated document metadata update data.
+ */
+export type UpdateValidatorSchema = z.infer<typeof updateValidatorSchema>;
+
+export default updateValidator;
+```
+
+- The illustrated validation constant names are representative.
+- Reuse actual existing constants where available.
+- Do not create duplicate constants or change validation semantics to match an example.
+- Preserve typed Express locals and the existing native Zod middleware adapter.
+
+### 5.15. Configuration & Constants
+
+- Keep environment loading, validation and configuration responsibilities separate.
+- Preserve the existing grouped environment structure and property names.
+- Destructure frequently used environment values near the beginning of the consuming module.
+- Use UPPER_SNAKE_CASE for environment values and fixed configuration constants.
+- Use meaningful names that communicate units where applicable.
+- Keep configuration objects vertically organized.
+- Group related constants together.
+- Separate distinct constant groups with a blank line.
+- Avoid unnecessary aliases, duplicate configuration values and unexplained magic numbers.
+- Do not move runtime-configurable values into fixed constants for cosmetic reasons.
+- Do not introduce new environment variables solely for code organization.
+
+#### Environment Consumption
+
+```ts
+import { GoogleGenAI } from "@google/genai";
+
+import env from "@constants/environment";
+
+const { GEMINI_API_KEY } = env.AI;
+
+/**
+ * Configures the Gemini SDK client.
+ *
+ * Provides the shared provider client used by the approved
+ * embedding and generation operations.
+ */
+const gemini = new GoogleGenAI({
+  apiKey: GEMINI_API_KEY,
+});
+
+export default gemini;
+```
+
+#### Constant Organization
+
+```ts
+export const FILE_TOP_K = 8;
+
+export const SUPPORTED_MIME_TYPES = ["application/pdf", "text/plain"] as const;
+```
+
+Preserve the actual authoritative configuration group, values and lifecycle requirements. Examples do not authorize configuration changes.
+
+### 5.16. Utilities & Error Classes
+
+#### Utilities
+
+- Keep utilities focused, reusable and independent of unrelated business responsibilities.
+- Prefer descriptive named exports for shared helper functions.
+- Avoid generic dumping-ground utility modules.
+- Keep related utility functions together.
+- Document meaningful inputs, output contracts and edge cases.
+- Prefer native APIs or approved library functions over unnecessary custom implementations.
+
+```ts
+import { createHmac } from "node:crypto";
+
+/**
+ * Generates a deterministic HMAC-SHA256 token digest.
+ *
+ * @param token - The raw token to hash.
+ * @param secret - The configured HMAC secret.
+ * @returns The token digest as a hexadecimal string.
+ *
+ * @example
+ * const digest = hashToken(token, secret);
+ */
+export const hashToken = (token: string, secret: Buffer): string => {
+  return createHmac("sha256", secret).update(token).digest("hex");
+};
+```
+
+#### Error Classes
+
+- Use PascalCase error class names.
+- Extend the established error hierarchy where appropriate.
+- Preserve centralized error-code and HTTP-status mappings.
+- Keep error properties, constructor, getters and serialization methods visually separated.
+- Use explicit, readable error construction.
+- Preserve safe public messages.
+- Never expose raw provider, database, filesystem or document-processing exceptions.
+
+Representative error class organization:
+
+```ts
+/**
+ * Represents a standardized application-level API failure.
+ *
+ * Associates a safe public message with an application error
+ * code and its corresponding HTTP status.
+ */
+class ApiError extends Error {
+  /**
+   * Creates an application-level API error.
+   *
+   * @param message - The safe public error message.
+   * @param code - The application error code.
+   */
+  constructor(
+    message: string,
+    public readonly code: ErrorCode,
+  ) {
+    super(message);
+  }
+
+  /**
+   * Returns the HTTP status associated with the error code.
+   */
+  get status(): number {
+    return errorStatus[this.code];
+  }
+
+  /**
+   * Serializes the error into its public response shape.
+   *
+   * @returns The standardized API error response.
+   */
+  toJSON(): CustomError {
+    return {
+      error: this.message,
+      code: this.code,
+    };
+  }
+}
+
+export default ApiError;
+```
+
+#### Error Construction
+
+```ts
+if (!dbFile) {
+  throw new ApiError("File Not Found", "FILE_NOT_FOUND");
+}
+
+if (dbFile.status !== "ready") {
+  throw new ApiError("The Requested File Is Not Ready", "FILE_NOT_READY");
+}
+```
+
+- Use meaningful static messages.
+- Separate unrelated error conditions.
+- Keep error handling explicit.
+- Do not change existing error codes, status mappings or message contracts for cosmetic reasons.
+
+### 5.17. External Libraries & Provider Operations
+
+- Prefer approved library-provided functionality over custom implementations of generic algorithms.
+- Keep library integrations behind focused functional modules.
+- Separate configuration, invocation, response validation and domain transformation.
+- Preserve native SDK interfaces and supported options.
+- Do not introduce unnecessary wrappers around trivial library operations.
+- Introduce an adapter only where it provides a meaningful application boundary.
+- Validate external responses before treating them as trusted application data.
+- Preserve approved limits, cancellation, timeout, retry and lifecycle behaviour.
+
+#### Library Integration Organization
+
+```ts
+/**
+ * Generates document embeddings through the configured provider.
+ *
+ * Validates the returned vectors before exposing them to the
+ * document indexing pipeline.
+ *
+ * @param texts - The ordered document chunk texts.
+ * @returns Validated vectors in the original input order.
+ * @throws An ApiError if the provider response is unusable.
+ */
+const embedDocuments = async (texts: string[]) => {
+  const response = await gemini.models.embedContent({
+    model: EMBEDDING_MODEL,
+    contents: texts,
+    config: {
+      taskType: "RETRIEVAL_DOCUMENT",
+      outputDimensionality: EMBEDDING_DIMENSIONS,
+    },
+  });
+
+  const vectors = validateEmbeddingResponse(response, texts.length);
+
+  return vectors;
+};
+
+export default embedDocuments;
+```
+
+This example demonstrates visual organization only. Actual provider calls must preserve all required batching, bounds, cancellation and response-validation contracts.
+
+### 5.18. JSDoc & Source Documentation
+
+#### Documentation Requirements
+
+Use structured JSDoc for significant declarations, including:
+
+- Exported interfaces and domain types.
+- Mongoose schemas and models.
+- Business service operations.
+- Controller handlers.
+- Middleware.
+- Validation schemas and middleware.
+- Configuration and lifecycle functions.
+- Shared utilities.
+- Error classes and meaningful methods.
+- Provider integrations.
+- Security-sensitive or non-obvious internal helpers.
+
+JSDoc should explain the declaration's purpose, contract and meaningful behaviour without narrating every implementation statement.
+
+#### Standard JSDoc Structure
+
+Use the following order when applicable:
+
+1. Concise summary.
+2. Blank documentation line.
+3. Additional behavioural or contractual explanation.
+4. Blank documentation line.
+5. Parameter documentation.
+6. Return documentation.
+7. Error documentation.
+8. Blank documentation line.
+9. Usage example.
+
+```ts
+/**
+ * Concise description of the function.
+ *
+ * Explains relevant behaviour, constraints or important
+ * guarantees that are not obvious from the declaration.
+ *
+ * @param input - Describes the input.
+ * @returns Describes the returned result.
+ * @throws Describes meaningful failure conditions.
+ *
+ * @example
+ * const result = await operation(input);
+ */
+```
+
+#### Supported JSDoc Tags
+
+| Tag           | Purpose                                                            |
+| ------------- | ------------------------------------------------------------------ |
+| `@param`      | Describes an input and its role                                    |
+| `@returns`    | Describes the returned result                                      |
+| `@throws`     | Describes meaningful failure conditions                            |
+| `@template`   | Describes generic type parameters                                  |
+| `@example`    | Demonstrates representative usage                                  |
+| `@see`        | References a relevant local declaration or contract when necessary |
+| `@deprecated` | Explains an explicitly deprecated declaration                      |
+
+Use only tags that add meaningful information.
+
+- Do not repeat TypeScript types unnecessarily inside JSDoc.
+- Do not use `@returns` for an obvious `void` result without additional useful information.
+- Do not invent exceptions that the implementation cannot produce.
+- Use concise example values and identifiers.
+- Do not include real credentials, tokens, private document content or sensitive values in examples.
+
+#### Interface Documentation Example
+
+```ts
+/**
+ * Represents the authenticated identity of a request.
+ *
+ * Contains the canonical user and session identifiers
+ * established by the authorization middleware.
+ */
+export interface AuthIdentity {
+  uid: string;
+  sid: string;
+}
+```
+
+#### Generic Utility Documentation Example
+
+```ts
+/**
+ * Divides an ordered collection into bounded batches.
+ *
+ * Preserves the original element order and permits the final
+ * batch to contain fewer elements than the requested size.
+ *
+ * @template T - The element type of the collection.
+ * @param items - The collection to divide.
+ * @param size - The maximum number of elements per batch.
+ * @returns Ordered batches of the supplied elements.
+ * @throws A RangeError if the batch size is invalid.
+ *
+ * @example
+ * const batches = batch([1, 2, 3, 4, 5], 2);
+ */
+const batch = <T>(items: T[], size: number): T[][] => {
+  if (!Number.isSafeInteger(size) || size < 1) {
+    throw new RangeError("Invalid batch size");
+  }
+
+  const batches: T[][] = [];
+
+  for (let index = 0; index < items.length; index += size) {
+    batches.push(items.slice(index, index + size));
+  }
+
+  return batches;
+};
+```
+
+This illustrates generic documentation style, not a requirement to implement a custom batching utility.
+
+#### Security & Lifecycle Documentation Example
+
+```ts
+/**
+ * Conditionally activates a fully indexed document revision.
+ *
+ * Activation requires the expected owner, revision identifier
+ * and processing state to remain unchanged. A conflicting
+ * lifecycle transition must prevent successful activation.
+ *
+ * @param userId - The canonical document owner's identifier.
+ * @param fileId - The document identifier.
+ * @param revisionId - The expected content revision.
+ * @throws An ApiError if conditional activation fails.
+ */
+```
+
+#### Inline Comments
+
+Use inline comments only when they explain a non-obvious decision, limitation or invariant.
+
+Preferred:
+
+```ts
+// TTL cleanup is asynchronous; expiry must be checked explicitly.
+const active = session.expiresAt > new Date();
+```
+
+Avoid:
+
+```ts
+// Get the current date.
+const now = new Date();
+
+// Return the result.
+return result;
+```
+
+- Do not add comments above every variable or statement.
+- Avoid large decorative comment banners.
+- Avoid comments that merely duplicate function or variable names.
+- Correct stale framework references, parameter descriptions and behavioural claims.
+- Preserve accurate existing documentation.
+- Keep comments synchronized with implementation changes.
+
+### 5.19. Tests & Verification Code
+
+- Apply the same import, naming, whitespace and readability conventions to tests.
+- Use descriptive test-suite and test-case names.
+- Group cases by the responsibility or contract being verified.
+- Separate fixture preparation, execution and assertions with logical blank lines.
+- Keep related assertions together.
+- Use descriptive fixture and result names.
+- Prefer deterministic fixtures.
+- Preserve existing test boundaries, assertions and mock behaviour.
+- Do not weaken verification to simplify test formatting.
+- Avoid excessive helper abstractions for small test suites.
+
+#### Test Organization Example
+
+```ts
+import { describe, expect, it } from "vitest";
+
+import { serializeObjectId } from "@utils/objectId";
+
+describe("serializeObjectId", () => {
+  it("normalizes a valid ObjectId to lowercase", () => {
+    const id = "507F1F77BCF86CD799439011";
+
+    const result = serializeObjectId(id);
+
+    expect(result).toBe("507f1f77bcf86cd799439011");
+  });
+
+  it("rejects an invalid ObjectId", () => {
+    const id = "invalid-object-id";
+
+    expect(() => serializeObjectId(id)).toThrow();
+  });
+});
+```
+
+- Document complex test helpers and integration harnesses where their safety or reproduction contracts require explanation.
+- JSDoc is unnecessary for ordinary test cases with descriptive names.
+- Keep mock data distinct from actual runtime verification evidence.
+- Preserve meaningful failure assertions and fixture cleanup.
+
+### 5.20. Cosmetic Revision & Review
+
+Before modifying code solely for cosmetic alignment:
+
+1. Identify the exact authorized implementation scope.
+2. Inspect the affected files and existing changes.
+3. Determine whether each file already complies with this section.
+4. Modify only non-compliant declarations or logical sections.
+5. Preserve implementation behaviour and user modifications.
+6. Review the resulting diff.
+7. Execute applicable non-destructive verification checks.
+
+#### Review Checklist
+
+| Area          | Required Review                                      |
+| ------------- | ---------------------------------------------------- |
+| Imports       | Responsibility-based grouping and correct spacing    |
+| Naming        | Descriptive, established naming conventions          |
+| Exports       | Appropriate named and default exports                |
+| Formatting    | Existing Prettier configuration                      |
+| Whitespace    | Clear separation of logical operations               |
+| Models        | Correct declaration order and readable field options |
+| Services      | Focused functional operations and aggregators        |
+| Controllers   | Thin handlers with distinct transport steps          |
+| Routes        | Readable grouping and middleware order               |
+| Middleware    | Explicit guards and continuation                     |
+| Validators    | Readable schema chains and inferred types            |
+| Configuration | Logical constants and options                        |
+| JSDoc         | Accurate, useful declaration documentation           |
+| Tests         | Clear setup, execution and assertions                |
+| Behaviour     | No unintended semantic modifications                 |
+
+#### Verification Requirements
+
+- Run applicable formatting checks.
+- Run strict TypeScript checks.
+- Run relevant deterministic tests.
+- Run applicable compilation and import-resolution checks.
+- Run `git diff --check`.
+- Review the final diff for unintended functional changes.
+- Record actual verification outcomes.
+
+Formatting compliance alone does not establish correctness.
+
+Do not:
+
+- Change business logic during a cosmetic-only task.
+- Modify approved API, database, provider or lifecycle contracts.
+- Add dependencies or speculative abstractions.
+- Rename unrelated identifiers.
+- Modify already compliant files.
+- Perform repository-wide formatting without authorization.
+- Execute runtime acceptance, Git mutations or external operations merely to verify cosmetic changes.
+
+### 5.21. Documentation Ownership
+
+| Document           | Responsibility                                             |
+| ------------------ | ---------------------------------------------------------- |
+| `AGENTS.md`        | Repository-wide engineering and governance conventions     |
+| `server/AGENTS.md` | Server architecture, implementation and coding conventions |
+| `SKILL.md`         | RAG pipeline mechanics and technical invariants            |
+| `PLAN_XX.md`       | Approved architecture, scope, contracts and acceptance     |
+| `AMENDMENT_XX.md`  | Authorized implementation task and execution boundaries    |
+| `CONTEXT.md`       | Chronological implementation and verification evidence     |
+| `MANUAL.md`        | Reproducible setup, procedures and expected outcomes       |
+
+- Use Title Case for headings and subheadings.
+- Prefer concise points, sub-points and meaningful tables.
+- Use fenced code blocks with appropriate language identifiers.
+- Use Catppuccin Mocha conventions for architectural Mermaid diagrams.
+- Keep documentation scoped to its authoritative responsibility.
+- Avoid duplicating complete technical contracts across documents.
+- Record actual commands, outcomes, failures, corrections and limitations in CONTEXT.
+- Record reproducible procedures and safe cleanup requirements in MANUAL.
+- Preserve historical evidence and subsequent corrections.
+- Update standing engineering conventions only when an approved, reusable convention changes.
+- Do not repeatedly expand or rewrite this section after ordinary implementation tasks.
 
 ---
 
@@ -312,17 +1720,17 @@ server/
 
 ### Environment Configuration
 
-| Group       | Variables                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------ |
-| Application | `NODE_ENV`, `HOST`, `PORT`, `CLIENT_ORIGIN`                                                            |
-| MongoDB     | `MONGODB_URI`                                                                                          |
-| Qdrant      | `QDRANT_URL`, `QDRANT_COLLECTION`                                                                      |
-| JWT         | `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `ACCESS_TOKEN_ISSUER`, `ACCESS_TOKEN_AUDIENCE`           |
-| Session     | `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `REFRESH_TOKEN_COOKIE`, explicit secure-cookie setting |
-| Storage     | `STORAGE_PATH`, `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`                                                    |
-| AI          | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `GENERATION_MODEL`, `EMBEDDING_DIMENSIONS`                        |
-| RAG         | `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_DOCUMENT_CHUNKS`                                                   |
-| Limits      | `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS`, approved batch/rate settings     |
+| Group       | Variables                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application | `NODE_ENV`, `HOST`, `PORT`, `CLIENT_ORIGIN`                                                                                                                     |
+| MongoDB     | `MONGODB_URI`                                                                                                                                                   |
+| Qdrant      | `QDRANT_URL`, `QDRANT_COLLECTION`                                                                                                                               |
+| JWT         | `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `ACCESS_TOKEN_ISSUER`, `ACCESS_TOKEN_AUDIENCE`                                                                    |
+| Session     | `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `REFRESH_TOKEN_COOKIE`, explicit secure-cookie setting                                                          |
+| Ingestion   | `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`, `MAX_DOCUMENT_CHUNKS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` |
+| AI          | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`; generation deferred to A03                                                                         |
+| RAG         | `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_DOCUMENT_CHUNKS`                                                                                                            |
+| Limits      | `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS`, approved batch/rate settings                                                              |
 
 - Centralize Zod environment validation in `validators/constants/env.validator.ts` and `constants/environment.ts`.
 - Load `server/.env` through dotenv before validation using a source/compiled-compatible module-relative path.
@@ -346,7 +1754,6 @@ server/
 | Port         | 8080                                | Configured application port   |
 | MongoDB      | `127.0.0.1:27017`                   | `mongodb:27017`               |
 | Qdrant       | `127.0.0.1:6333`                    | `qdrant:6333`                 |
-| Storage      | Private Git-ignored local directory | Private persistent volume     |
 
 - Use `mongodb/mongodb-atlas-local:8.0` with its data/search/config volumes and readiness check.
 - Verify local replica-set connectivity; use `directConnection=true` where appropriate for the single-node topology.
@@ -359,23 +1766,36 @@ server/
 - Handle startup failures and SIGINT/SIGTERM with bounded graceful shutdown and resource cleanup.
 - Health checks must not incur embedding or generation calls.
 
+### Amendment 02 Local Contracts
+
+- The five file APIs are mounted. PDF/TXT use in-memory extraction and `RecursiveCharacterTextSplitter` with the pinned tokenizer as its length function; final chunks are checked against 512 tokens. Physical PDF pages remain separate; TXT pages are null.
+- Kreuzberg and its bundled-binding/layout setup are superseded. PDF tables remain plain text: numerical fidelity is imperfect, headers may not repeat and overlap varies. No custom layout, numerical repair or table reconstruction is permitted. A02 is `IMPLEMENTED, UNVERIFIED`; real acceptance remains deferred.
+- The internal durable `recoveryRequired` flag remains explicitly user-approved; the former native-binding exception is superseded. See [RAG Skill](../.agents/skills/rag/SKILL.md) for the exact artifact, provider bounds and recovery invariants.
+- Defaults: 20 MiB; 300 PDF pages; 1000 chunks; local 512/64 tokens; one slot per user/two global; 10 upload attempts per user/15 minutes; 300000 ms overall and 30000 ms provider attempt.
+- Provider batches hold at most 16 chunks; vector requests cap at 64 points (current orchestration submits each completed embedding batch). At most two additional transient embedding retries; no blind uncertain-write retry.
+- Explicit scripts: `tokenizer:setup` acquires public tokenizer assets; `db:setup` and `vector:setup` perform opt-in setup and were not executed for A02. Existing private environments were preserved; the owner must supply the new provider key before later live startup.
+- Startup reads model-owned MongoDB index differences and verifies Qdrant dense/model/index compatibility. Then bounded recovery may mark interrupted processing failed and clean exact safely settled revisions before listening; unknown writes block startup.
+- Health retains the MongoDB/Qdrant-only public shape, includes vector compatibility and makes no provider calls. No original-storage readiness or document volume.
+- Ready activation checks owner/file/revision/processing and completed vector writes. Unknown acknowledgement retains unavailable recovery authority; deletion cannot return 204 while an upsert might arrive late.
+- Check the processing deadline immediately before activation dispatch. Await dispatched activation and canonical confirmation; an exact confirmed ready revision without recovery uncertainty counts as success even if the deadline expires meanwhile. Do not compensate committed ready evidence. Unconfirmed state retains safe errors/recovery handling; the five-minute processing budget is unchanged.
+- A02 successful Stage 01 review is a prerequisite for separate A03 Stage 01 authorization. Combined Stage 02 needs separate approval; no client runtime claim.
+
 ### Public API Surface
 
-| Method | Endpoint                      | Auth   | Success               |
-| ------ | ----------------------------- | ------ | --------------------- |
-| GET    | `/api/health`                 | Public | 200 / 503 unavailable |
-| POST   | `/api/auth/register`          | Public | 201 auth response     |
-| POST   | `/api/auth/login`             | Public | 200 auth response     |
-| GET    | `/api/auth`                   | Bearer | 200 user              |
-| POST   | `/api/auth/refresh`           | Cookie | 200 auth response     |
-| POST   | `/api/auth/logout`            | Cookie | 204                   |
-| GET    | `/api/files`                  | Bearer | 200 paginated list    |
-| POST   | `/api/files`                  | Bearer | 201 ready metadata    |
-| GET    | `/api/files/:fileId`          | Bearer | 200 metadata          |
-| PATCH  | `/api/files/:fileId`          | Bearer | 200 metadata          |
-| GET    | `/api/files/:fileId/download` | Bearer | 200 binary            |
-| DELETE | `/api/files/:fileId`          | Bearer | 204                   |
-| POST   | `/api/files/:fileId/ask`      | Bearer | 200 SSE               |
+| Method | Endpoint                 | Auth   | Success               |
+| ------ | ------------------------ | ------ | --------------------- |
+| GET    | `/api/health`            | Public | 200 / 503 unavailable |
+| POST   | `/api/auth/register`     | Public | 201 auth response     |
+| POST   | `/api/auth/login`        | Public | 200 auth response     |
+| GET    | `/api/auth`              | Bearer | 200 user              |
+| POST   | `/api/auth/refresh`      | Cookie | 200 auth response     |
+| POST   | `/api/auth/logout`       | Cookie | 204                   |
+| GET    | `/api/files`             | Bearer | 200 paginated list    |
+| POST   | `/api/files`             | Bearer | 201 ready metadata    |
+| GET    | `/api/files/:fileId`     | Bearer | 200 metadata          |
+| PATCH  | `/api/files/:fileId`     | Bearer | 200 metadata          |
+| DELETE | `/api/files/:fileId`     | Bearer | 204                   |
+| POST   | `/api/files/:fileId/ask` | Bearer | 200 SSE               |
 
 - PLAN owns exact request bodies, pagination, responses and status codes.
 - Use camelCase public JSON and MongoDB fields; keep Qdrant payload keys snake_case.
@@ -469,18 +1889,18 @@ flowchart TD
 
 ### Canonical Data Model
 
-| Collection | Required Fields / Identity                                                                                                                   | Introduced |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `users`    | ObjectId `_id`, `name`, `email`, `password`, timestamps                                                                                      | A01        |
-| `sessions` | ObjectId `_id`, ObjectId `user`, `token`, `expiresAt`, `deletesAt`, timestamps                                                               | A01        |
-| `files`    | ObjectId `_id`, `user`, nullable `project`, `name`, `description`, `status`, `revisionId`, `storageKey`, `mimeType`, `sizeBytes`, timestamps | A02        |
-| `projects` | ObjectId `_id`, `user`, `name`, `description`, timestamps                                                                                    | PLAN 02    |
+| Collection | Required Fields / Identity                                                                                                                         | Introduced |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `users`    | ObjectId `_id`, `name`, `email`, `password`, timestamps                                                                                            | A01        |
+| `sessions` | ObjectId `_id`, ObjectId `user`, `token`, `expiresAt`, `deletesAt`, timestamps                                                                     | A01        |
+| `files`    | ObjectId `_id`, `user`, nullable `project`, `name`, `description`, `status`, `revisionId`, `recoveryRequired`, `mimeType`, `sizeBytes`, timestamps | A02        |
+| `projects` | ObjectId `_id`, `user`, `name`, `description`, timestamps                                                                                          | PLAN 02    |
 
 - Use `Schema.Types.ObjectId` in schemas and `Types.ObjectId` for persisted TypeScript references.
 - Use Mongoose-generated entity IDs and server-generated revision ObjectIds.
 - Normalize API IDs to lowercase 24-character hexadecimal strings; validate before casting.
 - Use ObjectIds for canonical entities; Qdrant point UUIDs are independent.
-- Public DTOs omit password/hash, internal owner fields and storage keys.
+- Public DTOs omit password/hash, internal owner/recovery fields.
 - Default password selection to false; select explicitly during credential verification.
 - Keep file names and descriptions mutable; do not use them as identity.
 - In PLAN 01, enforce explicit `project: null` in schema and service validation.
@@ -495,7 +1915,6 @@ flowchart TD
 | `sessions` | `{ user: 1 }`                                     | Owner session lookup                |
 | `sessions` | `{ deletesAt: 1 }`, TTL 0                         | Expired session cleanup             |
 | `files`    | `{ user: 1, project: 1, createdAt: -1, _id: -1 }` | Stable owner/member listing         |
-| `files`    | `{ storageKey: 1 }`, unique                       | Storage identity                    |
 
 - Retain the built-in `_id` index; add other indexes only for demonstrated query patterns.
 - Declare required indexes only in each model. Startup uses the shared index utility to read `schema.indexes()`, create missing indexes and verify metadata before serving routes.
@@ -536,8 +1955,7 @@ flowchart TD
 | Upload    | One PDF or UTF-8 TXT; multipart `file`, optional `name` and `description`                |
 | Get       | Owner-only metadata; may include non-ready state                                         |
 | Patch     | Allow name/description only; preserve revision and vectors                               |
-| Download  | Owner + ready; safe MIME, attachment filename and private stream                         |
-| Delete    | Owner; remove all revisions and bytes before canonical removal                           |
+| Delete    | Owner; remove all revisions before canonical removal                                     |
 | Ask       | Owner + ready; exact active revision only                                                |
 
 ### Upload & Resource Limits
@@ -553,8 +1971,7 @@ flowchart TD
 
 - Verify PDF signature/structure and UTF-8 content; reject unsupported, malformed, encrypted or unreadable documents.
 - Reject exceeded limits rather than silently dropping content.
-- Use server-generated storage keys from owner/file/revision IDs; no client-controlled paths.
-- Keep originals outside public static directories; constrain resolved paths to the private root.
+- Keep original uploads in bounded request-owned memory only. Do not add original storage, output files, download/view endpoints or document caches.
 - Choose concrete batch/deadline settings in applicable AMENDMENT; record units and limits.
 
 ### Lifecycle & Failure Recovery
@@ -563,7 +1980,7 @@ flowchart TD
 %%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
 flowchart TD
     U["Accepted Upload"] --> P["processing"]
-    P --> I["Private Original / Parse / Embed / Index"]
+    P --> I["Memory / Extract / Chunk / Embed / Index"]
     I --> ACK{"Index Complete + Guarded Activation?"}
     ACK -->|Yes| R["ready"]
     ACK -->|No| F["failed — Unavailable"]
@@ -595,7 +2012,7 @@ flowchart TD
 - Reject conflicting processing mutations with `FILE_BUSY`; never activate a removed/deleting record.
 - On failure, retain inaccessible failed metadata; compensate exact partial owner/file/revision writes and bytes where safe.
 - Reconcile interrupted processing at startup; keep failed cleanup discoverable and retryable.
-- Deletion marks the file unavailable first; remove all owned revisions and original bytes before 204.
+- Deletion marks the file unavailable first; remove all owned revisions before 204.
 - Keep `deleting` on cleanup failure; tolerate already-absent artifacts during retries.
 - Ask uses request-start authorization; cancel/suppress locally invalidated streams where feasible.
 - Do not claim distributed locking, immediate TTL deletion or retractability of delivered answers/provider input.
@@ -643,15 +2060,15 @@ flowchart TD
 
 ## 9. Security & Trust Boundaries
 
-| Boundary        | Required Protection                                                             |
-| --------------- | ------------------------------------------------------------------------------- |
-| Identity        | JWT and active persisted session, server-derived owner                          |
-| MongoDB         | Explicit owner predicates, strict IDs, safe projections and allowlisted updates |
-| Storage         | Private paths, bounded uploads, safe downloads                                  |
-| Qdrant          | Pre-ranking exact scope filters and returned-membership validation              |
-| Providers       | Bounded authorized evidence, no tools, no credentials in prompts                |
-| HTTP            | Explicit CORS, origin checks, rate limits, safe errors                          |
-| Logs / Evidence | No credentials, private text, raw vectors or sensitive provider payloads        |
+| Boundary        | Required Protection                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity        | JWT and active persisted session, server-derived owner                                                                                                          |
+| MongoDB         | Explicit owner predicates, strict IDs, safe projections and allowlisted updates                                                                                 |
+| Ingestion       | `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`, `MAX_DOCUMENT_CHUNKS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` |
+| Qdrant          | Pre-ranking exact scope filters and returned-membership validation                                                                                              |
+| Providers       | Bounded authorized evidence, no tools, no credentials in prompts                                                                                                |
+| HTTP            | Explicit CORS, origin checks, rate limits, safe errors                                                                                                          |
+| Logs / Evidence | No credentials, private text, raw vectors or sensitive provider payloads                                                                                        |
 
 - Do not trust client owner/project/revision/status/Top-K values.
 - Treat filenames, extracted text, retrieved context and model output as untrusted data.
@@ -703,8 +2120,8 @@ flowchart TD
   - Register/login, generic failure, session restoration, JWT claims, refresh race and logout.
   - Unique email race, transaction rollback and expired session rejection before TTL cleanup.
 - A02:
-  - PDF/TXT, long PDF/table provenance, storage and exact vector payloads.
-  - Non-ready gates, failure compensation, restart reconciliation, deletion retries and byte-accurate downloads.
+  - PDF/TXT, long PDF/table provenance, non-retention and exact vector payloads.
+  - Non-ready gates, failure compensation, restart reconciliation, deletion retries and original non-retention.
   - Two-owner resource isolation and invalid ID/operator rejection.
 - A03:
   - Internal multi-file resolver, global ranking, K=8, empty scope and stale/foreign adversarial fixtures.
@@ -718,7 +2135,7 @@ flowchart TD
 - Stage 01: implement and run non-destructive deterministic local checks; stop for review.
 - Stage 02: execute approved live checks and scoped fixture cleanup; use local applications for A01–A03.
 - Do not rebuild application images before A04 solely for routine verification.
-- Use isolated test DB/collections/storage and approved provider budgets; never wipe unrelated state.
+- Use isolated test DB/collections and approved provider budgets; never wipe unrelated state.
 - Record actual commands, results, failed/unrun checks and limits in CONTEXT; update MANUAL with reproducible steps.
 - Distinguish mocked tests, real stores, native HTTP, live AI and packaged acceptance.
 - Mark only the applicable verified scope complete.

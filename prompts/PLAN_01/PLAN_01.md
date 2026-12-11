@@ -22,7 +22,7 @@
 ### Required End State
 
 - **Identity:** Register, log in, restore an authenticated session and log out.
-- **Workspace:** Upload private PDF/TXT files; list, inspect, edit metadata, download and permanently delete.
+- **Workspace:** Upload private PDF/TXT files; list, inspect, edit metadata and permanently delete.
 - **Ingestion:** Persist the original, preserve provenance, embed chunks and activate only after confirmed indexing.
 - **File Ask:** Query one owned `ready` file through an array-based shared RAG service; file Top-K = 8.
 - **Grounding:** Stream supported answers with trusted citations or explicit abstention.
@@ -41,15 +41,15 @@
 
 ### In Scope
 
-| PLAN 01                                           | PLAN 02 / later                                  |
-| ------------------------------------------------- | ------------------------------------------------ |
-| Authentication and sessions                       | Project CRUD and direct project uploads          |
-| Top-level private PDF/TXT files                   | Project-scoped RAG, global Top-K 12              |
-| Original storage, metadata and permanent deletion | Revision replacement and old-index cleanup       |
-| Parsing, chunking, embedding and indexing         | Final regression, README and demo submission     |
-| Array-based retrieval; file Ask Top-K 8           | File movement — future, not PLAN 02 MVP          |
-| Grounded generation, citations, native SSE        | More formats/models only after approved evidence |
-| Next.js UI and final Day 01 containerization      |                                                  |
+| PLAN 01                                               | PLAN 02 / later                                  |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| Authentication and sessions                           | Project CRUD and direct project uploads          |
+| Top-level private PDF/TXT files                       | Project-scoped RAG, global Top-K 12              |
+| Index-only ingestion, metadata and permanent deletion | Revision replacement and old-index cleanup       |
+| Parsing, chunking, embedding and indexing             | Final regression, README and demo submission     |
+| Array-based retrieval; file Ask Top-K 8               | File movement — future, not PLAN 02 MVP          |
+| Grounded generation, citations, native SSE            | More formats/models only after approved evidence |
+| Next.js UI and final Day 01 containerization          |                                                  |
 
 ### Explicit Exclusions
 
@@ -61,6 +61,18 @@
 | RAG            | Persistent chat history, model memory, hybrid retrieval and reranking                                                          |
 | Infrastructure | Redis, queue/worker infrastructure, speculative abstractions                                                                   |
 | Assessment     | No ready-made chat-with-documents product or template                                                                          |
+
+### Amendment 02 Supersessions And Current Gate
+
+- Approved parser/chunker: `pdf-parse@2.4.5`, native strict UTF-8 `TextDecoder` and `@langchain/textsplitters@1.0.2` (`RecursiveCharacterTextSplitter`); preserve the pinned `Xenova/gpt-4o` artifact and 512/64 targets. Kreuzberg is superseded.
+- Accepted extraction trade-offs: imperfect numerical tables, non-repeated headers and variable overlap. The 19/20 sampled-fact result is exploratory evidence, not a general accuracy guarantee; no custom table/layout/value repair.
+- Original uploads are memory-only. MongoDB stores metadata, including approved internal `recoveryRequired`; Qdrant stores sensitive chunk text and vectors. No original storage/view/download/reconstruction or document volume.
+- Amendment 02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 implementation/local checks pass under the approved extraction limitations and activation completion rule. Check deadline before dispatch; confirmed fully indexed ready state succeeds even when confirmation crosses the deadline. Combined Stage 02 remains unrun.
+- Preserve A02.01–A02.09: original-storage/download checks are superseded by non-retention, metadata/revision invariance and all-revision vector cleanup. P03 and P04 remain independently unmet.
+- A02 Stage 01 → STOP/review → separately approved A03 Stage 01 → STOP/review → separately approved combined Stage 02. Failed A02 qualification does not satisfy the A03 entry gate.
+- Provider counting and embedding are external processing; local token counts differ from Gemini counts. Provider privacy/billing and runtime model behavior remain unverified.
+- Re-parsing/rechunking and index-loss recovery normally require re-upload. Future replacement accepts new bytes, stages a new revision and removes superseded points.
+- Actual decisions, versions, qualification failures and checks: [CONTEXT](CONTEXT.md); repeatable local commands: [MANUAL](MANUAL.md).
 
 ## 3. Prerequisites, Approved Stack & Authority
 
@@ -88,7 +100,7 @@
 | Frontend          | Next.js App Router, Tailwind CSS, shadcn/ui, Lucide React                                                    |
 | Canonical data    | MongoDB Atlas Local 8.0 + Mongoose, schema validation and managed indexes                                    |
 | Vector data       | Qdrant + `@qdrant/js-client-rest`, dense cosine                                                              |
-| Storage           | Private filesystem, persistent local directory or Docker volume                                              |
+| Persistence       | MongoDB metadata and Qdrant chunks/vectors; originals memory-only                                            |
 | AI                | `@google/genai`, `gemini-embedding-001`, 768 dimensions; lightweight Gemini Flash generation                 |
 | RAG               | PDF/TXT; 512/64 token targets; file K=8, project K=12; shared array-based pipeline over serialized ObjectIds |
 | Validation/auth   | Zod, `jose`, `argon2`, `cookie-parser`, `node:crypto`, `date-fns`                                            |
@@ -119,7 +131,6 @@ flowchart TD
     M --> CT["Controllers"]
     CT --> S["Functional services"]
     S --> D[("MongoDB canonical state")]
-    S --> F[("Private original storage")]
     S --> R["Shared RAG orchestration"]
     R --> P["PDF/TXT parser and chunker"]
     P --> B["Embedding service"]
@@ -133,7 +144,7 @@ flowchart TD
     G --> E
     class U,C client;
     class E,M,CT,S,R,P,B,A,G service;
-    class D,F,Q storage;
+    class D,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -153,7 +164,6 @@ flowchart TD
 | Controllers                 | HTTP adaptation                                                       | Persistence and orchestration                           |
 | Functional Services         | Business rules, authorization, lifecycle and RAG orchestration        | Express-specific concerns where avoidable               |
 | Mongoose / MongoDB          | Canonical identity, ownership, project reference, status and revision | Semantic ranking                                        |
-| Private Storage             | Original bytes                                                        | Ownership decisions                                     |
 | Qdrant                      | Derived vector index and chunk evidence                               | Canonical permissions or membership                     |
 | Gemini                      | Embeddings and tool-free grounded generation                          | Credentials, database access or trusted source metadata |
 
@@ -168,7 +178,6 @@ flowchart TD
 flowchart LR
     subgraph LOCAL["Local development processes"]
         C["Next.js :3000"] -->|Browser HTTP/SSE| E["Express :8080"]
-        E --> F["Git-ignored private storage"]
     end
     subgraph DOCKER["Infrastructure-only Docker Compose"]
         MDB[("MongoDB Atlas Local :27017")]
@@ -179,7 +188,7 @@ flowchart LR
     E --> AI["Gemini HTTPS"]
     class C client;
     class E service;
-    class F,MDB,Q storage;
+    class MDB,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -197,12 +206,12 @@ flowchart LR
   - Run server/client locally with `npm run dev` (nodemon + `node --import tsx` and Next.js dev).
 - A01–A03 real acceptance uses native local applications with actual containerized stores. Do not build server/client images during those amendments.
 - A04 introduces `server/Dockerfile`, `client/Dockerfile` and `compose.prod.yml`.
-  - Compose production extension adds both applications, private persistent document storage, correct service DNS and runtime/build configuration.
+  - Compose production extension adds both applications, correct service DNS and runtime/build configuration.
   - Ensure production removes development-only database port publications or otherwise explicitly isolates them; validate the resolved Compose configuration and supported Compose version.
   - Do not expose databases publicly.
 - Local development: `docker compose up -d` (after approval), then run `npm run dev` in each app.
   - Production evaluator startup after environment setup: `docker compose -f compose.yml -f compose.prod.yml up --build`, optionally exposed through a root npm script.
-- Use separate Compose project names/volumes and storage roots for packaged acceptance; never replace or destroy existing dev data.
+- Use separate Compose project names/volumes for packaged acceptance; never replace or destroy existing dev data.
   - No `down -v`, prune, reset, unapproved schema/index changes or paid calls.
   - Verify local HTTP cookie settings independently from HTTPS deployment settings.
 
@@ -214,12 +223,11 @@ flowchart TD
     subgraph Private["Private Compose network"]
         E --> MDB[("MongoDB Atlas Local")]
         E --> Q[("Qdrant")]
-        E --> S[("Document volume")]
     end
     E --> AI["Gemini HTTPS"]
     class B,C client;
     class E service;
-    class MDB,Q,S storage;
+    class MDB,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -276,7 +284,7 @@ scope/
 server/src/
 ├── app.ts
 ├── server.ts
-├── config/          # init, mongo, qdrant, gemini, storage *.config.ts
+├── config/          # init, mongo, qdrant, document, gemini *.config.ts
 ├── constants/       # environment.ts, rag.ts
 ├── controllers/     # auth.controller.ts, file.controller.ts
 ├── errors/          # ApiError.ts, MongooseError.ts
@@ -292,8 +300,7 @@ server/src/
 | Service      | Responsibility                                          |
 | ------------ | ------------------------------------------------------- |
 | auth/session | Registration, login, rotation, logout, identity         |
-| file         | Owner-scoped CRUD, storage lifecycle, Ask delegation    |
-| storage      | Private bytes, streaming download, cleanup              |
+| file         | Owner-scoped CRUD, index-only lifecycle, Ask delegation |
 | ingestion    | Normalize, parse, chunk, coordinate indexing            |
 | embedding    | Document/query provider calls                           |
 | vector       | Collection checks, upsert, filtered retrieval, deletion |
@@ -338,7 +345,6 @@ erDiagram
         string description
         string status
         ObjectId revisionId
-        string storageKey UK
         string mimeType
         number sizeBytes
         date createdAt
@@ -346,11 +352,11 @@ erDiagram
     }
 ```
 
-| Collection | Constraints and indexes                                                                                                                                                                                                                                                          |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`    | ObjectId `_id`; name 1–100; normalized unique email up to 254; required Argon2id hash in `password` (excluded by default from queries); timestamps                                                                                                                               |
-| `sessions` | ObjectId `_id`; required ObjectId `user` reference; unique HMAC hash in `token`; required `expiresAt` and `deletesAt` with `deletesAt >= expiresAt`; timestamps; index `user`; TTL index on `deletesAt` with `expireAfterSeconds: 0`                                             |
-| `files`    | ObjectId `_id`; required ObjectId `user` owner reference; nullable ObjectId `project` constrained to explicit null in PLAN 01; name 1–255; description default empty, max 1000; required status/revision/storage key/MIME/positive integer size; timestamps; unique `storageKey` |
+| Collection | Constraints and indexes                                                                                                                                                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`    | ObjectId `_id`; name 1–100; normalized unique email up to 254; required Argon2id hash in `password` (excluded by default from queries); timestamps                                                                                                                                 |
+| `sessions` | ObjectId `_id`; required ObjectId `user` reference; unique HMAC hash in `token`; required `expiresAt` and `deletesAt` with `deletesAt >= expiresAt`; timestamps; index `user`; TTL index on `deletesAt` with `expireAfterSeconds: 0`                                               |
+| `files`    | ObjectId `_id`; required ObjectId `user` owner reference; nullable ObjectId `project` constrained to explicit null in PLAN 01; name 1–255; description default empty, max 1000; required status/revision/MIME/positive integer size; internal recoveryRequired boolean; timestamps |
 
 ### Canonical Field Definitions
 
@@ -366,7 +372,7 @@ erDiagram
 | `files`    | `project`                   | ObjectId or null | Explicit null during PLAN 01                             |
 | `files`    | `name`, `description`       | String           | Name required 1–255; description default empty, max 1000 |
 | `files`    | `status`                    | Enum             | processing, ready, failed, deleting                      |
-| `files`    | `storageKey`, `mimeType`    | String           | Required; storage key unique, supported MIME             |
+| `files`    | `mimeType`                  | String enum      | Supported MIME; no storage key                           |
 | `files`    | `sizeBytes`                 | Number           | Positive integer                                         |
 | All        | `createdAt`, `updatedAt`    | Date             | Mongoose timestamps                                      |
 
@@ -379,7 +385,6 @@ erDiagram
 | `sessions` | `{ user: 1 }`                                     | Session ownership                         |
 | `sessions` | `{ deletesAt: 1 }` TTL, expiry 0                  | Eventual cleanup                          |
 | `files`    | `{ user: 1, project: 1, createdAt: -1, _id: -1 }` | Owner-scoped ordered listing              |
-| `files`    | `{ storageKey: 1 }` unique                        | Private storage identity                  |
 
 - Use immutable MongoDB-generated ObjectIds for entities and server-generated ObjectIds for revisions.
 - Use `Schema.Types.ObjectId` in schemas and `Types.ObjectId` in TypeScript.
@@ -474,8 +479,7 @@ sequenceDiagram
 - Reject oversize content rather than silently dropping it.
 - Validate actual PDF signature/structure and UTF-8 text; reject unsupported/malformed/encrypted/unreadable inputs.
 - No OCR.
-- Use private server-generated storage keys under owner/file/revision ObjectId strings; no public static storage, no raw user paths.
-- Downloads require ownership/readiness and safe Content-Disposition.
+- Original bytes remain request-owned memory only; no storage service, document volume, original viewer/download or reconstruction API.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif","textColor":"#cdd6f4","mainBkg":"#313244","nodeBorder":"#89b4fa","actorBkg":"#313244","actorBorder":"#89b4fa","actorTextColor":"#cdd6f4","actorLineColor":"#a6adc8","signalColor":"#94e2d5","signalTextColor":"#cdd6f4","labelBoxBkgColor":"#313244","labelBoxBorderColor":"#cba6f7","labelTextColor":"#cdd6f4","loopTextColor":"#cdd6f4","noteBkgColor":"#38362e","noteTextColor":"#cdd6f4","noteBorderColor":"#f9e2af","attributeBackgroundColorOdd":"#313244","attributeBackgroundColorEven":"#45475a"}}}%%
@@ -486,7 +490,7 @@ stateDiagram-v2
     ready --> deleting: Owner requests deletion
     failed --> deleting: Owner requests cleanup
     deleting --> deleting: Retry failed cleanup
-    deleting --> [*]: All vectors and bytes removed, document deleted
+    deleting --> [*]: All vectors removed, document deleted
 ```
 
 ```mermaid
@@ -495,12 +499,10 @@ sequenceDiagram
     participant C as Client
     participant A as Express
     participant P as MongoDB
-    participant S as Storage
     participant Q as Qdrant
     participant G as Gemini embeddings
     C->>A: Authenticated multipart upload
     A->>P: Create processing document and revision
-    A->>S: Write private original
     A->>A: Parse and chunk
     A->>G: Bounded embedding batches
     G-->>A: Validated vectors
@@ -511,16 +513,16 @@ sequenceDiagram
 
 ### Lifecycle & Failure Contract
 
-| State        | Ask / Download  | Management                                        |
+| State        | Ask             | Management                                        |
 | ------------ | --------------- | ------------------------------------------------- |
 | `processing` | No              | Metadata inspection; block conflicting mutations  |
-| `ready`      | Yes, owner only | Metadata edit, download, deletion                 |
+| `ready`      | Yes, owner only | Metadata edit and deletion                        |
 | `failed`     | No              | Inspect failure state and delete                  |
 | `deleting`   | No              | Retry exact cleanup; block conflicting operations |
 
 - Use synchronous bounded ingestion, not detached work.
 - File becomes ready only after all acknowledged indexing and conditional canonical activation.
-- On failure, keep `failed` unavailable and compensate exact partial owner/file/revision vectors and stored bytes where safe.
+- On failure, keep `failed` unavailable and compensate exact partial owner/file/revision vectors where writes are safely settled.
 - Preserve failed metadata for visibility/deletion; retry cleanup when compensation fails.
 - On restart reconcile interrupted processing before serving requests.
 - Serialize conflicting mutations in the single process and use guarded atomic MongoDB status/revision updates; reject conflicting processing mutations with `409 FILE_BUSY`.
@@ -528,9 +530,9 @@ sequenceDiagram
 - In-flight upload cannot activate a deleting/removed record.
 - This design does not establish distributed locking guarantees.
 
-- Deletion first marks the owned file `deleting`, then removes all its revisions in Qdrant and private storage, then removes its canonical document.
+- Deletion first marks the owned file `deleting`, then removes all its revisions in Qdrant, then removes its canonical document.
 - Missing artifacts during retry are safe; cleanup failure returns retryable error and retains deleting state.
-- New Ask/download requests cannot access the deleting file.
+- New Ask requests cannot access the deleting file.
 - Existing Ask uses a request-start snapshot; cancel/suppress output on local invalidation where feasible; already delivered answers or provider-transmitted content cannot be retracted.
 - See RAG skill for indexing, provenance and revision details.
 
@@ -583,7 +585,7 @@ flowchart TD
   - Use keyword indexes for `user_id`, `file_id`, `revision_id`.
   - No project ID or authoritative filename in vectors.
   - Preserve embedding model identity, validate existing collection compatibility, do not recreate it on mismatch.
-- PDF parsing must preserve physical page provenance and table row/header relationships.
+- PDF parsing must preserve physical page provenance and library-extracted wording. The focused A02 replacement accepts imperfect table values/headers; no fabricated reconstruction or general table-fidelity claim.
   - TXT pages null.
   - Shared chunking targets 512 tokens with 64 overlap; use documented token counting and provider-safe limits.
   - Report table/coverage limitations honestly.
@@ -621,6 +623,8 @@ flowchart TD
 
 ## 9. Public API, Fallback & Native SSE
 
+- Target: 12 APIs total — six A01 (including health), five A02 and one A03; no download endpoint.
+
 - All endpoints under `/api`.
 - Use camelCase MongoDB fields and public JSON; serialize `_id` as `id` and `project` as `projectId`.
 - Qdrant payload keys remain snake_case.
@@ -628,26 +632,25 @@ flowchart TD
 - Auth/validation/resource failures precede SSE headers.
 - Missing and foreign files both return the same non-disclosing 404.
 
-| Method | Endpoint                      | Auth   | Success               |
-| ------ | ----------------------------- | ------ | --------------------- |
-| GET    | `/api/health`                 | Public | 200 / 503 unavailable |
-| POST   | `/api/auth/register`          | Public | 201 auth response     |
-| POST   | `/api/auth/login`             | Public | 200 auth response     |
-| GET    | `/api/auth`                   | Bearer | 200 user              |
-| POST   | `/api/auth/refresh`           | Cookie | 200 auth response     |
-| POST   | `/api/auth/logout`            | Cookie | 204                   |
-| GET    | `/api/files`                  | Bearer | 200 paginated list    |
-| POST   | `/api/files`                  | Bearer | 201 ready file        |
-| GET    | `/api/files/:fileId`          | Bearer | 200 file              |
-| PATCH  | `/api/files/:fileId`          | Bearer | 200 file              |
-| GET    | `/api/files/:fileId/download` | Bearer | 200 binary            |
-| DELETE | `/api/files/:fileId`          | Bearer | 204                   |
-| POST   | `/api/files/:fileId/ask`      | Bearer | 200 SSE               |
+| Method | Endpoint                 | Auth   | Success               |
+| ------ | ------------------------ | ------ | --------------------- |
+| GET    | `/api/health`            | Public | 200 / 503 unavailable |
+| POST   | `/api/auth/register`     | Public | 201 auth response     |
+| POST   | `/api/auth/login`        | Public | 200 auth response     |
+| GET    | `/api/auth`              | Bearer | 200 user              |
+| POST   | `/api/auth/refresh`      | Cookie | 200 auth response     |
+| POST   | `/api/auth/logout`       | Cookie | 204                   |
+| GET    | `/api/files`             | Bearer | 200 paginated list    |
+| POST   | `/api/files`             | Bearer | 201 ready file        |
+| GET    | `/api/files/:fileId`     | Bearer | 200 file              |
+| PATCH  | `/api/files/:fileId`     | Bearer | 200 file              |
+| DELETE | `/api/files/:fileId`     | Bearer | 204                   |
+| POST   | `/api/files/:fileId/ask` | Bearer | 200 SSE               |
 
 ### 9.1. Health And Authentication
 
 - `GET /api/health`: safe readiness response, no provider calls or sensitive details.
-- A01 checks configured MongoDB/Qdrant dependencies; A02 includes private storage readiness.
+- A01 checks configured MongoDB/Qdrant dependencies; A02 includes vector collection compatibility.
 - Example final shape:
 
 ```json
@@ -655,8 +658,7 @@ flowchart TD
   "status": "healthy",
   "services": {
     "mongodb": "connected",
-    "qdrant": "connected",
-    "storage": "available"
+    "qdrant": "connected"
   }
 }
 ```
@@ -709,11 +711,10 @@ flowchart TD
 | Upload    | Multipart `file` required, `name` and `description` optional. Default name from sanitized original filename. Reject extra fields including `projectId` and `userId`. Return ready DTO only after ingestion; on failure return safe error and refresh list to discover failed record if created. |
 | Get       | Validate path ObjectId string; return owned metadata including non-ready states.                                                                                                                                                                                                                |
 | Patch     | JSON with `name` and/or `description`, at least one field, no ownership/status/revision/project edits. No re-embedding. Reject conflicting busy/deleting operations.                                                                                                                            |
-| Download  | Owner + ready check; stream private original with validated MIME and safe attachment filename. Never expose storage key.                                                                                                                                                                        |
 | Delete    | Owner check, permanent cleanup, 204 only after all artifacts and canonical document removed. Retry a deleting record after cleanup failure.                                                                                                                                                     |
 
 - TXT MIME is `text/plain`; PDF MIME is `application/pdf`.
-- Storage keys and user ownership fields are internal.
+- User ownership and recovery fields are internal; storage keys do not exist.
 - Validate canonical IDs as 24-character hexadecimal ObjectId strings, normalize them to lowercase, and validate request bodies and list pagination at the HTTP boundary.
 - Treat original filenames as data, not paths.
 
@@ -793,7 +794,7 @@ client/src/
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `/`                   | Auth-aware redirect after restoration                                                                              |
 | `/login`, `/register` | Accessible credential forms, validation, safe error feedback                                                       |
-| `/files`              | Owned top-level file list, upload, edit, download, delete confirmation, status and empty/loading/error states      |
+| `/files`              | Owned top-level file list, upload, edit and delete confirmation, status and empty/loading/error states             |
 | `/files/[fileId]`     | Owner-scoped metadata, ready-only question composer, streamed answer, citations, cancellation/retry and abstention |
 
 - Conceptual workspace (not a required pixel design):
@@ -806,7 +807,7 @@ client/src/
 | Handbook.pdf         Ready        [Open] [Actions]     |
 | Manual.txt           Failed       [Delete]             |
 +--------------------------------------------------------+
-| Handbook.pdf                         [Download]        |
+| Handbook.pdf                         [Metadata]        |
 | Q: What is the notice period?                          |
 | A: 30 days' written notice. [S1]                       |
 | Source S1: Handbook.pdf — page 12 — excerpt            |
@@ -833,23 +834,23 @@ client/src/
 - Introduce variables only when the amendment uses them.
 - Commit placeholder examples, never secrets.
 
-| Group    | Variables / meaning                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------ |
-| App      | `NODE_ENV`, `PORT`, `HOST`, `CLIENT_ORIGIN`                                                            |
-| Database | `MONGODB_URI`                                                                                          |
-| Vectors  | `QDRANT_URL`, `QDRANT_COLLECTION`                                                                      |
-| Storage  | `STORAGE_PATH`, `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`                                                    |
-| JWT      | `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `ACCESS_TOKEN_ISSUER`, `ACCESS_TOKEN_AUDIENCE`           |
-| Session  | `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `REFRESH_TOKEN_COOKIE`, explicit secure-cookie setting |
-| AI       | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `GENERATION_MODEL`, `EMBEDDING_DIMENSIONS`                        |
-| RAG      | `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_DOCUMENT_CHUNKS`                                                   |
-| Limits   | `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` and bounded rate/batch settings   |
-| Client   | `NEXT_PUBLIC_API_URL=http://localhost:8080/api` for local development                                  |
+| Group     | Variables / meaning                                                                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App       | `NODE_ENV`, `PORT`, `HOST`, `CLIENT_ORIGIN`                                                                                                                     |
+| Database  | `MONGODB_URI`                                                                                                                                                   |
+| Vectors   | `QDRANT_URL`, `QDRANT_COLLECTION`                                                                                                                               |
+| Ingestion | `MAX_FILE_SIZE_MB`, `MAX_PDF_PAGES`, `MAX_DOCUMENT_CHUNKS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` |
+| JWT       | `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `ACCESS_TOKEN_ISSUER`, `ACCESS_TOKEN_AUDIENCE`                                                                    |
+| Session   | `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `REFRESH_TOKEN_COOKIE`, explicit secure-cookie setting                                                          |
+| AI        | `GEMINI_API_KEY`, `EMBEDDING_MODEL`, `GENERATION_MODEL`, `EMBEDDING_DIMENSIONS`                                                                                 |
+| RAG       | `CHUNK_SIZE`, `CHUNK_OVERLAP`, `MAX_DOCUMENT_CHUNKS`                                                                                                            |
+| Limits    | `MAX_CONCURRENT_INGESTIONS`, `INGESTION_TIMEOUT_MS`, `AI_TIMEOUT_MS` and bounded rate/batch settings                                                            |
+| Client    | `NEXT_PUBLIC_API_URL=http://localhost:8080/api` for local development                                                                                           |
 
 - Define units consistently (expiry seconds, timeouts milliseconds, size MiB).
 - File Top-K=8 is a server constant, not client/config override.
 - Project Top-K=12 is implemented in PLAN 02.
-- Local host/storage paths differ from packaged `mongodb`, `qdrant`, `/app/storage/documents` and server bind `0.0.0.0`; local bind loopback.
+- Local host addresses differ from packaged `mongodb`, `qdrant` and server bind `0.0.0.0`; local bind loopback. No original-document volume.
 - Validate cookie/origin behavior for the actual HTTP/HTTPS configuration.
 - No secrets in `NEXT_PUBLIC_*`.
 
@@ -921,34 +922,34 @@ flowchart LR
 - **Objective:** Owned private documents become reliably indexed and manageable.
 
 - **Implementation Scope:**
-  - File model and indexes, file service/API and private original storage.
+  - File model and indexes, five file APIs and memory-only originals.
   - Multipart validation, PDF/TXT parsing and shared chunking.
   - Embedding service, Qdrant collection/indexes and revision-aware upsert.
   - Synchronous ingestion, compensating cleanup and startup reconciliation.
-  - List, metadata inspection/edit, download and deletion.
+  - List, metadata inspection/edit and deletion.
 - No generation, public Ask or project persistence.
 - Verify embedding compatibility and approved provider budget before live calls.
 
 - Deliver endpoints: six file endpoints in Section 9 (excluding Ask).
 
-| ID     | Acceptance                                                                                                                                                                               |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A02.01 | Real HTTP PDF and TXT uploads succeed and return ready metadata; every file project ID is null.                                                                                          |
-| A02.02 | Invalid types, malformed/empty/encrypted PDFs, invalid UTF-8, size/page/chunk overflow are safely rejected.                                                                              |
-| A02.03 | Real PDF page provenance, deterministic chunking and table header/row relationships verified; long PDF within limits evaluated.                                                          |
-| A02.04 | Approved live embedding batch has expected count, finite 768-dimensional vectors, correct ObjectId-string owner/file/revision keyword payload, UUID point IDs and acknowledged indexing. |
-| A02.05 | Partial failures/timeouts/activation races cannot create ready file; interrupted ingestion reconciled on restart.                                                                        |
-| A02.06 | Owner-only list/get/patch/download/delete verified with two users; foreign/missing response indistinguishable; invalid ObjectIds and injected query/update operators rejected.           |
-| A02.07 | Metadata updates leave revision/vector identity unchanged; download bytes match original.                                                                                                |
-| A02.08 | Delete removes all owned revisions and bytes, then canonical document; failed cleanup remains unavailable and retryable.                                                                 |
-| A02.09 | Ready documents survive restart; test fixture cleanup verified without changing unrelated data.                                                                                          |
+| ID     | Acceptance                                                                                                                                                                                    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A02.01 | Real HTTP PDF and TXT uploads succeed and return ready metadata; every file project ID is null.                                                                                               |
+| A02.02 | Invalid types, malformed/empty/encrypted PDFs, invalid UTF-8, size/page/chunk overflow are safely rejected.                                                                                   |
+| A02.03 | Real PDF page provenance and deterministic token-bounded chunking verified under approved table/header limitations; long PDF within limits evaluated.                                         |
+| A02.04 | Approved live embedding batch has expected count, finite 768-dimensional vectors, correct ObjectId-string owner/file/revision keyword payload, UUID point IDs and acknowledged indexing.      |
+| A02.05 | Partial/uncertain indexing cannot activate; check deadline before activation dispatch and accept exact confirmed ready completion after dispatch. Reconcile interrupted ingestion on restart. |
+| A02.06 | Owner-only list/get/patch/delete/upload verified with two users; foreign/missing response indistinguishable; invalid ObjectIds and injected query/update operators rejected.                  |
+| A02.07 | Metadata updates leave revision/vector identity unchanged; original bytes are neither persisted nor retrievable.                                                                              |
+| A02.08 | Delete removes all owned revisions, then canonical document; failed cleanup remains unavailable and retryable.                                                                                |
+| A02.09 | Ready documents survive restart; test fixture cleanup verified without changing unrelated data.                                                                                               |
 
 - Completion: verified upload-to-vector-index and file lifecycle.
 - Budget estimate 3 hours; parser and provider throughput are major risks.
 
 ### AMENDMENT 03 — Shared RAG Pipeline & File Ask
 
-- **Prerequisite:** A02 verified.
+- **Prerequisite:** Separately reviewed successful A02 Stage 01 permits A03 Stage 01 only. Combined A02/A03 Stage 02 requires separate approval and independent ledgers.
 - **Objective:** Complete one shared scoped retrieval/generation pipeline and expose single-file Ask.
 
 - **Implementation Scope:**
@@ -991,17 +992,17 @@ flowchart LR
 - No projects or replacement yet.
 - Only introduce application containerization here.
 
-| ID     | Acceptance                                                                                                                                                               |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A04.01 | New user registers/logs in through local browser, session restores on reload, logout succeeds.                                                                           |
-| A04.02 | Upload PDF/TXT, inspect metadata, edit, download, delete; loading/failed/deleting/empty states handled.                                                                  |
-| A04.03 | File chat streams live grounded answers, renders valid citations and abstention; invalid/incomplete streams clearly fail.                                                |
-| A04.04 | Navigation/cancel/account switching retires streams and clears old caches; no implicit replay or previous-user exposure.                                                 |
-| A04.05 | Direct route loads, expired sessions, malformed SSE, keyboard/accessibility and basic responsive behavior tested.                                                        |
-| A04.06 | Production server/client builds, Docker images and resolved Compose config pass; correct browser API origin and storage volume; isolated packaged startup command works. |
-| A04.07 | Production browser + native HTTP + real stores + approved live provider complete register→upload→Ask→citations→delete→logout workflow.                                   |
-| A04.08 | Prior backend/auth/lifecycle/security regressions pass; isolated data cleaned without modifying dev state.                                                               |
-| A04.09 | Required checks, failures, limitations, README setup and CONTEXT/MANUAL reproducibility recorded accurately.                                                             |
+| ID     | Acceptance                                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A04.01 | New user registers/logs in through local browser, session restores on reload, logout succeeds.                                                                              |
+| A04.02 | Upload PDF/TXT, inspect metadata, edit and delete; loading/failed/deleting/empty states handled.                                                                            |
+| A04.03 | File chat streams live grounded answers, renders valid citations and abstention; invalid/incomplete streams clearly fail.                                                   |
+| A04.04 | Navigation/cancel/account switching retires streams and clears old caches; no implicit replay or previous-user exposure.                                                    |
+| A04.05 | Direct route loads, expired sessions, malformed SSE, keyboard/accessibility and basic responsive behavior tested.                                                           |
+| A04.06 | Production server/client builds, Docker images and resolved Compose config pass; correct browser API origin and datastore volumes; isolated packaged startup command works. |
+| A04.07 | Production browser + native HTTP + real stores + approved live provider complete register→upload→Ask→citations→delete→logout workflow.                                      |
+| A04.08 | Prior backend/auth/lifecycle/security regressions pass; isolated data cleaned without modifying dev state.                                                                  |
+| A04.09 | Required checks, failures, limitations, README setup and CONTEXT/MANUAL reproducibility recorded accurately.                                                                |
 
 - Completion: PLAN 01 verified only after all required acceptance passes.
 - Budget estimate 2–3 hours plus contingency; final PLAN 02 submission repeats relevant packaged checks.

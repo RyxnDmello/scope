@@ -648,3 +648,525 @@
 - An initial documentation-edit command had a JavaScript string-escaping syntax error and made no edits; corrected before applying these changes.
 - Added the current amendment to its documentation-reconciliation checklist to prevent repeating this omission.
 - Documentation validation: 27 relative links checked, no missing targets; superseded amendment status/watcher/index/authorization wording removed. No application execution performed.
+
+## 2026-12-11 — Amendment 02 Stage 01 Implementation And Qualification Stop
+
+### Authorization, Checkout And Preserved State
+
+- User authorized Amendment 02 Stage 01 only and requested actual local fixtures, complete index-only ingestion, deterministic checks and eight-document reconciliation.
+- Branch: `plan-01`; HEAD: `62192dce1844ac76c858444393c60cf82ed8c7c3`. Initial change: untracked Amendment 02 prompt; preserved and appended execution evidence.
+- No staging, commit, branch change, reset, push or other Git mutation. No Docker command, application acceptance listener, real datastore operation, Gemini request or A03 work.
+- Supertest owned temporary HTTP listeners; persistence/provider boundaries were mocked. Actual native extraction/tokenization used public/synthetic local fixtures only.
+- Runtime: Windows x64; Node 26.9.0/npm 12.2.3 under the recorded user exception. Node 24 LTS remains baseline; Linux/Node 24 execution was not performed.
+- User explicitly approved (1) the pinned bundled native NAPI adapter, and (2) an internal durable File `recoveryRequired` boolean for ambiguous remote-write recovery.
+- Applicable RAG skill was used. Protected skill reconciliation needed a scoped sandbox escalation; automatic review approved the requested documentation write.
+
+### Independent Implementation
+
+| Boundary        | Result                                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Five APIs       | Authenticated POST/GET collection and GET/PATCH/DELETE item under /api/files; strict inputs, explicit owner/null-project predicates, safe metadata DTO                               |
+| Model           | Canonical ObjectIds, immutable revision/type/size, lifecycle enum, null project, internal recovery flag, model-owned listing index                                                   |
+| Upload          | Route-only Multer memory storage, one file/two metadata fields, bounded parts/bytes, strict UTF-8 and MIME/extension/signature checks                                                |
+| Admission       | One per user/two global before buffering; 10 attempts/user/15 minutes; deadline/abort teardown; slots held until relevant awaited work settles                                       |
+| TXT             | Actual Kreuzberg Markdown-aware token chunker, pinned local artifact, 512/64 targets, final token check including prefixes; no bespoke splitter                                      |
+| Provider        | Actual official SDK wire tests with mocked fetch; exact content counts capped at 2000, ordered batches at most 16, document task, dimension 768; bounded transient embedding retries |
+| Vector          | UUID points, exact eight-field payload, completed wait/strong upsert/delete, exact scoped absence check; cap 64 (orchestration currently writes each at-most-16 embedding batch)     |
+| Setup/Readiness | Explicit MongoDB/File and Qdrant setup code; no execution. Read-only index/collection/model/index verification, then bounded interrupted-ingestion reconciliation                    |
+| Lifecycle       | Durable marker before upsert, acknowledged boundary before clearing, guarded ready activation, exact-state ambiguity resolution, safe settled-write compensation                     |
+| Deletion        | Mark unavailable; exact owner/file all-revision cleanup and absence before guarded canonical removal; retain retryable metadata on failure                                           |
+| Exclusions      | No original/text blob storage in MongoDB, document filesystem service, download/view/reconstruction, query embedding, retrieval, Ask, generation, SSE, client source or packaging    |
+
+- Independent code exists and local regression checks pass; complete PDF ingestion is not implemented to the approved fidelity contract.
+- PDF requests currently return safe 503 `SERVICE_UNAVAILABLE` before native/provider scheduling. A processing record, if already created by orchestration, becomes failed; original bytes remain memory-only.
+- The prospective page/table adapter is retained behind this gate for review. Its successful table/header/long-PDF behavior is not claimed.
+- Metadata edits preserve revision/vector identity. Mutation locks now include owner and file identity, preventing a foreign owner's collision from exposing a busy state.
+- List input/output schemas are separate because the existing `validatedInput` helper reparses locals; transformed numeric pagination must use its output schema.
+
+### Pinned Dependencies And Public Assets
+
+| Package                 | Exact Installed Version          | License / Runtime                                               |
+| ----------------------- | -------------------------------- | --------------------------------------------------------------- |
+| @kreuzberg/node         | 4.10.2                           | MIT; native Windows x64 loaded on Node 26; Node >=22 declared   |
+| @huggingface/tokenizers | 0.2.0                            | Apache-2.0; same local artifact used to verify final chunk size |
+| @google/genai           | 3.9.0                            | Apache-2.0; Node >=22 declared; no live call                    |
+| multer / @types/multer  | 2.5.0 / 2.3.0                    | MIT; route-scoped memory storage                                |
+| Existing Qdrant SDK     | Locked 1.20.x selection retained | No unrelated dependency upgrade                                 |
+
+- Installs used `--ignore-scripts`; no blanket install-script approval or global install.
+- Public tokenizer: `Xenova/gpt-4o` / o200k_base, revision `7956d98f2a83b2751a98ea7136fdf7fe6cf54e69`, tokenizer.json SHA-256 `43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e`.
+- `node server/scripts/setupTokenizer.mjs` executed successfully. Public cache is server/.cache/tokenizers; startup verifies artifact and refs/main. No document goes to Hugging Face.
+- Native HF cache resolution originally panicked when Windows home was unavailable despite sizingCacheDir. The adapter sets HF_HOME to the public tokenizer cache; subsequent actual tests passed.
+- The native package declares Linux GNU x64/arm64 optional bindings; no Linux or packaged execution is claimed.
+- Native public wrapper drops Markdown chunker/heading, OCR-disable and resource-limit fields. Approved adapter loads the generated package-root NAPI entry and checks package version; internal layout is an explicit upgrade dependency.
+- Supplementary PDF qualification acquired Kreuzberg's default local layout assets (Apache-2.0), not a replacement parser or embedding model. No fixture contents were transmitted.
+- Layout model revision: `Kreuzberg/layout-models@127e2b5effb43c3fdcae9e5764019b92f67c9c92`.
+- RT-DETR: 169089059 bytes, SHA-256 `3bf2fb0ee6df87435b7ae47f0f3930ec3dc97ec56fd824acc6d57bc7a6b89ef2`; TATR: 30158413 bytes, SHA-256 `c11f4033da75e9c4d41c403ef356e89caa0a37a7d111b55461e7d5ba856bb6b6`.
+- Upstream RT-DETR manifest's size differed, but its SHA-256 matched. The qualification script pins the actual verified size and checksum.
+- These assets live only in ignored server/.cache/kreuzberg and are not runtime prerequisites while PDF ingestion is gated.
+
+### Actual Qualification Failure
+
+| Fixture                       | Native Observation                                                                                                                                        | Acceptance                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Synthetic simple/two-page PDF | Native pages 1/2 and expected text observed; earlier page-local adapter worked                                                                            | Basis only; not full PDF qualification                             |
+| Long Unicode TXT              | All 800 fact sentinels covered, deterministic output, actual token bound and overlap; invalid UTF-8/binary/empty rejected                                 | PASS local                                                         |
+| Native Markdown table         | Library produces table chunks but does not repeat source headers                                                                                          | Thin header adapter required; PDF integration remains unqualified  |
+| table_document.pdf            | One physical page, one result-wide structured table, zero page tables, native page content does not contain the exact table Markdown; nine layout regions | FAIL table/page/source-order qualification                         |
+| table_curves.pdf              | One physical page, one result-wide structured table, zero page tables; exact Markdown cannot be found in native page content; four regions                | FAIL table/page/source-order qualification                         |
+| Native malformed/textless     | Actual malformed bytes rejected; deterministic textless PDF returns no evidence with OCR disabled                                                         | PASS native basis                                                  |
+| copy_protected.pdf            | Real permission-encrypted PDF extracts without a password but metadata.isEncrypted is true                                                                | Do not assume parser rejection; product currently rejects all PDFs |
+| scanned.pdf                   | Public scan has an embedded text layer; native content remains nonempty with OCR disabled                                                                 | Not evidence of image-only scanned-PDF rejection                   |
+
+- First runs without local layout assets yielded zero tables and zero processingWarnings. Layout initialization can silently degrade; empty warnings do not establish success.
+- With checksum-verified RT-DETR/TATR loaded, structured tables appear only at the result-wide level, with no usable page-table spans for ordered chunking. Native page plain content and global Markdown are inconsistent for these fixtures.
+- First structured header cells are blank in both outputs; header association remains unestablished. Blank cells alone are not a universal proof of lost content.
+- `node server/scripts/qualifyPdf.mjs` executed and exited 1, reporting mapped:false for both fixtures. This is an outstanding failure, not an expected-success waiver.
+- Per Amendment R01, stop affected PDF work; no fallback installed, tokenizer/model substituted, layout algorithm written or fidelity requirement waived.
+- Outstanding: successful mixed text/table ordering, complete header/row coverage, split-table context, long/multi-column PDF evaluation and effective PDF page-limit/cancellation integration. Image-only scanned and password-required encrypted cases remain incomplete.
+- Library/native limits do not establish a hard process memory/time ceiling. Await outstanding native work and discard late results; the single-process deadline cannot force-kill arbitrary native work.
+- Extraction caches, OCR, extracted images and postprocessor diagnostics are disabled. Intentional public fixture PDFs and public model/tokenizer artifacts are distinct from uploaded originals.
+
+### SDK And Recovery Decisions
+
+- Installed Gemini Developer API SDK rejects autoTruncate:false before a request. The adapter instead calls the selected model's countTokens for exact content, rejects missing/nonpositive/overflow counts, then embeds. Live counting support and truncation behavior still need combined Stage 02 confirmation.
+- Exact SDK wire tests verify batchEmbedContents shape, ordered model/content/task/dimensions, no unsupported autoTruncate, malformed vectors, permanent/transient failures and late-result cancellation.
+- Local tokenizer counts are for deterministic chunk sizing; Gemini counts are a different embedding-space budget and cannot be inferred from local tokens.
+- Qdrant is derived state and cannot authorize access. Canonical owner/null-project/status/revision predicates precede operations; future Ask must also require recoveryRequired:false.
+- Unknown Qdrant transport completion may apply after an error. Durable uncertainty survives restart, prevents ready activation/successful deletion, and blocks startup for separately approved recovery. A delete/count observation does not fence a delayed upsert.
+- A cancellation racing an already-dispatched canonical activation may leave a fully indexed ready record. The service now rechecks cancellation before returning success; it does not delete committed valid evidence. This is an explicit limit, not a guarantee that remote canonical writes can be cancelled. Strict no-late-commit acceptance remains unresolved.
+- Confirmed completed writes permit exact-revision compensation. Lost canonical activation responses require an exact canonical read; committed ready records are not compensated.
+- Reconciliation is capped at 100 processing records; over-limit startup fails before mutation. Failed/deleting metadata remains for explicit cleanup retry.
+- Original-free recovery cannot resume parsing after restart. Re-parsing/rechunking and total index loss normally require re-upload; complete retained chunks may support suitable re-embedding.
+- Qdrant stores sensitive text; Gemini processes it for embeddings. Provider retention, backups and already-delivered content are outside immediate delete guarantees.
+
+### Executed Checks And Corrections
+
+| Command / Boundary               | Observed Result                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependency installation / audit  | Pinned installs succeeded with ignore-scripts; latest npm audit exited 0, zero vulnerabilities                                                    |
+| Tokenizer setup                  | Exit 0; pinned public artifact/checksum cached                                                                                                    |
+| Initial extraction suite         | 18 actual-library tests passed before later qualification cases                                                                                   |
+| Initial full suite               | 5 failed / 145 passed: stale CORS expectation and unmocked File startup index boundary; corrected                                                 |
+| Focused startup/extraction rerun | 24 passed                                                                                                                                         |
+| New SDK tests                    | Exposed missing nonpositive provider-count rejection; corrected; wire tests passed                                                                |
+| New API tests                    | Test Origin/status assumptions corrected to existing exact-origin and 422 validation contract; list reparsing defect corrected with output schema |
+| New API rerun                    | 27 passed; actual Multer/JWT/TXT parsing, mocked stores/provider                                                                                  |
+| Cancellation fixtures            | Real PassThrough/Multer premature close and deadline teardown pass; no listening server required                                                  |
+| Public fixture corrections       | Symlink placeholders were followed to actual PDF bytes; table_curves is one page, renamed truthfully                                              |
+| Negative PDF fixture assumptions | Permission encryption need not throw; public scanned fixture contains a text layer. Tests corrected to observed facts, not false rejection claims |
+| Typecheck                        | Exit 0 before complete suite; later final result recorded below                                                                                   |
+| Full server regression           | Exit 0: 14 files, 215 tests passed, 59.81 s; PDF qualification is separately failed                                                               |
+| PDF qualification                | Exit 1: both fixtures fail page/table span mapping                                                                                                |
+| Final checks                     | Build/import/format/hygiene results recorded below after execution                                                                                |
+
+- Earlier focused Vitest command from repository root could not resolve server aliases; rerun from server/ succeeded.
+- npm default cache encountered Windows EPERM; commands used the task cache under TEMP. No private values were read to resolve it.
+- Several ad hoc fixture-edit command quoting/module-mode mistakes failed before execution; corrected using literal here-strings. No secret substitution occurred.
+- Genuine AI mistakes: assuming the public wrapper preserved native options, assuming scanned/password fixture labels implied behavior, and reparsing transformed pagination through an input-only schema. Actual declarations, native execution and HTTP tests detected these; corrected source/evidence now distinguishes observations and unmet requirements.
+
+### Amendment Acceptance Ledger
+
+| ID  | Result At Stage 01 Stop                             | Evidence / Outstanding                                                                                                                                 |
+| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A01 | PASS, platform limitation                           | Pinned artifacts/native Windows load/audit; declared Linux support only                                                                                |
+| A02 | FAIL                                                | TXT/physical-page basis passes; representative PDF table/page/source fidelity fails                                                                    |
+| A03 | BLOCKED                                             | Strict bytes/TXT/chunk limits pass; native malformed/textless/encryption basis observed; PDF page/scan/password integration incomplete                 |
+| A04 | PASS local                                          | Actual File schema/index/DTO, strict input/output schemas, read-only startup and setup compatibility mocks                                             |
+| A05 | PASS local                                          | HTTP auth-before-work, strict Multer, owner/global limits, rate/origin, real stream abort/deadline teardown                                            |
+| A06 | PASS local                                          | Actual official SDK with mocked HTTP, model/task/count/order/dimension/retry/cancel checks                                                             |
+| A07 | PASS local                                          | Exact vector filters/payload/UUID/ack/absence and explicit compatible setup mocks                                                                      |
+| A08 | BLOCKED, partial local passes                       | TXT faults/recovery tests pass; canonical cancellation after update dispatch can still commit complete ready state; no hard cancellation fence claimed |
+| A09 | PASS local                                          | Five APIs, two owners, identical missing/foreign errors, pagination and update allowlist                                                               |
+| A10 | PASS local                                          | Metadata invariance, no download/storage module/raw original persistence; explicit public fixture/cache inventory                                      |
+| A11 | Pending final checks below                          | Full regression pass; final build/import/format/hygiene recorded below                                                                                 |
+| A12 | NOT RUN                                             | Combined Stage 02 isolated setup/native HTTP/provider indexing                                                                                         |
+| A13 | NOT RUN                                             | Combined representative/provider limits; current PDF qualification must first be resolved                                                              |
+| A14 | NOT RUN                                             | Real-store faults, recovery/restart and activation                                                                                                     |
+| A15 | NOT RUN                                             | Native two-owner HTTP, invariance and non-retention                                                                                                    |
+| A16 | NOT RUN                                             | Real restart/deletion/ledger cleanup and unrelated state                                                                                               |
+| A17 | S1 reconciliation pending final hygiene; S2 NOT RUN | Eight documents reconciled; preserve independent status                                                                                                |
+
+- PLAN A02.01–A02.09 retain approved revised semantics and remain NOT RUN for complete acceptance. Local contributions map through the Amendment Section 9 crosswalk.
+- P03 remains unmet because PDF qualification/live embeddings are incomplete. P04 remains unmet because real lifecycle/isolation/restart evidence is unrun.
+- A01's historical IMPLEMENTED & VERIFIED server-only acceptance and excluded client runtime remain unchanged; this is not a rerun of its live acceptance harness.
+
+### Documentation Reconciliation And Inventory
+
+| Document         | Reconciled Boundary                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root AGENTS      | Index-only architecture, parser/tokenizer, no originals, partial A02 maturity and separate-stage gate                                          |
+| Server AGENTS    | Five APIs, File/recovery fields, native/provider/vector/setup/readiness/admission/lifecycle; no storage service                                |
+| Client AGENTS    | Prospective metadata/citation excerpts only; removed original view/download; no source/runtime claims                                          |
+| RAG SKILL        | Library-owned chunking, artifact, native qualification gate, provider counts, cache policy, model metadata and uncertainty/re-upload semantics |
+| PLAN 01          | 12 API target, model/diagrams/stack, A02.01–09 supersessions, A03 exception, A04 volumes/UI and P03/P04                                        |
+| Amendment 02     | Original matrix preserved; appended actual partial/failure status, approvals and linked evidence                                               |
+| CONTEXT          | This chronological evidence and exact inventory                                                                                                |
+| MANUAL           | Exercised local commands, offline qualification and unexecuted setup/combined Stage 02 boundary                                                |
+| README / PLAN 02 | No-op: absent; no new PLAN 02 or evaluator-facing full application claims                                                                      |
+
+- Exact changed/new paths at this snapshot (CONTEXT/MANUAL and later readiness test also updated):
+- `.agents/skills/rag/SKILL.md`
+- `.gitignore`
+- `AGENTS.md`
+- `client/AGENTS.md`
+- `prompts/PLAN_01/PLAN_01.md`
+- `server/.env.example`
+- `server/AGENTS.md`
+- `server/package-lock.json`
+- `server/package.json`
+- `server/scripts/setupDatabase.ts`
+- `server/src/app.ts`
+- `server/src/config/init.config.ts`
+- `server/src/config/qdrant.config.ts`
+- `server/src/constants/environment.ts`
+- `server/src/errors/ApiError.ts`
+- `server/src/validators/constants/env.validator.ts`
+- `server/tests/api.test.ts`
+- `server/tests/importSmoke.mjs`
+- `server/tests/infrastructure.test.ts`
+- `server/tests/setup.ts`
+- `prompts/PLAN_01/AMENDMENTS/02_DOCUMENT_MANAGEMENT_AND_INGESTION.md`
+- `server/scripts/qualifyPdf.mjs`
+- `server/scripts/setupTokenizer.mjs`
+- `server/scripts/setupVector.ts`
+- `server/src/config/kreuzberg.config.ts`
+- `server/src/constants/ingestion.ts`
+- `server/src/controllers/file.controller.ts`
+- `server/src/middlewares/upload.middleware.ts`
+- `server/src/models/file.model.ts`
+- `server/src/routes/file.routes.ts`
+- `server/src/services/embedding.service.ts`
+- `server/src/services/embedding/embedDocuments.ts`
+- `server/src/services/file.service.ts`
+- `server/src/services/file/get.ts`
+- `server/src/services/file/inspect.ts`
+- `server/src/services/file/list.ts`
+- `server/src/services/file/lock.ts`
+- `server/src/services/file/patch.ts`
+- `server/src/services/file/remove.ts`
+- `server/src/services/file/upload.ts`
+- `server/src/services/ingestion.service.ts`
+- `server/src/services/ingestion/extractDocument.ts`
+- `server/src/services/ingestion/ingest.ts`
+- `server/src/services/ingestion/reconcile.ts`
+- `server/src/services/ingestion/validateUpload.ts`
+- `server/src/services/vector.service.ts`
+- `server/src/services/vector/compatibility.ts`
+- `server/src/services/vector/persistence.ts`
+- `server/src/types/file.ts`
+- `server/src/utils/operation.ts`
+- `server/src/validators/file/fields.ts`
+- `server/tests/embedding.test.ts`
+- `server/tests/extraction.test.ts`
+- `server/tests/files.test.ts`
+- `server/tests/fixtures/LICENSE.kreuzberg`
+- `server/tests/fixtures/LICENSE.pdfplumber`
+- `server/tests/fixtures/copy_protected.pdf`
+- `server/tests/fixtures/fileStore.ts`
+- `server/tests/fixtures/pdf.ts`
+- `server/tests/fixtures/scanned.pdf`
+- `server/tests/fixtures/sources.json`
+- `server/tests/fixtures/table_curves.pdf`
+- `server/tests/fixtures/table_document.pdf`
+- `server/tests/lifecycle.test.ts`
+- `server/tests/uploadAdmission.test.ts`
+- `server/tests/vector.test.ts`
+- `server/tests/qdrantReadiness.test.ts`
+
+### Stop And Deferred Handoff
+
+- Amendment 02 remains `NOT YET BUILT` because mandatory PDF qualification failed; do not promote it to IMPLEMENTED, UNVERIFIED.
+- PLAN 01 remains `NOT YET BUILT`; A01 historical verified status is preserved.
+- STOP after safe Stage 01 work. No A03 entry, standalone/combined Stage 02, Docker, real datastore/provider request, Git mutation or client implementation.
+- A future approved combined Stage 02 must select isolated MongoDB database/Qdrant collection, exact synthetic/public fixture ledger, setup/cleanup ownership and provider count/embedding/generation budgets. No exact live targets or budgets are approved by this task.
+- First resolve PDF qualification under a separately reviewed material decision: continue Kreuzberg remediation or explicitly approve qualification of the documented fallback. Neither substitution nor acceptance waiver has been made.
+
+## 2026-12-11 — Amendment 02 Stage 01 Closure And Cosmetic Review
+
+### Scope And Explicit User Decisions
+
+- Continued only authorized Stage 01 work; mandatory PDF qualification remains failed. This is a partial implementation STOP, not successful Stage 01 acceptance.
+- User clarified upload ownership: after the complete multipart body is received, the server owns ingestion through settlement, even if the client disconnects.
+- Implemented that functional correction before beginning the separate cosmetic pass:
+  - Before complete buffering, a disconnect rejects the incomplete upload and awaits Multer teardown.
+  - After complete buffering, disconnect does not abort the ingestion operation or release admission early.
+  - The server processing deadline, internal failure handling, safe compensation and durable recovery marker still apply.
+  - The HTTP controller suppresses the success response when the response has closed; it still awaits lifecycle work and releases buffer references and admission afterward.
+  - Added real JWT/Multer/native-TXT HTTP cases for successful and failed provider settlement after disconnect, holding capacity and recovering it afterward. Provider and stores remain mocked.
+- This is awaited single-process execution, not a durable queue. A process crash loses memory-only bytes; startup reconciliation handles canonical interrupted state without re-extraction.
+- No parser substitution was approved or performed. User-approved pinned native binding and durable recoveryRequired field remain in place.
+
+### Cosmetic Review Method And Preservation
+
+- Sole cosmetic authority: Section 5 of [server/AGENTS.md](../../server/AGENTS.md). No external cosmetic reference was consulted.
+- Identified Amendment 02 scope using read-only Git history, status and diffs against A01 HEAD 62192dce1844ac76c858444393c60cf82ed8c7c3 on branch plan-01.
+- Inventory: 69 tracked-modified/untracked paths, including 50 code/script/test files; the earlier implementation inventory above enumerates all paths.
+- Captured an ignored local baseline after the functional disconnect correction, before cosmetic alignment. Reviewed each of the 50 affected code files against Section 5.
+- Cosmetic changes are responsibility-based import spacing, logical stage/test separation, braced conditional bodies, readable model options/index keys and accurate structured JSDoc.
+- Preserved identifiers, API messages/codes, exported contracts, schema rules, limits, middleware order, dependency/configuration values, assertions, mocks and lifecycle behavior.
+- Compared normalized TypeScript syntax before/after, allowing comments, whitespace, trailing commas and braces around existing single-statement control-flow bodies. Remaining differences were inspected separately:
+  - Existing/concurrent user edits reordered imports, constants, environment/error properties and the independent initialization index checks, and renamed unused controller parameters. Those edits were preserved; they are not attributed to this cosmetic pass.
+  - The type-only Multer declaration in validateUpload moved below its Node import; it has no runtime initialization effect.
+  - Updated controller parameter documentation to match the preserved unused parameter names.
+- Applied Prettier only to files changed by this pass. No repository-wide formatting, AGENTS edits, dependency/configuration contract changes, or unaffected Amendment 01 rewrites.
+- All three AGENTS files, dependency manifests/lockfile, .env.example and .gitignore remained byte-identical to the cosmetic baseline. Existing user modifications remain in the working tree.
+
+### Files Modified By The Cosmetic Pass
+
+- 43 affected code/script/test files received cosmetic alignment. These files may also contain earlier authorized functional work; the cosmetic comparison uses the separate post-functional baseline.
+- `server/src/config/init.config.ts`
+- `server/src/config/qdrant.config.ts`
+- `server/src/validators/constants/env.validator.ts`
+- `server/tests/infrastructure.test.ts`
+- `server/scripts/qualifyPdf.mjs`
+- `server/scripts/setupTokenizer.mjs`
+- `server/scripts/setupVector.ts`
+- `server/src/config/kreuzberg.config.ts`
+- `server/src/constants/ingestion.ts`
+- `server/src/controllers/file.controller.ts`
+- `server/src/middlewares/upload.middleware.ts`
+- `server/src/models/file.model.ts`
+- `server/src/routes/file.routes.ts`
+- `server/src/services/embedding.service.ts`
+- `server/src/services/embedding/embedDocuments.ts`
+- `server/src/services/file.service.ts`
+- `server/src/services/file/get.ts`
+- `server/src/services/file/inspect.ts`
+- `server/src/services/file/list.ts`
+- `server/src/services/file/lock.ts`
+- `server/src/services/file/patch.ts`
+- `server/src/services/file/remove.ts`
+- `server/src/services/file/upload.ts`
+- `server/src/services/ingestion.service.ts`
+- `server/src/services/ingestion/extractDocument.ts`
+- `server/src/services/ingestion/ingest.ts`
+- `server/src/services/ingestion/reconcile.ts`
+- `server/src/services/ingestion/validateUpload.ts`
+- `server/src/services/vector.service.ts`
+- `server/src/services/vector/compatibility.ts`
+- `server/src/services/vector/persistence.ts`
+- `server/src/types/file.ts`
+- `server/src/utils/operation.ts`
+- `server/src/validators/file/fields.ts`
+- `server/tests/embedding.test.ts`
+- `server/tests/extraction.test.ts`
+- `server/tests/files.test.ts`
+- `server/tests/fixtures/fileStore.ts`
+- `server/tests/fixtures/pdf.ts`
+- `server/tests/lifecycle.test.ts`
+- `server/tests/qdrantReadiness.test.ts`
+- `server/tests/uploadAdmission.test.ts`
+- `server/tests/vector.test.ts`
+
+### Files Intentionally Left Untouched By The Cosmetic Pass
+
+| File / Group                                                                   | Reason                                                                                                                                                               |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server/scripts/setupDatabase.ts`                                              | Already compliant within the affected Amendment 02 changes                                                                                                           |
+| `server/src/app.ts`                                                            | Already compliant within the affected Amendment 02 changes                                                                                                           |
+| `server/tests/api.test.ts`                                                     | Already compliant within the affected Amendment 02 changes                                                                                                           |
+| `server/tests/importSmoke.mjs`                                                 | Already compliant within the affected Amendment 02 changes                                                                                                           |
+| `server/tests/setup.ts`                                                        | Already compliant within the affected Amendment 02 changes                                                                                                           |
+| server/src/constants/environment.ts                                            | Existing layout was compliant; preserved concurrent user property ordering without agent edits                                                                       |
+| server/src/errors/ApiError.ts                                                  | Existing declarations were compliant; preserved concurrent user error-map ordering without agent edits                                                               |
+| AGENTS.md, server/AGENTS.md, client/AGENTS.md                                  | Explicit user preservation boundary; no edits during this continuation/cosmetic pass                                                                                 |
+| .agents/skills/rag/SKILL.md and PLAN_01.md                                     | Prior index-only reconciliation retained; server-owned disconnect decision is recorded here and in MANUAL/Amendment; server deadline cancellation remains applicable |
+| .gitignore, server/.env.example, server/package.json, server/package-lock.json | No cosmetic change required; dependencies and configuration contracts preserved                                                                                      |
+| Fixture PDFs, both LICENSE files and sources.json                              | Immutable public qualification assets and manifest; hashes unchanged                                                                                                 |
+| Unaffected Amendment 01 files and client source                                | Outside authorized cosmetic scope                                                                                                                                    |
+
+### Final Executed Checks
+
+| Command / Check                            | Actual Result                                                                                                                                               |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm --prefix server run typecheck          | Exit 0                                                                                                                                                      |
+| npm --prefix server test                   | Exit 0: 15 files, 219 tests passed, 60.86 seconds                                                                                                           |
+| npm --prefix server run build              | Exit 0: tsc and tsc-alias                                                                                                                                   |
+| npm --prefix server run test:import        | Exit 0: guarded compiled import; 190 emitted relative imports resolved                                                                                      |
+| npm --prefix server run test:import:source | Sandbox exit 1: existing tsx uv_os_get_passwd ENOMEM limitation; reviewed outside-sandbox rerun exit 0, guarded source import, 190 emitted imports resolved |
+| npm --prefix server run format:check       | Initial exit 1 on upload.middleware.ts; targeted formatting corrected it; final exit 0                                                                      |
+| node server/scripts/qualifyPdf.mjs         | Exit 1, expected unresolved acceptance failure on both public table PDFs; no --setup or downloads in this rerun                                             |
+| git diff --check                           | Exit 0; Git autocrlf advisory warnings only, actual changed files use LF                                                                                    |
+| Changed/untracked text hygiene             | 65 files: LF, final newline and no trailing whitespace                                                                                                      |
+| Local Markdown targets                     | 36 links resolved before this closure append; final recheck recorded below                                                                                  |
+| Public fixture integrity                   | All four manifest byte lengths and SHA-256 checks pass                                                                                                      |
+| Preservation / artifacts                   | Protected files unchanged during this pass; no .storage or .kreuzberg document directories                                                                  |
+
+- Test-only correction preserved in history: first new disconnect test used Promise.withResolvers outside the configured TypeScript library target and Supertest's union request type lacked destroyed. Typecheck identified both; replaced with an explicit promise gate and request close event, without changing compiler settings. Focused reruns passed before the final full suite.
+- Earlier complete regression evidence of 215, 216 and 217 passing tests remains historical; final count for this continuation is 219.
+- Lockfile/dependency versions did not change during this continuation; the earlier dependency audit reported zero vulnerabilities. No new audit claim is inferred from test results.
+
+### Acceptance Ledger Addendum
+
+| Amendment Criterion | Final Stage 01 Position                                                                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A01                 | Prior local dependency/tokenizer/native/platform evidence retained; no substitution                                                                                                                              |
+| A02                 | FAIL: required PDF table/page/source-order fidelity remains unqualified; TXT and physical-page basis checks pass                                                                                                 |
+| A03                 | BLOCKED / partial: gated PDF negative/overflow matrix and representative scan/encryption coverage remain incomplete                                                                                              |
+| A04–A07             | PASS local only, with mocked persistence/provider boundaries                                                                                                                                                     |
+| A08                 | BLOCKED / partial: guarded lifecycle passes; a server deadline racing an already-dispatched canonical activation can still leave a completely indexed ready record. No hard remote cancellation fence is claimed |
+| A09–A10             | PASS local only; five protected APIs and index-only persistence contract                                                                                                                                         |
+| A11                 | PASS applicable deterministic checks; guarded source import requires reviewed Windows execution outside sandbox                                                                                                  |
+| A12–A16             | NOT RUN: separately approved combined Stage 02 only                                                                                                                                                              |
+| A17                 | S1 documentation/hygiene reconciled with this addendum; S2 remains NOT RUN                                                                                                                                       |
+
+- Client disconnect after completed upload is no longer a cancellation condition; server timeout/internal abort limitations remain explicit. This decision does not waive the remaining A08 criterion.
+- PLAN A02.01–A02.09, P03 and P04 remain incomplete for full acceptance. A01 remains independently IMPLEMENTED & VERIFIED for its approved server-only boundary.
+- Eight-document reconciliation: prior root/server/client AGENTS, RAG and PLAN index-only edits remain; current Amendment, CONTEXT and MANUAL append actual continuation evidence. No AGENTS file was edited by this continuation.
+
+### Explain-Back And Verdict
+
+- Implemented local surface: POST/GET /api/files and GET/PATCH/DELETE /api/files/:fileId, explicit metadata DTOs, strict owner/null-project predicates, manual setup code, bounded admission, TXT extraction/tokenization, provider/vector adapters and guarded lifecycle/recovery.
+- Parser/tokenizer: Kreuzberg 4.10.2 through the approved pinned bundled binding, Hugging Face tokenizers 0.2.0 and the pinned Xenova/gpt-4o artifact/revision/checksum recorded above. Qualification ran against actual local documents; no private originals were persisted.
+- Library-owned extraction/chunking avoids inventing PDF layout and table reconstruction algorithms. Local o200k_base sizing does not establish Gemini input length; the provider adapter separately counts exact content with the selected model before embedding.
+- MongoDB authorizes owner/readiness/revision membership; Qdrant is only a derived index. Completed vector acknowledgements plus guarded canonical activation are required before successful ready metadata.
+- Unknown remote writes retain recoveryRequired and remain unavailable across restart; delete cannot claim success from an observation that cannot fence a delayed write. Confirmed settled failures can clean exact revisions.
+- Single-process slots bound actual outstanding work, not distributed throughput. Native work and dispatched remote writes cannot be forcibly killed by a JavaScript deadline; late settled work is awaited and handled explicitly.
+- No-original persistence removes downloads and re-parsing recovery. Rechunking and index-loss recovery generally need re-upload; Qdrant still retains sensitive chunk text and Gemini processes it. Re-embedding from suitable complete retained chunks is a different operation.
+- Cosmetic verdict: the reviewed Amendment 02 code has been aligned to Section 5 while preserving user edits and technical contracts. Formatting and deterministic verification pass.
+- Parser verdict for user confirmation: do not accept the current Kreuzberg PDF integration. Recommend a separately approved local qualification of LiteParse plus Chonkie before deciding on substitution; that alternative has not been installed or qualified and is not claimed to pass.
+- Status: Amendment 02 and PLAN 01 remain NOT YET BUILT because required Stage 01 scope is incomplete. This is a STOP for review, not successful Stage 01 approval.
+- No Stage 02, Amendment 03, Docker action, real datastore mutation, live Gemini request, Git mutation or client implementation occurred. Future combined Stage 02 still needs exact isolated targets, fixture/setup/cleanup ledger and provider budgets; none are authorized here.
+
+- Final closure hygiene recheck: 65 text files pass LF/EOF/trailing-whitespace checks; 37 local Markdown targets resolve; protected AGENTS/manifests/config examples remain byte-identical to the cosmetic baseline.
+
+## Amendment 02 Focused Extraction And Chunking Replacement — 2026-12-11
+
+### Authorization And Preservation
+
+- Explicit user correction superseded Kreuzberg with pdf-parse 2.4.5, native strict TextDecoder and @langchain/textsplitters 1.0.2; preserve tokenizer, 512/64 targets, index-only persistence and downstream contracts.
+- Before edits: read Section 5 of server/AGENTS.md completely; inspect status, history, extraction/config/startup/tests/scripts and previous qualification evidence. No external cosmetic reference or repository-wide formatting.
+- Baseline captured hashes and copies of 139 tracked/untracked repository files. The existing auth.service.ts user edit is preserved. No Git mutation occurred.
+- Follow-up document edits change parser-specific contracts only. Section 5 remains byte-identical. Client AGENTS is intentionally unchanged: it contains no superseded parser-specific instruction.
+
+### Exact Focused File Inventory
+
+| Change                            | Files                                                                                                                                                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Added                             | server/src/config/document.config.ts; server/tests/fixtures/extraction.ts                                                                                                                                       |
+| Removed                           | server/src/config/kreuzberg.config.ts                                                                                                                                                                           |
+| Modified — Runtime / Dependencies | server/package.json; server/package-lock.json; server/src/config/init.config.ts; server/src/services/ingestion/extractDocument.ts                                                                               |
+| Modified — Verification           | server/scripts/qualifyPdf.mjs; server/tests/extraction.test.ts; server/tests/infrastructure.test.ts; server/tests/lifecycle.test.ts                                                                             |
+| Modified — Documentation          | AGENTS.md; server/AGENTS.md; .agents/skills/rag/SKILL.md; prompts/PLAN_01/PLAN_01.md; prompts/PLAN_01/AMENDMENTS/02_DOCUMENT_MANAGEMENT_AND_INGESTION.md; prompts/PLAN_01/CONTEXT.md; prompts/PLAN_01/MANUAL.md |
+
+- Deliberately unchanged: client source/AGENTS, .gitignore, environment/validator configuration, tokenizer setup/assets, File model/types/APIs/controllers/validators, upload/admission, authentication/session code, Gemini embedding, vector contracts, ingest/recovery/deletion orchestration and infrastructure.
+- Remove obsolete ignored dist/config/kreuzberg.config.js and its map only; no recursive build-directory cleanup. Existing unused public layout assets remain untouched. Fixture PDFs/licenses/source manifest remain unchanged.
+
+### Dependencies And Implementation
+
+- Executed from server: npm install --save-exact --ignore-scripts @langchain/textsplitters@1.0.2 pdf-parse@2.4.5 --cache temporary npm cache --no-fund --no-audit. npm reported 14 packages added and 6 removed on this platform.
+- Direct removal: @kreuzberg/node 4.10.2. Lockfile removal also covers its four platform packages, nested which/isexe, @emnapi/runtime and tslib where exclusively owned.
+- Lockfile additions include pdfjs-dist 5.4.296, @napi-rs/canvas 0.1.80 and platform bindings; splitter dependencies include @langchain/core 1.5.4, js-tiktoken 1.0.21 and their transitive dependencies. No pre-existing retained dependency entries changed; only root dependency metadata changed. The subsequent npm audit reported zero vulnerabilities.
+- Preserved @huggingface/tokenizers 0.2.0, Xenova/gpt-4o revision 7956d98f2a83b2751a98ea7136fdf7fe6cf54e69 and SHA-256 43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e. Offline cache verifies revision and checksum; no HF_HOME mutation or ingestion download.
+- Public extraction signature remains extractDocument(bytes, mimeType, operation): Promise<DocumentChunk[]>; the chunk interface and downstream vector payload remain unchanged. Private loadDocumentLibraries is now async for lazy public-library imports; startup awaits it.
+- PDF getInfo preflights physical page count and PDF.js EncryptFilterName metadata, rejecting permission encryption too. Page-local getText(partial) results are validated and split independently; await destroy in finally. TXT uses strict native UTF-8 decoding.
+- RecursiveCharacterTextSplitter uses configured 512/64 targets and countDocumentTokens as lengthFunction; every final chunk is checked. All chunks use contentType text; no fabricated table classification, numerical repair, header reconstruction or custom splitting.
+- Preserved 20 MiB upload/extracted-text bounds, 300 pages, 1000 chunks and cooperative operation checks. PDF gate removed after integrated qualification passed. Server ownership after complete multipart receipt, durable recoveryRequired and unrelated lifecycle code are unchanged.
+
+### Actual Qualification And Checks
+
+| Check / Command From server                         | Actual Result                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| npm run qualify:documents                           | PASS via reviewed execution; 19/20 sampled facts, PDF 11/12; zero JS network attempts, temporary file events or remaining files |
+| npm test                                            | PASS: 15 files / 235 tests; 64.92 s                                                                                             |
+| npm run typecheck                                   | PASS                                                                                                                            |
+| npm run build                                       | PASS                                                                                                                            |
+| npm run test:import                                 | PASS: 190 emitted relative imports; no store connection/listener                                                                |
+| npm run test:import:source                          | PASS via reviewed execution: 190 emitted relative imports; no store connection/listener                                         |
+| npm run format:check                                | PASS; only touched code was formatted                                                                                           |
+| npm audit --ignore-scripts --json (temporary cache) | PASS: zero reported vulnerabilities                                                                                             |
+
+| Fixture              | Retained Facts | Chunks / Maximum Actual Tokens | Physical Pages |
+| -------------------- | -------------- | ------------------------------ | -------------- |
+| Scientific table PDF | 3/4            | 2 / 494                        | 1              |
+| Clinical table PDF   | 4/4            | 2 / 494                        | 1              |
+| Synthetic PDF        | 4/4            | 2 / 29                         | 1, 2           |
+| Unicode TXT          | 4/4            | 1 / 35                         | null           |
+| Long TXT             | 4/4            | 30 / 480                       | null           |
+
+- Additional regression evidence: all 800 TXT records retained; deterministic repeated output; physical page coverage across 20 content pages plus one empty physical page; permission-encrypted PDF rejected; existing scanned fixture text layer accepted without OCR; malformed/textless PDFs rejected.
+- Boundaries: 301-page PDF fails before getText and still destroys parser; byte/extracted-text/chunk overflow fails without truncation; long Unicode, emoji and single-sentence spans stay within token bounds and round-trip UTF-8; cancellation stops later page scheduling and awaits cleanup. PDF success/malformed failure run through real parsing and mocked Mongo/provider/vector ingestion.
+- Initial targeted verification: 51/52 tests passed; the added PDF lifecycle assertion incorrectly expected upsertPoints to accept scope/chunks/vectors rather than its existing point array. Corrected the assertion to the existing payload contract; production downstream code was not changed.
+- Initial typecheck rejected String.isWellFormed under ES2023. Replaced only the test assertion with a native UTF-8 round-trip check; compiler/runtime configuration remains unchanged.
+- First qualification-script write used a duplicated server/server path and did not write a file; corrected the command path. An initial apply_patch attempt rejected overlapping delete/add operations; no partial code edit from that rejected patch.
+- Qualification and source import initially failed inside the Windows sandbox on tsx uv_os_get_passwd ENOMEM before app code. Reviewed execution outside the sandbox passed; no runtime workaround was added. RAG SKILL write required reviewed execution because .agents is sandbox read-only; the explicitly requested targeted edit completed. No automatic approval rejection occurred.
+
+### Accepted Limits And Remaining Acceptance
+
+- Exact known loss: visible scientific-table -0.9393 extracts as U+0003 followed by 0.9393. Preserve raw library text and disclose the loss; no guessed replacement. Other numerical errors may exist beyond the sample.
+- Headers may not repeat across chunks; overlap follows library boundaries. getTable produced no useful structured tables in the standalone experiment and is not used in the pipeline. PDF evidence remains plain text.
+- The small 19/20 sample exceeds the approved relaxed exploratory floor; it is not a general extraction or retrieval-accuracy guarantee. No live retrieval/generation evaluation was performed.
+- Parser deadline remains cooperative, with no hard process-memory/time guarantee. Linux/Node 24 execution and representative complex multi-column retrieval remain unverified. No password-required fixture was added; the permission-encrypted fixture exercises encryption rejection and parser password errors map to the same safe extraction failure.
+- A01/A02/A03 extraction-related local ledger items are updated by this evidence; accepted table/header limits supersede their former strict-fidelity requirement. Existing unrelated A04–A07/A09–A11 local evidence remains; A08 remains partial because the previously recorded deadline can race already-dispatched canonical activation. This task does not repair or waive it.
+- A12–A16 combined Stage 02 remain NOT RUN; A17 targeted documentation reconciliation is local only. Amendment 02 and PLAN 01 remain NOT YET BUILT. The focused replacement itself is locally implemented and checked.
+- No Docker/service startup, real datastore access, live Gemini calls, client implementation, Git mutation or Amendment 03 work occurred. STOP for review within Stage 01.
+
+- Final focused preservation/hygiene: exactly 2 added, 15 modified and 1 removed repository files; all 123 other baseline files byte-identical, including the user auth edit and client AGENTS. No unexpected changes. All 17 added/modified text files pass LF/final-newline/trailing-whitespace/BOM checks; all 33 local Markdown links resolve; server AGENTS Section 5 remains byte-identical. git diff --check passes (existing Git autocrlf advisories only). Final typecheck/build/format and compiled-import reruns also pass.
+
+- Installed metadata review: pdf-parse/pdfjs-dist and the unchanged tokenizer are Apache-2.0; standalone splitter/core and canvas are MIT. Declared Node engine ranges permit Node 24/26; only Windows x64 Node 26.9.0 was executed here. No Linux/Node 24 runtime claim.
+
+## Amendment 02 Activation Completion And Stage 01 Closure — 2026-12-11
+
+### Approved Rule And Exact Change
+
+- User approved the proposed simple lifecycle plan: the deadline gates activation dispatch; a dispatched activation and its confirmation are awaited. Exact canonical ready state with recoveryRequired false completes successfully even if the deadline expires meanwhile.
+- This is an explicit contract correction, not a claim that MongoDB writes can be cancelled or fenced by JavaScript timers. It supersedes the former strict no-completion-after-deadline A08 requirement. The five-minute timeout and server ownership after complete multipart receipt are unchanged.
+- Production change: remove two operation.check calls after successful canonical confirmation in server/src/services/ingestion/ingest.ts, including its committed-ready recovery branch. Add concise contract documentation. Retain all pre-activation checks and acknowledgement, identity/revision/state and uncertainty guards.
+- Verification change: server/tests/lifecycle.test.ts adds controlled Date.now boundary tests. Expiry after the final uncertainty clear prevents activation dispatch and cleans settled points; expiry/abort during activation acknowledgement succeeds after confirmed ready; lost acknowledgement succeeds only after exact canonical confirmation, with/without expiry; unavailable canonical confirmation returns SERVICE_UNAVAILABLE and does not compensate potentially committed evidence.
+- Existing partial/unknown-write, timeout-before-activation, cleanup, restart, deletion, metadata and disconnect tests remain. No schema, dependency, configuration, API, tokenizer, parser, vector or embedding change.
+- First focused run: 16/17 lifecycle cases passed, including all new race cases. Cold real PDF/parser/tokenizer initialization took 5.44 seconds and exceeded the original test's five-second harness limit. Set only that integration test's timeout to 30000 ms, matching its existing operation budget; no production timeout change or global test-timeout relaxation.
+
+### Actual Local Verification
+
+| Command From server        | Result                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| npm run typecheck          | PASS                                                                              |
+| npm test                   | PASS: 15 files / 238 tests; 62.08 seconds                                         |
+| npm run build              | PASS                                                                              |
+| npm run test:import        | PASS: 190 emitted relative imports; no connection/listener                        |
+| npm run test:import:source | PASS via reviewed execution: 190 emitted relative imports; no connection/listener |
+| npm run format:check       | PASS; only the two changed code/test files were formatted                         |
+
+- Source import first failed before Scope code inside the Windows sandbox with tsx uv_os_get_passwd ENOMEM. The existing guarded check passed outside the sandbox through reviewed execution. No application workaround or host-account change.
+- RAG SKILL reconciliation required reviewed execution because .agents is sandbox read-only; the explicit approved documentation change completed. No automatic approval rejection occurred.
+- Parser qualification was not redesigned or researched again: the earlier actual-interface 19/20 sample evidence remains; the full suite reran the real extraction fixtures and limits. Numerical table/header/overlap limitations remain accepted and documented.
+
+### Current Amendment-Local Acceptance Ledger
+
+| ID      | Current Result                                            | Evidence / Remaining Boundary                                                                                                                            |
+| ------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A01     | PASS, local platform scope                                | Exact dependencies/tokenizer preserved; prior metadata/license/audit qualification; Windows Node 26 approved; Linux/Node 24 execution remains unverified |
+| A02     | PASS, approved extraction limitations                     | Actual PDF/TXT/page/Unicode/long/token/coverage cases; 19/20 sampled facts; no general table-accuracy claim                                              |
+| A03     | PASS, applicable local matrix                             | Invalid encoding/type, malformed/permission-encrypted/textless PDF, byte/text/page/chunk limits and cancellation cleanup                                 |
+| A04     | PASS local                                                | File model/index/DTO/schema and explicit setup/startup compatibility mocks                                                                               |
+| A05     | PASS local                                                | Admission, multipart bounds, origin/rate/auth, disconnect and incomplete-transfer teardown                                                               |
+| A06     | PASS local                                                | Actual provider SDK with mocked HTTP: model/task/count/order/dimensions/retries/timeouts                                                                 |
+| A07     | PASS local                                                | Vector payload/filter/identity/acknowledgement/absence/setup compatibility tests                                                                         |
+| A08     | PASS, approved completion rule                            | Deadline blocks activation dispatch; confirmed ready wins after dispatch; uncertainty and compensation regressions pass                                  |
+| A09     | PASS local                                                | Five protected file APIs, ownership isolation, pagination, allowlisted metadata and safe errors                                                          |
+| A10     | PASS local                                                | No original storage/download/cache; prior qualification inventory plus persistence/invariance regressions                                                |
+| A11     | PASS implementation checks; concurrent formatting warning | Full tests/typecheck/build/import and scoped formatting pass; latest global format check flags concurrent file/inspect.ts indentation                    |
+| A12–A16 | NOT RUN                                                   | Separate combined Stage 02: actual stores, native HTTP/provider work, restart, deletion and fixture cleanup                                              |
+| A17     | PASS S1; S2 NOT RUN                                       | Targeted contracts/status/evidence reconciliation; no runtime acceptance claim                                                                           |
+
+- PLAN A02.01–A02.09 retain their full acceptance criteria except the explicitly approved storage/extraction/completion supersessions. Their local S1 contributions are complete; real integrated acceptance and P03/P04 remain unmet. No live provider or real-datastore evidence is inferred from mocks.
+- Amendment 02 status: IMPLEMENTED, UNVERIFIED. Stage 01 implementation/local checks are complete under recorded user decisions; this is a STOP for review, not IMPLEMENTED & VERIFIED and not permission to start A03.
+- PLAN 01 remains NOT YET BUILT overall. Amendment 01 remains independently IMPLEMENTED & VERIFIED for its approved server-only scope. A03 implementation and combined Stage 02 both need separate authorization.
+
+### Focused Inventory And Preservation
+
+- Modified code/tests only: server/src/services/ingestion/ingest.ts; server/tests/lifecycle.test.ts.
+- Modified documentation only: AGENTS.md; server/AGENTS.md; .agents/skills/rag/SKILL.md; prompts/PLAN_01/PLAN_01.md; prompts/PLAN_01/AMENDMENTS/02_DOCUMENT_MANAGEMENT_AND_INGESTION.md; prompts/PLAN_01/CONTEXT.md; prompts/PLAN_01/MANUAL.md.
+- No files added or removed. Baseline captured 140 tracked/untracked files before this correction. All user modifications, including auth.service.ts, remain protected; exact final hash comparison follows.
+- Client AGENTS is an intentional no-op: no changed client contract or parser-specific instruction. Server Section 5 cosmetic conventions remain unchanged. Earlier failure records and verification counts are preserved.
+- No Stage 02, Amendment 03, Docker/service startup, real datastore access, live Gemini request, client code, Git mutation or timeout increase occurred.
+
+- Final preservation review found concurrent user changes in server/src/controllers/file.controller.ts (logical spacing) and server/src/routes/file.routes.ts (equivalent chained route declarations). They were inspected and left untouched; they are excluded from the nine-file agent change inventory. No accidental rewrite or unsafe overlap was found.
+- Reran complete verification against that current workspace: 15 files / 238 tests PASS in 62.42 seconds; typecheck/build/format PASS; compiled and reviewed source imports PASS with 190 resolved relative imports each. Earlier 62.08-second run remains historical evidence.
+- Final owned scope: 9 modified files, no additions/removals; 129 other baseline files are byte-identical, plus the two preserved concurrent user edits. Server AGENTS Section 5 is byte-identical; 33 local Markdown links resolve; changed text passes LF/newline/trailing-whitespace/BOM checks. git diff --check passes with existing autocrlf advisories only. The comparison snapshot is removed after final review.
+
+- Later concurrent edits continued after the passing rerun: embedding/embedDocuments.ts and file/list.ts/patch.ts received layout/comment changes; file/inspect.ts and the same ingestion file received lean({ versionKey: false }) options. These are user changes, not part of the activation implementation. Preserved all options and unrelated edits. The subsequent global format check flagged indentation in ingest.ts and inspect.ts; formatted only the already-owned ingest.ts, preserving the user options, and left inspect.ts untouched. Final verification results below distinguish this concurrent workspace from the earlier all-pass snapshot.
+
+- Latest final verification snapshot: 15 files / 238 tests PASS in 61.48 seconds; typecheck/build and compiled/reviewed source imports PASS; scoped formatting of ingest.ts and lifecycle.test.ts PASS. Global format:check currently exits 1 solely for src/services/file/inspect.ts, changed concurrently by the user and intentionally untouched. This supersedes earlier all-green formatting snapshots for the current workspace; resolve that cosmetic warning before Stage 01 review approval. Amendment 02 remains IMPLEMENTED, UNVERIFIED because the required implementation exists and live acceptance remains outstanding.
+- Concurrent edits also reached session.service.ts, env.validator.ts, file.service.ts, file/remove.ts, ingestion/reconcile.ts and ingestion/validateUpload.ts. The inspected Section 5 change was user-added lean options in existing examples; preserved it. No agent edit to cosmetic conventions. Final comparison: nine agent-owned files, twelve additional concurrently changed files and 119 byte-identical baseline files; the shared ingest.ts/server AGENTS files also contain preserved user changes. No files were added/removed by this task. All 33 local links resolve and the nine owned text files pass LF/newline/trailing-whitespace/BOM checks.

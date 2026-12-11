@@ -148,3 +148,170 @@ docker --context desktop-linux stop scope-mongodb-1 scope-qdrant-1
 - Register/login require JSON; refresh/logout can omit the body. Logout returns empty 204 and clears the cookie.
 - Keep cookie jars/tokens private; never paste live headers, credentials or hashes into CONTEXT.
 - Exercise both native development and compiled server entry points after stores are approved.
+
+## Amendment 02 Stage 01 — Local Reproduction
+
+### Scope And Current Result
+
+- A02 is `IMPLEMENTED, UNVERIFIED`: Stage 01 code/local checks pass with the approved extraction limitations and activation completion rule. No combined Stage 02 acceptance has run.
+- Local tests use real pdf-parse/library splitting/pinned tokenizer, Multer, Zod, Mongoose validation and JWT crypto; datastore/provider boundaries are mocked. No real server acceptance or live provider call is implied.
+- Preserve private environment files; do not run setup:env again. It refuses existing files, and a new setup retains the provider-key placeholder for the owner to fill privately.
+- The owner must add GEMINI_API_KEY and the documented ingestion/vector settings before later approved runtime startup. Do not paste private values into reports.
+- Historical A01 live commands above are historical reproduction, not permission to run them now. A02 adds File indexes/vector compatibility; the old A01 harness is not combined A02/A03 acceptance.
+
+### Exercised Local Commands
+
+- Use Windows x64/Node 26.9.0 under the approved exception; Node 24 LTS is baseline, not locally executed evidence.
+- Pinned install already completed using ignore-scripts; the public tokenizer setup was executed. A fresh install must preserve the lockfile and inspect native dependency requirements.
+
+```powershell
+# Reproducible install, only when restoring local dependencies:
+npm --prefix server ci --ignore-scripts --cache "$env:TEMPscope-npm-cache"
+# Public tokenizer download only; exercised successfully:
+node server/scripts/setupTokenizer.mjs
+
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+npm --prefix server audit --ignore-scripts --cache "$env:TEMPscope-npm-cache"
+git diff --check
+
+# Focused Vitest commands must run from server/ to load its aliases/config:
+node node_modules/vitest/vitest.mjs run tests/extraction.test.ts tests/files.test.ts
+```
+
+- Test baseline for this stage: 14 files/215 tests passed in the full regression run; see CONTEXT for final rerun and failures/corrections.
+- Build emits dist and resolves project aliases. Compiled import rejects network/listener/store initialization.
+- Source import can fail under the Windows sandbox before application import with tsx uv_os_get_passwd ENOMEM. Use only the reviewed guarded rerun; do not modify production code to bypass it.
+- Public tokenizer cache: server/.cache/tokenizers. The adapter verifies refs/main, artifact revision and checksum without setting HF_HOME; a missing/corrupt cache fails safely. No implicit ingestion download.
+- Tokenizer revision: `7956d98f2a83b2751a98ea7136fdf7fe6cf54e69`; SHA-256 `43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e`.
+- Normal tests/build do not contact Hugging Face, Gemini or datastores. Only explicit tokenizer setup fetches public assets; Kreuzberg layout setup is removed.
+- Do not run CI/setup commands by replacing an existing private environment or enabling arbitrary dependency install scripts.
+
+### Historical Kreuzberg Qualification Failure
+
+- Superseded implementation only: the commands below describe the earlier failed run and must not be used for the replacement. The script now exercises the server interface; its old --setup mode is removed. Current commands appear in the replacement section below.
+
+```powershell
+# Historical command using already acquired public native layout models:
+node server/scripts/qualifyPdf.mjs
+
+# Fresh public layout acquisition plus qualification; optional reproducibility only:
+node server/scripts/qualifyPdf.mjs --setup
+```
+
+- Offline qualification was executed and exits 1: both public fixtures return one global table, zero page tables and mapped:false.
+- This is a real outstanding acceptance failure. A passing unit suite asserts the safe PDF gate and native basis, not complete PDF table support.
+- Layout setup pins Apache-2.0 Kreuzberg/layout-models revision `127e2b5effb43c3fdcae9e5764019b92f67c9c92` and RT-DETR/TATR checksums inside the script; roughly 199 MB total public assets.
+- These local models process fixtures on the machine. No fixture contents are sent to Hugging Face, no OCR is enabled and no Gemini call occurs.
+- Without those assets, native layout initialization previously returned no tables/no processingWarnings. Do not interpret silent fallback as qualification.
+- Fixtures and hashes/provenance: server/tests/fixtures/sources.json. Public PDFs are intentional qualification fixtures, not persisted uploads. Licenses/provenance are retained alongside them; source documents retain applicable upstream rights.
+- copy_protected.pdf is permission encrypted; native metadata identifies encryption even though extraction succeeds. scanned.pdf contains a preexisting text layer; it is not an image-only rejection fixture.
+- Native physical-page basics, malformed/textless handling and long Unicode TXT pass. Long/multi-column PDF, split-table/source-order/header coverage and integrated PDF page/cancellation limits remain incomplete.
+- Do not remove the PDF gate, install the fallback, substitute a tokenizer/model, enable a hosted extractor or write a layout engine under this task.
+
+### Operational Defaults And Safe Ownership
+
+| Boundary       | Value / Policy                                                                          |
+| -------------- | --------------------------------------------------------------------------------------- |
+| Upload         | One file, PDF/TXT validation; approved PDF gate removed; 20 MiB                         |
+| Metadata       | name 1–255; description at most 1000                                                    |
+| Derived Bounds | 300 PDF pages, 1000 chunks; local 512/64 token targets                                  |
+| Admission      | One per user, two process-wide; no waiting queue                                        |
+| Rate           | 10 attempts per user per 15 minutes, separate auth budget                               |
+| Timeouts       | 300000 ms overall; 30000 ms per provider attempt                                        |
+| Embedding      | At most 16 ordered document chunks; exact provider count at most 2000 first             |
+| Vector         | At most 64 per request; current orchestration writes each embedding batch               |
+| Retries        | At most two additional transient embedding attempts; unknown writes quarantined         |
+| Recovery       | At most 100 interrupted processing records per startup; ambiguity blocks startup        |
+| Collection     | document_chunks, unnamed 768/Cosine, model/dimension metadata and three keyword indexes |
+
+- Authenticated collection GET/POST and item GET/PATCH/DELETE are the only five file APIs. No original download/view.
+- Exact configured Origin is required on mutations; development/test wildcard mode retains the prior approved native-client handling.
+- Queries, metadata and path identities are strict. Canonical IDs serialize lowercase ObjectId strings; vector point identities are UUIDs.
+- All canonical operations include owner/null project; vector cleanup uses exact owner/file/revision or owner/file all revisions. Foreign and missing resources return identical 404.
+- Metadata edits affect only name/description; revision and indexed text/vector identities remain unchanged.
+- Durable recoveryRequired is internal and omitted from public DTOs. Unknown upsert transport completion cannot be cleared by a delete/count observation; do not manually clear it under these instructions.
+- Original bytes are request-owned memory; buffers are released after relevant work settles. No cryptographic memory erasure or hard native process deadline is claimed.
+
+### Setup Code — Not Executed For A02
+
+```powershell
+# These can write real datastores. DO NOT run during this Stage 01:
+npm --prefix server run db:setup
+npm --prefix server run vector:setup
+```
+
+- Explicit MongoDB setup adds model-owned File collection/listing index; no syncIndexes/drop. Startup reads model diffIndexes without implicit schema/index writes.
+- Explicit vector setup creates only missing compatible resources. Existing ambiguous/mismatched model, dimensions, metric or keyword index fails; never relabel unknown populated data.
+- New collection metadata: embedding_model=gemini-embedding-001, embedding_dimensions=768. Keyword indexes: user_id/file_id/revision_id.
+- Startup checks stores/indexes/vector compatibility then reconciles interrupted records. It may mark processing failed/clean exact safely settled revisions; no startup embedding or original-storage check.
+- Provider countTokens support, privacy/billing, exact live truncation behavior and actual vectors remain combined Stage 02 evidence. Count requests increase the future approved budget.
+
+### Deferred Combined Stage 02 — Not Authorized
+
+- First resolve current PDF qualification and review successful A02 Stage 01. A03 Stage 01 then needs its own instruction; do not begin it from this stop report.
+- After both coding stages/reviews, separately approve exact isolated Scope MongoDB database/Qdrant collection, fixtures, runtime ports, provider models/budgets, failure injection and ledgered setup/cleanup.
+- No exact A02/A03 live target, paid-call allowance, private-document processing or cleanup is approved here.
+- Required later evidence: real authenticated PDF/TXT ready upload, finite 768-vectors, collection compatibility/acknowledgements, provenance/coverage, faults/restart/uncertainty, two owners, metadata invariance and all-revision deletion before canonical removal.
+- Preserve fixtures for A03 retrieval/citation tests until dependent checks finish; clean only the exact later run ledger and compare unrelated state.
+- Index-only is not zero retention: Qdrant retains text and Gemini processes chunks. Deletion cannot retract prior provider exposure/answers/backups.
+- Re-embedding may use suitable complete retained chunks; re-parsing/rechunking and index-loss recovery normally require re-upload. Future replacement stages new bytes/revision then cleans superseded points.
+- No Docker, real datastore writes, Gemini calls, A03, client source or Git mutations were performed by A02 Stage 01.
+
+- The deadline is checked before activation dispatch. Once dispatched, await activation and canonical confirmation; an exact confirmed ready revision without recovery uncertainty succeeds even if the deadline expires meanwhile. Never compensate committed ready evidence. This rule supersedes the historical A08 timeout outcome; no hard remote-write cancellation guarantee is claimed.
+
+### Historical Stage 01 Continuation — Server Ownership And Cosmetic Checks
+
+- After complete multipart receipt, ingestion is server-owned and continues after client disconnect. No client cancellation endpoint exists. An incomplete transfer still fails; the processing deadline and safe failure/recovery rules remain.
+- Keep the process running until awaited ingestion settles. A process crash loses original memory bytes; do not assume automatic re-extraction or a durable queue.
+- Deterministic reproduction remains the six server npm checks above plus git diff --check. The final full suite passed 15 files/219 tests; typecheck, build, compiled/source imports and format checks passed.
+- On this Windows sandbox, source import still fails in tsx with uv_os_get_passwd ENOMEM; the reviewed guarded outside-sandbox execution passes. Do not change production code or compiler configuration to work around that sandbox issue.
+- Offline PDF qualification was rerun without --setup and exited 1 on both public table fixtures. Each returned one document-level table and zero page-level tables; the adapter's faithful mapping remains unqualified. PDF ingestion stays gated with safe 503.
+- Cosmetic review used only Section 5 of server/AGENTS.md across 50 affected code/script/test files. Exact modified/untouched inventory and verification are in the CONTEXT closure addendum. No AGENTS file or dependency/configuration contract changed during that pass.
+- Verdict for confirmation: current Kreuzberg PDF ingestion should not be accepted. Qualify LiteParse plus Chonkie locally under separate approval before considering substitution; no alternative was installed or tested here.
+- A02 and PLAN 01 remain NOT YET BUILT; Stage 01 is not approved complete. No Stage 02/A03/runtime setup is authorized by these reproduction instructions.
+
+## Amendment 02 Focused Replacement — Current Reproduction
+
+- Supersedes the historical Kreuzberg qualification/gate and LiteParse recommendation above. The earlier failures remain evidence; Kreuzberg bindings/layout setup are no longer runtime requirements.
+- Exact direct additions: pdf-parse 2.4.5 and @langchain/textsplitters 1.0.2. Removed @kreuzberg/node 4.10.2 and its exclusively owned native/helper dependencies. The required splitter peer @langchain/core 1.5.4 is transitive; no LangChain loaders, chains or broader application framework.
+- Preserve @huggingface/tokenizers 0.2.0 and the existing Xenova/gpt-4o revision/checksum/cache. No tokenizer setup rerun is required when those checked public assets exist.
+- Existing ignored public layout assets are unused; this correction does not delete unrelated local cache data. Public PDF licenses and source hashes stay unchanged.
+
+```powershell
+# From the repository root; no Docker, real stores or provider calls:
+npm --prefix server run qualify:documents
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+git diff --check
+```
+
+- Qualification uses the actual server extraction interface, checksum-verifies four public fixtures and scores the five disposable-experiment fixtures. It prints counts and known missing-fact labels, never whole document text.
+- Expected sample: scientific PDF 3/4, clinical PDF 4/4, two-page PDF 4/4, Unicode TXT 4/4, long TXT 4/4. Improvement is permitted; the missing negative sign is not required to persist. Expected observed total: 19/20, PDF 11/12.
+- The scientific source has a visible -0.9393; extraction produced U+0003 followed by 0.9393. No value repair is performed. Headers may not repeat, and actual overlap varies. getTable was unhelpful on both public PDFs and is not called by ingestion.
+- Long TXT retains 800/800 records. Tests additionally cover a 21-page PDF with an empty page, invalid UTF-8, malformed/textless/encrypted PDFs, 301-page rejection before page text, Unicode spans, input/extracted-text/chunk overflow and cancellation cleanup.
+- All output chunks are text, with sequential indexes and physical PDF pages or null TXT pages. Final token counts must not exceed the configured size; no truncation.
+- The script blocks JS network/listeners, redirects temporary paths to an owned empty directory, watches it and removes only that directory in finally. This run observed zero network attempts, temporary file events or remaining files; it is not an operating-system-wide syscall trace.
+- Windows sandbox tsx can fail before app code with uv_os_get_passwd ENOMEM. Qualification and source imports passed through reviewed execution outside that sandbox; no application workaround or host-account change.
+- Current full regression: 15 files / 235 tests pass; typecheck, build, source/compiled imports and formatting pass. Exact run evidence and preservation inventory are in CONTEXT.
+- At the replacement stop, A02 remained NOT YET BUILT because A08 was outside that correction. The subsequent activation closure below supersedes that status. Linux/Node 24 execution, representative complex multi-column retrieval and combined real-store/provider acceptance remain unverified.
+
+## Amendment 02 Activation Completion — Current Stage 01 Stop
+
+- Current status: IMPLEMENTED, UNVERIFIED. Stage 01 code and applicable local checks are complete; integrated real-store/provider acceptance remains deferred. This section supersedes prior unresolved-A08 status statements; earlier failures/counts remain history.
+- Keep the five-minute server-owned budget. Before activation dispatch, expiry prevents activation and follows existing failure/cleanup handling. After dispatch, await the result and exact canonical confirmation; confirmed ready without recovery uncertainty succeeds despite expiry. Unconfirmed state returns the existing safe error and never triggers speculative deletion of committed evidence.
+- Reproduce from server/: npm test; npm run typecheck; npm run build; npm run test:import; npm run test:import:source; npm run format:check. Run git diff --check from the repository root. Focused lifecycle command: npx --no-install vitest run tests/lifecycle.test.ts.
+- Race tests advance a mocked Date.now at controlled database boundaries, without wall-clock sleeps. Cover expiry before activation, expiry/abort during acknowledgement, lost acknowledgement with/without expiry and failure to confirm canonical state. Existing uncertain-write, cleanup, deletion, restart and disconnect tests remain.
+- The real PDF ingestion regression uses a 30-second test timeout to accommodate cold parser/tokenizer initialization, matching its pre-existing operation budget. Production timeout settings did not change.
+- Latest full regression: 15 files / 238 tests pass. Source import may require the reviewed outside-sandbox execution because Windows tsx user-info lookup fails inside the sandbox; do not modify production code to bypass that limitation.
+- Extraction limitations, Linux/Node 24 execution and real-store/provider acceptance remain explicitly unverified. STOP before A03 and combined Stage 02; no Docker, real datastore/provider calls or Git mutations are authorized by these commands.
+
+- Final concurrent-workspace caveat: all 238 tests, typecheck/build/imports and formatting of the two activation files pass. The latest global format:check flags only src/services/file/inspect.ts indentation from concurrent user edits; it was left untouched. Resolve this cosmetic warning before approving Stage 01 review. Detailed chronological verification and preserved concurrent changes are in CONTEXT.

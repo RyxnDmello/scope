@@ -5,4 +5,8 @@ import remove from "./session/remove.ts";
 /**
  * Groups persisted session creation, rotation and revocation operations.
  */
-export default { create, refresh, remove };
+export default {
+  create,
+  remove,
+  refresh,
+};

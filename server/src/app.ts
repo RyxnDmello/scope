@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import env from "@constants/environment";
 
 import authRoutes from "@routes/auth.routes";
+import fileRoutes from "@routes/file.routes";
 import healthRoutes from "@routes/health.routes";
 
 import onError from "@middlewares/onError.middleware";
@@ -38,7 +39,7 @@ app.use(
       }
     },
     credentials: true,
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Authorization", "Content-Type"],
   }),
 );
@@ -46,8 +47,9 @@ app.use(
 app.use(express.json({ limit: "16kb" }));
 app.use(cookieParser(env.SECRET.REFRESH_TOKEN_COOKIE_SECRET));
 
-app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/files", fileRoutes);
+app.use("/api/health", healthRoutes);
 
 app.use(notFound);
 app.use(onError);

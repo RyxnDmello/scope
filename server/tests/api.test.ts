@@ -132,7 +132,7 @@ describe("HTTP adaptation using mocked service/store boundaries", () => {
       .set("Access-Control-Request-Headers", "Authorization,Content-Type");
     expect(response.status).toBe(204);
     expect(response.headers["access-control-allow-methods"]).toBe(
-      "GET,POST,OPTIONS",
+      "GET,POST,PATCH,DELETE,OPTIONS",
     );
     expect(response.headers["access-control-allow-headers"]).toBe(
       "Authorization,Content-Type",

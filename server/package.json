@@ -15,9 +15,15 @@
     "test:import": "node tests/importSmoke.mjs",
     "setup:env": "node scripts/setupEnvironment.mjs",
     "test:import:source": "node --import tsx tests/importSmoke.mjs --source",
-    "db:setup": "node --import tsx scripts/setupDatabase.ts"
+    "db:setup": "node --import tsx scripts/setupDatabase.ts",
+    "tokenizer:setup": "node scripts/setupTokenizer.mjs",
+    "qualify:documents": "node --import tsx scripts/qualifyPdf.mjs",
+    "vector:setup": "node --import tsx scripts/setupVector.ts"
   },
   "dependencies": {
+    "@google/genai": "3.9.0",
+    "@huggingface/tokenizers": "0.2.0",
+    "@langchain/textsplitters": "1.0.2",
     "@qdrant/js-client-rest": "^1.20.0",
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
@@ -29,12 +35,15 @@
     "helmet": "^9.0.0",
     "jose": "^6.3.1",
     "mongoose": "^9.13.4",
+    "multer": "2.5.0",
+    "pdf-parse": "2.4.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/multer": "2.3.0",
     "@types/node": "^24.19.5",
     "@types/supertest": "^7.2.1",
     "nodemon": "3.1.11",

@@ -1,0 +1,75 @@
+import { Router } from "express";
+
+import {
+  _get,
+  _list,
+  _patch,
+  _remove,
+  _upload,
+} from "@controllers/file.controller";
+
+import origin from "@middlewares/origin.middleware";
+import validator from "@middlewares/validator.middleware";
+import authorize from "@middlewares/authorize.middleware";
+import { jsonCredentials, optionalJson } from "@middlewares/json.middleware";
+
+import {
+  admitUpload,
+  bufferUpload,
+  uploadLimiter,
+} from "@middlewares/upload.middleware";
+
+import {
+  emptySchema,
+  listFilesSchema,
+  patchFileSchema,
+  fileParamsSchema,
+} from "@validators/file/fields";
+
+/**
+ * Defines the five authenticated metadata and index-only ingestion APIs.
+ *
+ * Upload authorization and admission precede in-memory multipart buffering.
+ */
+const router = Router();
+
+const emptyQuery = validator("query", emptySchema);
+const fileParams = validator("params", fileParamsSchema);
+const noBody = validator("body", emptySchema.optional());
+
+router.use(authorize);
+
+router
+  .get("/", validator("query", listFilesSchema), _list)
+  .post(
+    "/",
+    origin,
+    emptyQuery,
+    uploadLimiter,
+    admitUpload,
+    bufferUpload,
+    _upload,
+  );
+
+router
+  .get("/:fileId", fileParams, emptyQuery, noBody, _get)
+  .patch(
+    "/:fileId",
+    origin,
+    fileParams,
+    emptyQuery,
+    jsonCredentials,
+    validator("body", patchFileSchema),
+    _patch,
+  )
+  .delete(
+    "/:fileId",
+    origin,
+    fileParams,
+    emptyQuery,
+    optionalJson,
+    noBody,
+    _remove,
+  );
+
+export default router;

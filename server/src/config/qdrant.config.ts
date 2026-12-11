@@ -15,7 +15,10 @@ const qdrant = new QdrantClient({
  * Reads collection metadata to check connectivity without creating collections.
  */
 export const pingQdrant = async () => {
-  await qdrant.getCollections();
+  const { verifyVectorCollection } =
+    await import("@services/vector/compatibility");
+
+  await verifyVectorCollection();
 };
 
 export default qdrant;

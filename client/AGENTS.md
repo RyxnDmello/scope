@@ -35,7 +35,7 @@
 | Authentication | Register, log in, restore session and log out                  |
 | Workspace      | Present owned top-level files and document management actions  |
 | Upload         | PDF/TXT selection, validation, processing and failure feedback |
-| File Details   | Metadata, lifecycle state, authorized original download        |
+| File Details   | Metadata, lifecycle state and citation excerpts                |
 | File Ask       | Question composer, streamed answer, cancellation and retry     |
 | Citations      | Server-provided source references and faithful excerpts        |
 | Projects       | Future direct project uploads and project-scoped chat          |
@@ -305,20 +305,19 @@ client/
 
 ### API Consumption
 
-| Method | Endpoint                      | Client Use                       |
-| ------ | ----------------------------- | -------------------------------- |
-| POST   | `/api/auth/register`          | Register and receive session     |
-| POST   | `/api/auth/login`             | Establish authenticated session  |
-| GET    | `/api/auth`                   | Current user                     |
-| POST   | `/api/auth/refresh`           | Restore / rotate refresh session |
-| POST   | `/api/auth/logout`            | Revoke session                   |
-| GET    | `/api/files`                  | Paginated workspace list         |
-| POST   | `/api/files`                  | Multipart upload                 |
-| GET    | `/api/files/:fileId`          | Metadata                         |
-| PATCH  | `/api/files/:fileId`          | Edit name / description          |
-| GET    | `/api/files/:fileId/download` | Private binary download          |
-| DELETE | `/api/files/:fileId`          | Permanent deletion               |
-| POST   | `/api/files/:fileId/ask`      | Native POST-SSE                  |
+| Method | Endpoint                 | Client Use                       |
+| ------ | ------------------------ | -------------------------------- |
+| POST   | `/api/auth/register`     | Register and receive session     |
+| POST   | `/api/auth/login`        | Establish authenticated session  |
+| GET    | `/api/auth`              | Current user                     |
+| POST   | `/api/auth/refresh`      | Restore / rotate refresh session |
+| POST   | `/api/auth/logout`       | Revoke session                   |
+| GET    | `/api/files`             | Paginated workspace list         |
+| POST   | `/api/files`             | Multipart upload                 |
+| GET    | `/api/files/:fileId`     | Metadata                         |
+| PATCH  | `/api/files/:fileId`     | Edit name / description          |
+| DELETE | `/api/files/:fileId`     | Permanent deletion               |
+| POST   | `/api/files/:fileId/ask` | Native POST-SSE                  |
 
 - Server health endpoint exists; no mandatory UI polling or extra health workflow.
 - Consume the approved PLAN's exact DTOs, limits and error codes.
@@ -326,7 +325,7 @@ client/
 - Attach Bearer authentication only to the configured trusted API origin; avoid credentialed redirects to untrusted hosts.
 - Include credentials for session-cookie endpoints; preserve explicit CORS configuration.
 - Set JSON headers only where required; let the browser set multipart boundaries for FormData.
-- Handle binary responses separately; no unconditional JSON parsing of 204, download or SSE responses.
+- Do not JSON-parse empty 204 or SSE responses. Original-file view/download endpoints do not exist.
 - Validate successful response bodies and structured errors before updating state.
 
 ### Session Ownership
@@ -425,7 +424,7 @@ flowchart TD
 - Keep canonical IDs as opaque strings; validate their format and normalize case consistently with the server.
 - Do not import Mongoose or BSON or infer permissions from ID shape.
 - Never send user ownership, revision, readiness or Top-K values as client-authoritative fields.
-- Consume only the public DTO; internal storage keys, credential hashes and MongoDB model internals are not UI inputs.
+- Consume only the public DTO; internal recovery fields, credential hashes and MongoDB model internals are not UI inputs.
 
 ### Forms & Uploads
 
@@ -447,17 +446,17 @@ flowchart TD
 
 ### File Lifecycle Presentation
 
-| Status       | UI Behavior                                                                    |
-| ------------ | ------------------------------------------------------------------------------ |
-| `processing` | Show processing; no Ask/download; block conflicting operations                 |
-| `ready`      | Allow chat, metadata editing, download and deletion                            |
-| `failed`     | Show ingestion failure and permitted cleanup; no Ask/download                  |
-| `deleting`   | Show unavailable/retryable cleanup state; no Ask/download or conflicting edits |
+| Status       | UI Behavior                                                           |
+| ------------ | --------------------------------------------------------------------- |
+| `processing` | Show processing; no Ask; block conflicting operations                 |
+| `ready`      | Allow chat, metadata editing and deletion                             |
+| `failed`     | Show ingestion failure and permitted cleanup; no Ask                  |
+| `deleting`   | Show unavailable/retryable cleanup state; no Ask or conflicting edits |
 
 - Render loading, empty, error and paginated list states distinctly.
 - Display safe metadata including name, type, size and status.
 - Use confirmation for permanent deletion; explain cleanup failures without claiming deletion succeeded.
-- Download through authenticated binary endpoint; use safe attachment filenames and release temporary object URLs.
+- Show metadata and trusted citation excerpts only. Do not offer original view/download or reconstruction.
 - Metadata edits must not imply that content has been replaced or reindexed.
 - After deletion, remove/invalidate affected queries and retire the active chat if applicable.
 - No client-side indexing, original-file caching or unsupported file movement controls.
@@ -568,7 +567,7 @@ flowchart TD
 - For file Ask, verify citations refer to the selected file; this is defense in depth, not authorization.
 - Render source ID, file name, page range and excerpt; TXT has no page number.
 - Associate answer markers with validated citations, never with invented model metadata.
-- Provide access to the authorized original through download; do not imply a stale revision is the current original after replacement is introduced.
+- Citation excerpts are retained indexed evidence, not an original viewer. Re-parsing/rechunking normally requires re-upload; future replacement supplies new bytes.
 - Invalid or unknown source markers must not become clickable trusted citations or completed answered exchanges.
 - Citation membership is not proof of factual correctness; do not label all completed model answers as factually verified.
 
@@ -662,7 +661,7 @@ flowchart TD
   - Register/login, restoration, invalid/expired session, logout and safe error feedback.
   - Coalesced refresh and no unsafe mutation/stream replay.
 - Workspace:
-  - PDF/TXT upload, processing/failure states, pagination, metadata edit, download and confirmed deletion.
+  - PDF/TXT upload, processing/failure states, pagination, metadata edit and confirmed deletion.
   - Non-ready and unavailable file behavior; direct route load and reload.
 - Ask:
   - Incremental text, validated citations, correct page display, abstention and explicit retry.
