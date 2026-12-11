@@ -1,0 +1,9 @@
+# ENVIRONMENT
+.env
+.env.test
+
+# DOCUMENTATION
+/prompts/PRESETS/
+
+# EDITOR
+.vscode

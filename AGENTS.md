@@ -1,0 +1,820 @@
+# Scope — Repository Engineering Standards
+
+- Repository-wide engineering instructions for `scope/`.
+- Apply these instructions to all repository tasks.
+- Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
+- Current state: Initial planning complete for PLAN 01; implementation and verification remain pending.
+
+---
+
+## 0. Document Role & Instruction Hierarchy
+
+### Authority
+
+| Task                       | Required Reading Order                                                 |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Repository / Documentation | Root AGENTS → Relevant PLAN / artifact                                 |
+| Server                     | Root AGENTS → [Server AGENTS](server/AGENTS.md)                        |
+| Client                     | Root AGENTS → [Client AGENTS](client/AGENTS.md)                        |
+| Server + RAG               | Root AGENTS → Server AGENTS → [RAG Skill](.agents/skills/rag/SKILL.md) |
+| Cross-Boundary             | Root AGENTS → Server AGENTS → Client AGENTS → RAG Skill, if applicable |
+
+- Read the current approved PLAN and AMENDMENT after applicable instructions.
+- Read the relevant source, tests and latest evidence before making changes.
+- Codex invoked from the root should explicitly read applicable scoped files.
+- Do not require unrelated scoped instructions for documentation-only tasks.
+
+### Instruction Inheritance
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    ROOT["Root AGENTS.md"] --> SERVER["server/AGENTS.md"]
+    ROOT --> CLIENT["client/AGENTS.md"]
+    SERVER --> RAG["RAG SKILL.md — pipeline work"]
+    ROOT --> PLAN["Approved PLAN"]
+    SERVER -.-> PLAN
+    CLIENT -.-> PLAN
+    RAG -.-> PLAN
+    PLAN --> AMEND["Current AMENDMENT"]
+    class ROOT,SERVER,CLIENT,RAG service;
+    class PLAN,AMEND planned;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef planned fill:#30323f,stroke:#b4befe,stroke-width:1px,color:#cdd6f4;
+```
+
+### Source-Of-Truth Order
+
+| Priority | Source                                  | Purpose                                      |
+| -------- | --------------------------------------- | -------------------------------------------- |
+| 1        | Current source and configuration        | Establish implemented behavior               |
+| 2        | Executed tests and runtime observations | Establish observed behavior and verification |
+| 3        | Authoritative technical documentation   | Resolve version-specific technical questions |
+| 4        | Approved PLAN and AMENDMENT             | Define intended behavior and acceptance      |
+| 5        | CONTEXT and MANUAL                      | Recover evidence and reproduction procedures |
+| 6        | Explicit user decisions and history     | Resolve context and earlier choices          |
+| 7        | Inference                               | Label assumptions and uncertainty            |
+
+- Evidence of existing behavior is not authorization to change an approved contract.
+- Current explicit user decisions may supersede earlier plans; record the change.
+- Report material discrepancies and resolve them at the narrowest affected boundary.
+- Inspect only the source and history needed to complete the task correctly.
+
+---
+
+## 1. Purpose & Engineering Objectives
+
+### Product Scope
+
+- Scope is a private document intelligence application for a 48-hour take-home assessment.
+- Build the product from scratch using the approved TypeScript stack.
+- Enable users to upload their own documents and ask evidence-grounded questions.
+- Prefer reliability, privacy and provenance over broad document-management functionality.
+
+| Capability     | Intended Behavior                                                          |
+| -------------- | -------------------------------------------------------------------------- |
+| Authentication | Register, log in, restore session and log out                              |
+| Files          | Private PDF/TXT uploads, metadata, downloads and deletion                  |
+| File Ask       | Questions against one owned, ready document                                |
+| Projects       | Simple named collections of directly uploaded files (PLAN 02)              |
+| Project Ask    | Questions across eligible files in an owned project (PLAN 02)              |
+| Replacement    | Activate a new content revision without retrieving stale content (PLAN 02) |
+| Citations      | Trusted file identity, source location and excerpt                         |
+| Abstention     | Decline questions not supported by retrieved evidence                      |
+
+### Engineering Priorities
+
+1. Correctness and security.
+2. Interview defensibility and architectural consistency.
+3. User control over material decisions.
+4. Scope discipline and testability.
+5. Maintainability, simplicity and delivery efficiency.
+
+### Engineering Principles
+
+- Build a usable vertical slice before extending retrieval scope.
+- Reuse established service boundaries and verified behavior.
+- Keep the application a modular monolith.
+- Prefer the smallest implementation that meets the acceptance criteria.
+- Improve retrieval through `baseline → measure → targeted change → reevaluate`.
+- Use AI assistance without substituting generated claims for engineering evidence.
+
+---
+
+## 2. Current State & Development Destination
+
+### Status Vocabulary
+
+| Status                    | Meaning                                        | Evidence                                       |
+| ------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `NOT YET BUILT`           | Planned, absent or incomplete implementation   | Planning or partial implementation only        |
+| `IMPLEMENTED, UNVERIFIED` | Required code exists; acceptance is incomplete | Source evidence; outstanding checks identified |
+| `IMPLEMENTED & VERIFIED`  | Required acceptance passed                     | Recorded execution evidence                    |
+
+- Assess capabilities, AMENDMENTS and PLANS independently.
+- Describe partial progress explicitly; do not promote incomplete scope to implemented.
+- Planning approval does not establish implementation or verification.
+- Do not demote unrelated verified behavior because of documentation-only edits.
+
+### PLAN Roadmap
+
+| PLAN      | Schedule | Destination                    | Status          |
+| --------- | -------- | ------------------------------ | --------------- |
+| `PLAN_01` | Day 01   | Authenticated Single-File RAG  | `NOT YET BUILT` |
+| `PLAN_02` | Day 02   | Project-Based RAG & Submission | `NOT YET BUILT` |
+
+### Active PLAN
+
+- Specification: [PLAN_01.md](prompts/PLAN_01/PLAN_01.md).
+- Complete each cohesive AMENDMENT before proceeding to its dependent milestone.
+- Keep detailed execution evidence in the PLAN's CONTEXT and MANUAL.
+
+| AMENDMENT | Objective                               | Acceptance Boundary                                        |
+| --------- | --------------------------------------- | ---------------------------------------------------------- |
+| `01`      | Foundation & Authentication             | Local API, real MongoDB, sessions                          |
+| `02`      | Document Management & Ingestion         | Private storage, PDF/TXT, embeddings, Qdrant, lifecycle    |
+| `03`      | Shared RAG Pipeline & File Ask          | Authorized retrieval, grounding, citations, SSE            |
+| `04`      | Frontend, Containerization & Acceptance | Local browser, packaged application, integrated acceptance |
+
+### Deferred Scope
+
+- **PLAN 02:** Project persistence, direct project uploads, project Ask, replacement, submission.
+- **Future:** File movement, additional formats and model upgrades after evaluation.
+- **Excluded from the initial assessment scope:**
+  - Folders, nested projects, sharing and collaboration.
+  - OAuth, OTP/email verification and password recovery.
+  - OCR, persistent chat history and model conversation memory.
+  - Hybrid retrieval, reranking, Redis and distributed ingestion workers.
+- Do not scaffold deferred features unless the current approved task requires a defined extension point.
+
+---
+
+## 3. Architecture & Data Flow
+
+### Technology Stack
+
+| Layer               | Approved Selection                                                         |
+| ------------------- | -------------------------------------------------------------------------- |
+| Backend             | Node.js 24 LTS, Express 5, strict TypeScript                               |
+| Server Architecture | Lightning-inspired MVC + functional service layer                          |
+| Frontend            | Next.js App Router, React, strict TypeScript                               |
+| Styling             | Tailwind CSS, shadcn/ui, Lucide React                                      |
+| Client State        | TanStack Query for remote data; Zustand for authentication                 |
+| Forms & Validation  | React Hook Form, Zod                                                       |
+| Transport           | Native Fetch, REST JSON, multipart uploads, native POST-SSE                |
+| Canonical Database  | MongoDB Atlas Local 8.0, Mongoose                                          |
+| Vector Database     | Qdrant, `@qdrant/js-client-rest`                                           |
+| Original Storage    | Private filesystem directory / persistent volume                           |
+| Document Parsing    | `pdf-parse`, native Node.js UTF-8 TXT                                      |
+| Embeddings          | `gemini-embedding-001`, 768 dimensions                                     |
+| Generation          | Lightweight Gemini Flash via `@google/genai`; exact model ID OPEN          |
+| Authentication      | `jose`, `argon2`, opaque rotating refresh sessions                         |
+| Tooling             | npm, `tsx`, Prettier, Vitest, Supertest, React Testing Library, Playwright |
+| Deployment          | Docker Compose; local applications during development                      |
+
+- Use approved dependencies when required by the active AMENDMENT.
+- Prefer native provider SDKs; no managed document-chat product or additional RAG framework.
+- Confirm version-sensitive API/runtime compatibility before introducing dependencies.
+- Detailed dependency inventories belong in the scoped instructions and PLAN.
+
+### System Boundaries
+
+- Blue: Client; Teal: Server processing; Mauve: Persistence; Yellow: External provider.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    C["Browser / Next.js"] -->|"REST / POST-SSE"| API["Express API"]
+    API --> M["Auth / validation / controllers"]
+    M --> S["Functional services"]
+    S --> DB[("MongoDB — canonical state")]
+    S --> FS[("Private original storage")]
+    S --> ING["Parse / chunk / embed"]
+    ING --> Q[("Qdrant — derived index")]
+    DB --> R["Authorized scope / retrieval"]
+    S --> R
+    R --> Q
+    R --> G["Grounded generation / citations"]
+    ING --> AI["Gemini API"]
+    G --> AI
+    G -->|"Validated SSE"| API
+    class C client;
+    class API,M,S,ING,R,G service;
+    class DB,FS,Q storage;
+    class AI caution;
+    classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef storage fill:#332e46,stroke:#cba6f7,stroke-width:1px,color:#cdd6f4;
+    classDef caution fill:#38362e,stroke:#f9e2af,stroke-width:1px,color:#cdd6f4;
+```
+
+### Datastore & State Ownership
+
+| Component          | Authority                                                                   |
+| ------------------ | --------------------------------------------------------------------------- |
+| MongoDB            | Users, sessions, ownership, files, projects, lifecycle and active revisions |
+| Qdrant             | Derived document chunks, embeddings and source payloads                     |
+| Private Filesystem | Original document bytes, organized by server-generated identity             |
+| Express            | Authentication, authorization, business logic, RAG and public API contracts |
+| Next.js            | Presentation, client state and consumption of authorized API results        |
+| Gemini             | Embeddings and grounded answer generation only                              |
+
+- MongoDB is canonical; Qdrant is not a permission, membership or readiness database.
+- Mongoose references are not foreign-key constraints; enforce existence and ownership in services.
+- Keep project membership on the canonical file, not in a project-side duplicate array or vector payload.
+- Never duplicate backend business logic in Next.js route handlers or Server Actions.
+
+### Shared RAG Architecture
+
+- PLAN 01 implements array-based internal retrieval; PLAN 02 extends scope resolution.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    F["File Ask — K=8"] --> A["Server-derived file ID array"]
+    P["Project Ask — K=12 / PLAN 02"] --> PM["Resolve current project members"]
+    PM --> A
+    A --> DB[("MongoDB owner / ready / revision checks")]
+    DB --> S["Authorized file/revision pairs"]
+    S --> Q["Qdrant pre-ranking filter + dense retrieval"]
+    Q --> V["Validate result membership"]
+    V --> G["Grounded generation + trusted citations"]
+    G --> O["Native SSE"]
+    class F,A,S,Q,V,G,O service;
+    class P,PM planned;
+    class DB storage;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef planned fill:#30323f,stroke:#b4befe,stroke-width:1px,color:#cdd6f4;
+    classDef storage fill:#332e46,stroke:#cba6f7,stroke-width:1px,color:#cdd6f4;
+```
+
+- Use one shared ingestion, retrieval and generation implementation.
+- Authorize owner, readiness and exact file/revision pairs before vector ranking.
+- Reject invalid scope; never perform unrestricted retrieval for an empty scope.
+- Apply Top-K globally within the authorized scope, not per file.
+- Resolve citations from server-owned provenance, not model-authored metadata.
+
+---
+
+## 4. Development & Deployment Environments
+
+### Runtime Strategy
+
+| Component           | Development (A01–A03)         | Packaged Acceptance (A04) |
+| ------------------- | ----------------------------- | ------------------------- |
+| Next.js             | Local process, port 3000      | Application container     |
+| Express             | Local process, port 8080      | Application container     |
+| MongoDB Atlas Local | Docker, loopback port 27017   | Private Compose network   |
+| Qdrant              | Docker, loopback port 6333    | Private Compose network   |
+| Document Storage    | Private Git-ignored directory | Persistent Docker volume  |
+| Gemini              | Server-side HTTPS             | Server-side HTTPS         |
+
+### Development Topology
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart LR
+    subgraph LOCAL["Native Local Processes"]
+        C["Next.js :3000"] --> E["Express :8080"]
+        E --> S[("Private Filesystem")]
+    end
+    subgraph INFRA["Infrastructure-Only Docker Compose"]
+        M[("MongoDB Atlas Local :27017")]
+        Q[("Qdrant :6333")]
+    end
+    E --> M
+    E --> Q
+    E --> AI["Gemini HTTPS"]
+    class C client;
+    class E service;
+    class S,M,Q storage;
+    class AI caution;
+    classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef storage fill:#332e46,stroke:#cba6f7,stroke-width:1px,color:#cdd6f4;
+    classDef caution fill:#38362e,stroke:#f9e2af,stroke-width:1px,color:#cdd6f4;
+```
+
+### Environment Contracts
+
+- `compose.yml` starts only MongoDB Atlas Local and Qdrant during development.
+- Introduce `compose.prod.yml` and application Dockerfiles in A04.
+- Use separate Scope data/volumes; never reuse Lightning or other project data.
+- Preserve Atlas Local data, search and config volumes; verify replica-set readiness.
+- Configure addresses, origins, secrets and storage paths through validated environment variables.
+- Keep business logic identical in local and packaged execution.
+- Use a browser-reachable API URL; do not expose internal Docker DNS to browser code.
+- Isolate packaged acceptance from development data; validate production port exposure and storage persistence.
+- Atlas Local is suitable for reproducible local assessment startup; it is not a high-availability production deployment.
+
+---
+
+## 5. Repository Structure & Ownership
+
+### Target Repository Structure
+
+```text
+scope/
+├── AGENTS.md
+├── README.md
+├── package.json
+├── .gitignore
+├── compose.yml
+├── compose.prod.yml                 # A04
+├── .agents/
+│   └── skills/rag/SKILL.md
+├── server/
+│   ├── AGENTS.md
+│   ├── .env.example
+│   ├── Dockerfile                   # A04
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── .prettierrc
+│   ├── src/
+│   └── tests/
+├── client/
+│   ├── AGENTS.md
+│   ├── .env.example
+│   ├── Dockerfile                   # A04
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── next.config.ts
+│   ├── src/
+│   └── tests/
+└── prompts/
+    └── PLAN_01/
+        ├── PLAN_01.md
+        ├── AMENDMENT_01.md ... AMENDMENT_04.md
+        ├── CONTEXT.md
+        └── MANUAL.md
+```
+
+- Target structure, not a claim that every file exists.
+- Create only files needed by the approved implementation stage.
+- Introduce `prompts/PLAN_02/` when PLAN 02 is approved.
+
+### Ownership Boundaries
+
+| Path                             | Responsibility                                        |
+| -------------------------------- | ----------------------------------------------------- |
+| `AGENTS.md`                      | Global engineering and governance contracts           |
+| `server/AGENTS.md`               | Backend conventions, database, auth and API contracts |
+| `client/AGENTS.md`               | Frontend conventions, routes, state and transport     |
+| `.agents/skills/rag/SKILL.md`    | Detailed RAG pipeline and evaluation contracts        |
+| `prompts/PLAN_XX/`               | Planning, implementation prompts and evidence         |
+| `server/src/`                    | MVC, models, functional services and integrations     |
+| `client/src/`                    | Routes, components, hooks, state and API consumption  |
+| `server/tests/`, `client/tests/` | Relevant automated verification                       |
+| `compose*.yml`                   | Infrastructure and application runtime configuration  |
+
+---
+
+## 6. Engineering & Documentation Conventions
+
+### Artifact Hierarchy
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    PLAN["PLAN — Destination"] --> A["AMENDMENT — Verifiable Step"]
+    A --> CODE["Implementation"]
+    CODE --> CHECK["Acceptance Checks"]
+    CHECK --> CONTEXT["CONTEXT — Observed Evidence"]
+    CHECK --> MANUAL["MANUAL — Reproduction"]
+    class PLAN,A planned;
+    class CODE service;
+    class CHECK caution;
+    class CONTEXT,MANUAL storage;
+    classDef planned fill:#30323f,stroke:#b4befe,stroke-width:1px,color:#cdd6f4;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef caution fill:#38362e,stroke:#f9e2af,stroke-width:1px,color:#cdd6f4;
+    classDef storage fill:#332e46,stroke:#cba6f7,stroke-width:1px,color:#cdd6f4;
+```
+
+### Artifact Responsibilities
+
+| Artifact                 | Owner           | Responsibility                                                        |
+| ------------------------ | --------------- | --------------------------------------------------------------------- |
+| `PLAN_XX.md`             | Planning / user | Destination, contracts, scope and acceptance                          |
+| `AMENDMENT_XX.md`        | Planning / user | One cohesive Codex implementation task                                |
+| `CONTEXT.md`             | Codex           | Chronological implementation and verification record                  |
+| `MANUAL.md`              | Codex           | Repeatable setup, commands, expected outcomes and safe cleanup        |
+| `AGENTS.md` / `SKILL.md` | User-approved   | Standing engineering contracts and current-state summaries            |
+| `README.md`              | Codex / user    | Evaluator-facing setup, architecture, decisions, trade-offs and risks |
+
+### PLAN & AMENDMENT Rules
+
+- Use PLANS and AMENDMENTS only; no PHASE hierarchy.
+- Keep each PLAN independently verifiable.
+- Preserve PLAN 01's approved four-AMENDMENT breakdown.
+- Each AMENDMENT specifies objective, scope, constraints, requirements and acceptance.
+- Generate detailed AMENDMENT prompts when their implementation stage begins.
+- Keep implementation authorization distinct from planning and acceptance approval.
+
+### Evidence & Reproduction
+
+- CONTEXT records actual changes, commands, results, failures, unrun checks and approvals.
+- MANUAL records reproducible steps, prerequisites, expected results and safe cleanup.
+- Record material changes to previously approved decisions with their rationale.
+- Preserve failed checks and subsequent corrections; do not rewrite execution history.
+- Keep dated test counts, timings and runtime details in CONTEXT rather than AGENTS.
+- Record genuine AI mistakes and their detection/correction for assessment evidence.
+
+### Documentation Style
+
+- Use Title Case for headings and subheadings; preserve exact technical identifiers.
+- Use concise points and sub-points instead of prose paragraphs.
+- Prefer two- or three-column tables with meaningful headings and short cells.
+- Express one rule or invariant per point; split long points into smaller sub-points.
+- Include Mermaid diagrams where they clarify architecture, authority, lifecycle or data flow.
+- Use Catppuccin Mocha for Mermaid diagrams in new or revised documentation:
+  - Base theme: `#1e1e2e` background, `#cdd6f4` text, `#45475a` surface.
+  - Blue `#89b4fa`: Client / Entry; Teal `#94e2d5`: Services / Processing.
+  - Mauve `#cba6f7`: Persistence; Green `#a6e3a1`: Verified / Completed.
+  - Lavender `#b4befe`: Planned; Yellow `#f9e2af`: Caution; Red `#f38ba8`: Failure / Denial.
+  - Set `theme: base` and explicit theme variables; use semantic node classes.
+- Keep folder trees in plain-text code blocks; avoid decorative diagrams.
+- Avoid repeated contracts across files; reference the authoritative scoped document.
+
+### General Code Conventions
+
+- Follow strict TypeScript and the installed framework's supported conventions.
+- Prefer small functional modules, explicit types and descriptive names.
+- Use existing naming, import and formatting patterns in the affected subsystem.
+- Keep functions focused; avoid abstraction layers without current requirements.
+- Add comments or JSDoc for non-obvious contracts, not self-evident code.
+- Handle failures explicitly; do not silently discard errors or data.
+- Keep test fixtures deterministic where practical; verify real integrations separately.
+
+---
+
+## 7. Cross-Boundary Technical Contracts
+
+### Identity & Membership
+
+| Entity / Value               | Canonical Representation              | Boundary Representation                   |
+| ---------------------------- | ------------------------------------- | ----------------------------------------- |
+| User, Session, File, Project | MongoDB ObjectId                      | Lowercase 24-character hexadecimal string |
+| Content Revision             | MongoDB ObjectId                      | Lowercase 24-character hexadecimal string |
+| File Owner                   | ObjectId reference `user`             | Server-derived identity only              |
+| File Membership              | Nullable ObjectId reference `project` | Public `projectId` or `null`              |
+| Vector Point / Chunk ID      | Qdrant UUID                           | UUID string                               |
+
+- Files and projects have name and description, plus necessary internal metadata.
+- All canonical file IDs remain stable across metadata changes and content replacement.
+- PLAN 01 files have `project = null`; project persistence belongs to PLAN 02.
+- Use explicit DTO serialization; do not expose BSON or internal model fields to the client.
+- Qdrant owner/file/revision payloads use serialized ObjectIds indexed as keywords.
+
+### Authentication & API Contracts
+
+| Area            | Approved Contract                                                      |
+| --------------- | ---------------------------------------------------------------------- |
+| API Namespace   | `/api`                                                                 |
+| Authentication  | Access JWT + active persisted session validation                       |
+| Passwords       | Argon2id; no trimming or plaintext storage                             |
+| Refresh Session | Opaque token, HMAC hash, atomic single-use rotation                    |
+| Cookie          | HttpOnly, SameSite Strict, Secure under HTTPS                          |
+| Session Expiry  | Explicit expiry checks; TTL cleanup is asynchronous                    |
+| Errors          | Safe `{error, code}` JSON; non-disclosing resource errors              |
+| Authorization   | Authenticated identity + explicit owner-scoped database operations     |
+| Public DTOs     | Validated contract; no private storage keys, hashes or internal errors |
+
+- Validate request input and canonical ObjectIds before database operations.
+- Use Mongoose model/index validation, explicit query predicates and guarded updates.
+- Verify replica-set transactions for multi-document registration; use atomic updates where sufficient.
+- Do not forward raw request objects to MongoDB queries or updates.
+- Keep API details in the PLAN and server instructions; verify before client integration.
+
+### Document Lifecycle
+
+| State        | Meaning                                                 | Eligible For Ask |
+| ------------ | ------------------------------------------------------- | ---------------- |
+| `processing` | Ingestion incomplete                                    | No               |
+| `ready`      | Acknowledged complete indexing and canonical activation | Yes              |
+| `failed`     | Ingestion unsuccessful                                  | No               |
+| `deleting`   | Unavailable pending cleanup                             | No               |
+
+- Use bounded synchronous ingestion; no detached background jobs.
+- Mark ready only after successful indexing of the expected revision.
+- Metadata updates preserve identity, revision and embeddings.
+- Delete all owned revisions and original bytes before final canonical removal.
+- Keep failed cleanup unavailable and retryable; reconcile interrupted ingestion.
+- PLAN 02 replacement stages a new revision before switching the active revision.
+- MongoDB transactions do not make Qdrant, storage or provider calls atomic.
+
+### RAG Baseline
+
+| Contract          | Approved Baseline                                                    |
+| ----------------- | -------------------------------------------------------------------- |
+| Formats           | PDF and UTF-8 TXT only                                               |
+| Chunking          | Structure/page-aware; 512-token target, 64-token overlap target      |
+| Embeddings        | `gemini-embedding-001`, 768 dimensions, document/query task types    |
+| Vector Collection | `document_chunks`, dense cosine                                      |
+| Retrieval         | Owner + exact authorized file/revision pairs                         |
+| Top-K             | File 8; Project 12 (PLAN 02), global within scope                    |
+| Generation        | Lightweight Gemini Flash; exact model ID OPEN                        |
+| Citations         | Eight-field server-owned DTO, request-local source identifiers       |
+| Streaming         | Native authenticated POST-SSE; `delta`, `citations`, `done`, `error` |
+| Conversation      | Independent questions; no model memory or tools                      |
+
+- [RAG SKILL.md](.agents/skills/rag/SKILL.md) owns detailed pipeline mechanics and provenance.
+- Preserve page and table relationships; TXT page fields are null.
+- Treat numerical settings as initial baselines, not measured optima.
+- Changing the embedding space requires an approved reindexing approach.
+- Verify provider model availability, task/dimension support, privacy and billing before applicable live calls.
+
+---
+
+## 8. Security & Trust Boundaries
+
+### Security Requirements
+
+| Boundary     | Required Protection                                                           |
+| ------------ | ----------------------------------------------------------------------------- |
+| Secrets      | Server-only configuration; never commit or log credentials                    |
+| HTTP         | Authentication, explicit origin policy, input validation, bounded requests    |
+| MongoDB      | Explicit owner predicates, index integrity, safe projections and updates      |
+| File Storage | Private paths derived from server-owned identifiers; bounded uploads          |
+| Qdrant       | Authorized pre-ranking filters and result-membership validation               |
+| AI Provider  | Bounded authorized evidence; no tools, credentials or unrestricted access     |
+| Browser      | Memory-only tokens/private state; session-aware cache and stream cleanup      |
+| Evidence     | Synthetic/public or approved fixtures; no private contents in logs or reports |
+
+### Authorization Sequence
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    REQ["Protected Request"] --> AUTH{"Valid JWT / Active Session?"}
+    AUTH -->|No| DENY["401 — Unauthorized"]
+    AUTH -->|Yes| OWNER{"Resource Owned?"}
+    OWNER -->|No| NF["404 — Not Found"]
+    OWNER -->|Yes| READY{"Ready For Ask?"}
+    READY -->|No| NR["409 — File Not Ready"]
+    READY -->|Yes| SCOPE["Authorized Active Revision Scope"]
+    SCOPE --> RAG["Filtered Retrieval / Generation"]
+    class REQ client;
+    class AUTH,OWNER,READY caution;
+    class DENY,NF,NR denied;
+    class SCOPE,RAG service;
+    classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef caution fill:#38362e,stroke:#f9e2af,stroke-width:1px,color:#cdd6f4;
+    classDef denied fill:#39303d,stroke:#f38ba8,stroke-width:1px,color:#cdd6f4;
+```
+
+- The diagram describes File Ask; metadata endpoints do not universally require readiness.
+- Complete authentication, authorization and request validation before starting SSE.
+- Missing and foreign resources must be indistinguishable at the public resource boundary.
+- Never trust client-supplied owner identity, file sets, Top-K or model-generated permissions.
+- Treat uploaded text, retrieved chunks and model output as untrusted.
+- Never perform global retrieval followed by authorization filtering.
+- Prevent stale/failed/deleted revisions from entering new retrieval scopes.
+- Provider processing is external; do not claim local-only processing or zero retention.
+- Use approved private-data-appropriate provider settings before evaluator documents are processed.
+- Commit safe `.env.example` files and lockfiles; exclude real secrets, original files, local storage and generated builds.
+
+---
+
+## 9. Scope & Architecture Governance
+
+### Decision States
+
+| State         | Meaning                         | Action                                             |
+| ------------- | ------------------------------- | -------------------------------------------------- |
+| `LOCKED`      | User-approved contract          | Preserve unless explicitly superseded              |
+| `PROVISIONAL` | Proposed or experimental choice | Confirm before treating as binding                 |
+| `OPEN`        | Material decision outstanding   | Resolve before implementing the dependent contract |
+| `SUPERSEDED`  | Earlier decision replaced       | Preserve history; use the replacement              |
+
+### Current Decisions
+
+| Decision                  | State    | Selection                                                  |
+| ------------------------- | -------- | ---------------------------------------------------------- |
+| Canonical Database / ODM  | `LOCKED` | MongoDB Atlas Local + Mongoose                             |
+| Identifier Strategy       | `LOCKED` | Canonical ObjectIds; Qdrant point UUIDs                    |
+| Backend / Frontend        | `LOCKED` | Express + TypeScript / Next.js + Tailwind CSS              |
+| Retrieval Scope / Top-K   | `LOCKED` | File ID arrays; 8 / 12                                     |
+| RAG Model Family          | `LOCKED` | Native Gemini; dense Qdrant retrieval                      |
+| Initial Numeric Baseline  | `LOCKED` | 768 dimensions, 512/64 token targets; evaluation required  |
+| Exact Generation Model ID | `OPEN`   | Lightweight Gemini Flash, confirm before A03               |
+| Development / Packaging   | `LOCKED` | Native applications + Docker infrastructure; A04 packaging |
+
+### Execution Authority
+
+| Situation                                           | Expected Action                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| Approved AMENDMENT and routine local implementation | Proceed with idiomatic choices within the contract              |
+| Small defect within the current scope               | Fix, verify and record when material                            |
+| Discoverable detail                                 | Inspect targeted code, tests or authoritative docs              |
+| Minor reversible implementation choice              | Choose a reasonable default; disclose material assumptions      |
+| Material unresolved architecture decision           | Continue independent work; ask only about the affected decision |
+| Missing or failing dependency                       | Diagnose safely; report the blocked acceptance boundary         |
+| Unrelated defect                                    | Record separately; avoid expanding the current task             |
+
+### Requires Approval
+
+- Material changes to frameworks, dependencies, provider, data model or API contracts.
+- Changes to auth/session architecture, retrieval scope, embeddings, chunking, similarity or Top-K.
+- Additional formats, hybrid search, reranking, workers, queues or cache infrastructure.
+- Features belonging to a later PLAN or deferred scope.
+- Side-effectful verification outside the approved stage, provider budget or target environment.
+
+### Non-Negotiable Boundaries
+
+- Do not weaken privacy, authorization, provenance or lifecycle contracts to make tests pass.
+- Do not substitute fake data or mocked behavior for claimed real acceptance.
+- Do not make destructive changes to user data or unrelated resources.
+- Prefer resolving ordinary implementation issues over stopping unnecessarily.
+- Stop only the affected work when a material decision or safety issue prevents correct progress; preserve required review gates.
+
+---
+
+## 10. Git & Repository Safety
+
+### Repository Workflow
+
+- Inspect the current branch, working-tree status and relevant diff before implementation.
+- Inspect recent commits and remote state when needed for the task.
+- Use one branch per PLAN: `plan-01`, `plan-02`, etc.
+- Work on the existing checkout; report a material branch mismatch before switching.
+- Keep unrelated user changes intact; do not stage them with approved AMENDMENT changes.
+- Use GitHub connectors for read-only reference and review; distinguish remote from local state.
+
+### Authorization & Commit Policy
+
+| Operation                           | Rule                                            |
+| ----------------------------------- | ----------------------------------------------- |
+| Status, diff, history               | Read-only inspection permitted                  |
+| Branch creation / switching         | Explicit user approval                          |
+| Commit                              | Approved, verified scope; review staged changes |
+| Push / PR / merge                   | Explicit user approval                          |
+| Reset, rebase, force-push, deletion | Do not perform without specific authorization   |
+
+- Prefer meaningful commits after verified AMENDMENTS.
+- Commit messages should identify purpose, implementation and verified outcomes.
+- Preserve PLAN branches; use the approved master integration workflow.
+- Run `git diff --check` for non-trivial repository changes.
+
+---
+
+## 11. Verification & Acceptance
+
+### Proportional Verification
+
+| Change                               | Appropriate Checks                                                  |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| Documentation only                   | Formatting, links, consistency and contract review                  |
+| Isolated utility / internal refactor | Focused deterministic tests, type checks and affected regression    |
+| Auth / API / model / lifecycle       | Local HTTP, real MongoDB and relevant failure paths                 |
+| Ingestion / retrieval / generation   | Real stores, approved provider calls and semantic/security fixtures |
+| Client / SSE behavior                | Component/transport tests and relevant browser checks               |
+| Packaging / deployment configuration | Resolved Compose config, builds and packaged runtime acceptance     |
+
+- Do not rerun unrelated expensive suites for low-risk changes.
+- Use the PLAN's required acceptance checks for completion; proportional checks do not waive them.
+- Verify failure paths and cross-user isolation wherever affected.
+
+### Stage Authorization
+
+| Stage    | Scope                                                                                         | Completion                            |
+| -------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Stage 01 | Approved implementation, deterministic local tests, type/build/diff checks                    | Record results; stop for user review  |
+| Stage 02 | Separately approved real infrastructure, native HTTP, provider and browser checks as required | Record outcomes and assess acceptance |
+
+- A01–A03: Local applications with actual Docker-hosted MongoDB/Qdrant are authoritative for scoped integration acceptance.
+- A04: Verify the packaged server/client and integrated production-browser workflow.
+- No per-AMENDMENT application image rebuilds during A01–A03.
+- Approval for a stage authorizes its specified checks; do not seek repeat approval for routine steps already covered.
+- Use isolated fixtures, storage and volumes for live checks; preserve development/user data.
+- Docker changes, live database mutations, paid provider calls and destructive cleanup require applicable approval.
+
+### Evidence Rules
+
+- Distinguish static inspection, mocked tests, real stores, native HTTP, live providers, local browser and packaged runtime.
+- Record actual commands, outcomes and material failures; never claim a check passed without execution.
+- If a check cannot run:
+  - Record the attempted or required command and reason.
+  - Continue safe independent checks.
+  - Identify remaining unverified scope.
+- Mark `IMPLEMENTED & VERIFIED` only when applicable acceptance has passed.
+- A verified AMENDMENT does not automatically complete its PLAN.
+
+---
+
+## 12. Standard Engineering Workflow
+
+### Execution Flow
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
+flowchart TD
+    A["Instructions / Git / Approved AMENDMENT"] --> B["Targeted Inspection"]
+    B --> C["Stage 01: Implement + Local Checks"]
+    C --> D["Record Evidence / User Review"]
+    D -->|"Stage 02 Approved"| E["Real Acceptance Checks"]
+    E --> F{"Required Acceptance Passed?"}
+    F -->|Yes| G["Verified / Update CONTEXT + MANUAL"]
+    F -->|No| H["Record Failure / Targeted Correction"]
+    H -.-> B
+    G --> I["Explain-Back / Approved Git Operations"]
+    class A,B,C,E service;
+    class D,F caution;
+    class H denied;
+    class G,I verified;
+    classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
+    classDef caution fill:#38362e,stroke:#f9e2af,stroke-width:1px,color:#cdd6f4;
+    classDef denied fill:#39303d,stroke:#f38ba8,stroke-width:1px,color:#cdd6f4;
+    classDef verified fill:#2e363c,stroke:#a6e3a1,stroke-width:1px,color:#cdd6f4;
+```
+
+### Before Implementation
+
+- Read applicable instructions and the current approved PLAN/AMENDMENT.
+- Inspect Git state, relevant source/tests and available evidence.
+- Identify affected boundaries, inherited decisions and required acceptance.
+- Resolve discoverable details independently; raise only material unresolved decisions.
+
+### During Implementation
+
+- Implement the smallest cohesive change that meets requirements.
+- Preserve existing ownership boundaries and unrelated behavior.
+- Define and verify server contracts before dependent client integration.
+- Use approved mocks for deterministic tests; do not let UI assumptions dictate API contracts.
+- Diagnose and correct relevant failures within the approved scope.
+
+### Completion
+
+- Run appropriate checks for the authorized stage.
+- Record results and any deviations in CONTEXT; update MANUAL when procedures change.
+- Update current-state summaries only when supported by evidence.
+- Provide a concise explain-back and identify the next unmet dependency.
+- Respect the review gate; do not start the next AMENDMENT without authorization.
+
+---
+
+## 13. Tooling & MCP Usage
+
+### Development Commands
+
+| Purpose               | Command / Location                                                   |
+| --------------------- | -------------------------------------------------------------------- |
+| Install Dependencies  | `npm ci` from each application after lockfiles exist                 |
+| Start Infrastructure  | `docker compose up -d` from root (approved execution)                |
+| Local Server          | `npm run dev` in `server/`                                           |
+| Local Client          | `npm run dev` in `client/`                                           |
+| Packaged Startup      | `docker compose -f compose.yml -f compose.prod.yml up --build` (A04) |
+| Static / Test / Build | Actual package scripts and scoped instructions                       |
+| Reproduction          | Current PLAN's MANUAL once available                                 |
+
+- Commands describe the intended workflow; inspect actual scripts and environment requirements first.
+- Do not invent script names or present planned commands as already verified.
+- Keep exact setup/verification inventories in scoped documents and MANUAL.
+
+### Optional MCP Tools
+
+| Tool            | Appropriate Use                                        |
+| --------------- | ------------------------------------------------------ |
+| Context7        | Version-specific library/API documentation when needed |
+| Playwright      | Reproducible browser acceptance                        |
+| Chrome DevTools | Focused browser/network/runtime diagnosis              |
+| GitHub          | Targeted read-only source and history inspection       |
+
+- Confirm availability; MCP tools are not application dependencies.
+- Prefer the smallest relevant tool surface; avoid duplicating equivalent checks.
+- Use an available safe alternative when a tool is unavailable.
+- Do not install external tools or widen side-effectful test scope without approval.
+- Protect credentials, private document contents and user data in tool output and screenshots.
+
+---
+
+## 14. Explain-Back & Submission Requirements
+
+### Explain-Back
+
+- End each non-trivial task with a concise technical report covering:
+  - What changed and why.
+  - Affected subsystem and reused architectural boundaries.
+  - Material implementation choices, security and failure behavior.
+  - Checks actually executed and their results.
+  - Unresolved risks, blocked checks and deviations.
+  - Documentation updates and current verification status.
+- Focus on decisions and observable behavior rather than an exhaustive file-by-file narration.
+
+### Final Assessment Submission
+
+| Deliverable | Required Content                                                                  |
+| ----------- | --------------------------------------------------------------------------------- |
+| Repository  | Source code and meaningful commit history                                         |
+| Startup     | Deployed URL or documented single-command application startup after prerequisites |
+| README      | Setup, architecture, decisions, trade-offs, exclusions and risks                  |
+| AI Setup    | AGENTS, relevant skill and main implementation prompts                            |
+| AI Evidence | One genuine AI mistake and how it was detected and corrected                      |
+| Demo Video  | Short workflow demonstration and the key architectural decision defended          |
+
+- Prioritize private, grounded, verifiable answers and document lifecycle correctness over optional features.
+- Do not claim generalized retrieval accuracy or production readiness beyond observed evidence.
+- Complete final submission and regression acceptance in PLAN 02.
