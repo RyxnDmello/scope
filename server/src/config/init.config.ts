@@ -1,0 +1,29 @@
+import connectMongo from "./mongo.config.ts";
+import { pingQdrant } from "./qdrant.config.ts";
+
+import User from "@models/user.model";
+import Session from "@models/session.model";
+
+/**
+ * Connects stores and verifies model-declared indexes before the server listens.
+ *
+ * @returns A promise that resolves when startup prerequisites are ready.
+ * @throws An error if any dependency or required index is unavailable.
+ */
+const initialize = async () => {
+  await connectMongo();
+  await pingQdrant();
+
+  const differences = await Promise.all([
+    User.diffIndexes(),
+    Session.diffIndexes(),
+  ]);
+
+  if (differences.some((difference) => difference.toCreate.length > 0)) {
+    throw new Error(
+      "Required indexes unavailable; run npm run db:setup explicitly",
+    );
+  }
+};
+
+export default initialize;

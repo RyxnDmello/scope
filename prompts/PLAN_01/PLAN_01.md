@@ -194,7 +194,7 @@ flowchart LR
   - Retain the Atlas Local data, search and config volumes.
   - Verify replica-set transaction readiness and host/container connectivity; use `directConnection=true` where needed for the local single-node topology.
   - Publish database/vector ports to `127.0.0.1` only for development.
-  - Run server/client locally with `npm run dev` (`tsx watch` and Next.js dev).
+  - Run server/client locally with `npm run dev` (nodemon + `node --import tsx` and Next.js dev).
 - A01–A03 real acceptance uses native local applications with actual containerized stores. Do not build server/client images during those amendments.
 - A04 introduces `server/Dockerfile`, `client/Dockerfile` and `compose.prod.yml`.
   - Compose production extension adds both applications, private persistent document storage, correct service DNS and runtime/build configuration.
@@ -888,6 +888,9 @@ flowchart LR
 ### AMENDMENT 01 — Foundation & Authentication
 
 - **Objective:** Establish local application foundation, infrastructure-only Compose and authenticated API.
+- **Observed State:** Amendment 01 is `IMPLEMENTED & VERIFIED` for the user-approved server-only scope; real MongoDB/native HTTP evidence and the A01.01–A01.07 crosswalk are in [CONTEXT](CONTEXT.md). Local client runtime acceptance is explicitly excluded; prior client static/build evidence is historical. PLAN 01 remains `NOT YET BUILT`.
+- **Approved A01 Configuration:** Nodemon watches TypeScript; explicit `db:setup` creates model indexes and startup only verifies them. Development/test may use wildcard origins with credentialed origin reflection and native clients; production requires an exact origin. JWT signing uses unchanged secret text as UTF-8; refresh/cookie key behavior remains unchanged.
+- **Approved Local Exception:** User conditionally approved Node 26; Stage 01 passed on Node 26.9.0. This does not change the Node 24 LTS baseline or establish Node 24 execution evidence.
 
 - **Implementation Scope:**
   - Root layout/scripts; local Express and Next.js scaffolding; strict TypeScript.

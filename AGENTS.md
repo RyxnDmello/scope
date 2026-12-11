@@ -3,7 +3,8 @@
 - Repository-wide engineering instructions for `scope/`.
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
-- Current state: Initial planning complete for PLAN 01; implementation and verification remain pending.
+- Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
+- Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
 
@@ -440,6 +441,14 @@ flowchart TD
 
 ### General Code Conventions
 
+- Use [Lightning's base branch](https://github.com/RyxnDmello/lightning/tree/base) as the authoritative cosmetic reference; Scope's approved technical contracts remain authoritative.
+- Group imports by responsibility with one blank line between groups; place native/external dependencies before internal layers and use explicit type imports.
+  - Preserve runtime-compatible aliases; do not alphabetically sort unrelated imports or combine distinct responsibilities.
+- Format with two spaces, double quotes, semicolons, trailing commas and LF through explicit Prettier settings.
+- Separate retrieval, validation, execution and return steps with logical blank lines; leave a blank line before standalone default exports.
+- Keep meaningful objects, arguments and method chains readable across lines; avoid dense expressions and excessive blank lines.
+- Use concise structured JSDoc for significant functions, interfaces, schemas, models, middleware and utilities.
+  - Include meaningful `@param`, `@returns`, `@throws`, `@template` and `@example` tags; correct stale framework comments and omit obvious inline narration.
 - Follow strict TypeScript and the installed framework's supported conventions.
 - Prefer small functional modules, explicit types and descriptive names.
 - Use existing naming, import and formatting patterns in the affected subsystem.

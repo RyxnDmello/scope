@@ -1,6 +1,15 @@
 # ENVIRONMENT
 .env
 .env.test
+.env.*
+!.env.example
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+coverage/
+.storage/
+.stage01/
 
 # DOCUMENTATION
 /prompts/PRESETS/

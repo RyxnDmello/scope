@@ -1,0 +1,53 @@
+# ========================================================== #
+# ====================[ DOCKER COMPOSE ]==================== #
+# ========================================================== #
+
+name: ${COMPOSE_PROJECT_NAME:-scope}
+
+services:
+  # ================================================== #
+  # ===================[ MONGODB ]==================== #
+  # ================================================== #
+
+  mongodb:
+    image: mongodb/mongodb-atlas-local:8.0
+    hostname: mongodb
+    environment:
+      MONGODB_INITDB_ROOT_USERNAME: ${SCOPE_MONGODB_USERNAME:?Required}
+      MONGODB_INITDB_ROOT_PASSWORD: ${SCOPE_MONGODB_PASSWORD:?Required}
+    ports:
+      - "127.0.0.1:${SCOPE_MONGODB_PORT:-27017}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_search:/data/mongot
+      - mongodb_config:/data/configdb
+
+  # ================================================== #
+  # ====================[ QDRANT ]==================== #
+  # ================================================== #
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    ports:
+      - "127.0.0.1:${SCOPE_QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+# ========================================================== #
+# =======================[ NETWORKS ]======================= #
+# ========================================================== #
+
+networks:
+  default:
+    name: scope
+    driver: bridge
+
+# ========================================================== #
+# =======================[ VOLUMES ]======================== #
+# ========================================================== #
+
+volumes:
+  mongodb_data:
+  mongodb_search:
+  mongodb_config:
+  qdrant_data:

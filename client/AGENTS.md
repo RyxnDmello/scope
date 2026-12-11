@@ -3,7 +3,8 @@
 - Scoped engineering instructions for `client/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own browser presentation, authenticated request consumption, remote state and route-local chat lifecycle.
-- Initial state: PLAN 01 approved direction; implementation and acceptance remain pending.
+- Current state: Amendment 01 Stage 01 neutral Next.js/Tailwind/shadcn scaffold builds and typechecks; auth UI remains future work, and native runtime checks were explicitly excluded from Amendment 01 Stage 02.
+- Scaffold commands: `npm run typecheck` (includes `next typegen`), `npm run build`, `npm run format:check`; local `dev`/`start` runtime acceptance was explicitly excluded from Amendment 01 Stage 02 by the user; no auth UI/runtime verification is claimed.
 
 ---
 
@@ -278,6 +279,9 @@ client/
 
 ### Imports & Readability
 
+- Apply root Lightning import, formatting and JSDoc conventions while retaining idiomatic React/Next.js components, hooks and exports.
+- Preserve supported client aliases and keep stylesheet imports in a distinct logical group.
+- Document significant component/hook lifecycle and utility contracts without narrating JSX or adding backend-style layers to presentation code.
 - Place directives first; group external imports, then internal imports by category.
 - Keep one blank line between logical import groups.
 - Prefer explicit, braced conditionals and early returns for invalid or loading states.
