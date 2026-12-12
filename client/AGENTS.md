@@ -3,7 +3,7 @@
 - Scoped engineering instructions for `client/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own browser presentation, authenticated request consumption, remote state and route-local chat lifecycle.
-- Current state: Amendment 04 Stage 01 frontend foundation is `IMPLEMENTED & VERIFIED` for deterministic scope: native useFetch, independently testable domain services, coordination hooks, one in-memory auth authority, Query file state, runtime validation and SSE consumption. Product UI/native browser acceptance remain pending; A04 and PLAN 01 remain `NOT YET BUILT`. Stage 02 execution is on hold pending renewed user approval.
+- Current state: Amendment 04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for foundation and functional native-browser scope. Auth routes, root file workspace, dialogs and File Ask consume the existing service–hook architecture. Development/production Next.js, real-store/provider journeys, controlled faults and cleanup passed. Optional 02B awaits owner choice; Stage 03 packaging remains unimplemented. A04 and PLAN 01 remain `NOT YET BUILT`; STOP.
 - Foundation commands: `npm run typecheck` (includes `next typegen`), `npm test`, `npm run build`, `npm run format:check`; actual outcomes and reproduction are in PLAN 01 CONTEXT/MANUAL. A01's client runtime exclusion remains historical; A04 Stage 01 establishes deterministic checks only.
 
 ---

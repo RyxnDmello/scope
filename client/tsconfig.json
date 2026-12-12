@@ -1,43 +1,47 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
-    "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
+    "allowJs": false,
+    "skipLibCheck": true,
     "incremental": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+
+    "jsx": "react-jsx",
+    "module": "esnext",
+    "target": "ES2017",
+    "moduleResolution": "bundler",
+    "lib": ["dom", "dom.iterable", "esnext"],
+
     "plugins": [
       {
         "name": "next"
       }
     ],
+
     "paths": {
       "@/*": ["./src/*"],
+      "@type/*": ["./src/types/*"],
+      "@utils/*": ["./src/utils/*"],
       "@hooks/*": ["./src/hooks/*"],
-      "@providers/*": ["./src/providers/*"],
-      "@services/*": ["./src/services/*"],
       "@stores/*": ["./src/stores/*"],
       "@config/*": ["./src/config/*"],
-      "@validators/*": ["./src/validators/*"],
-      "@utils/*": ["./src/utils/*"],
       "@errors/*": ["./src/errors/*"],
-      "@type/*": ["./src/types/*"]
+      "@services/*": ["./src/services/*"],
+      "@providers/*": ["./src/providers/*"],
+      "@validators/*": ["./src/validators/*"],
+      "@components/*": ["./src/components/*"]
     }
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
+    "**/*.mts",
     "**/*.tsx",
+    "next-env.d.ts",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

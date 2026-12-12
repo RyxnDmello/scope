@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,13 +18,14 @@ import {
 
 import ClientError, { abortedError } from "@errors/ClientError";
 
-export default function useUpdateFile(file: FileDto) {
+export default function useUpdateFile(file: FileDto, onSuccess?: () => void) {
   const client = useClient();
   const { request } = useFetch();
 
   const busy = useRef(false);
 
   const {
+    reset,
     register,
     handleSubmit,
     formState: { errors },
@@ -37,6 +38,18 @@ export default function useUpdateFile(file: FileDto) {
   });
 
   const updateFile = async (input: UpdateInput) => {
+    if (
+      (input.name === undefined || input.name.trim() === file.name) &&
+      (input.description === undefined ||
+        input.description === file.description)
+    ) {
+      throw new ClientError(
+        "Change the name or description",
+        "VALIDATION_ERROR",
+        "validation",
+      );
+    }
+
     const generation = client.store.getState().sessionGeneration;
 
     try {
@@ -59,18 +72,6 @@ export default function useUpdateFile(file: FileDto) {
   });
 
   const update = async (input: UpdateInput) => {
-    if (
-      (input.name === undefined || input.name.trim() === file.name) &&
-      (input.description === undefined ||
-        input.description === file.description)
-    ) {
-      throw new ClientError(
-        "Change the name or description",
-        "VALIDATION_ERROR",
-        "validation",
-      );
-    }
-
     if (busy.current) {
       throw abortedError();
     }
@@ -85,8 +86,16 @@ export default function useUpdateFile(file: FileDto) {
   };
 
   const submitUpdate = handleSubmit(async (input) => {
-    await update(input).catch(() => {});
+    await update(input)
+      .then(() => onSuccess?.())
+      .catch(() => {});
   });
+
+  useEffect(() => {
+    if (!busy.current) {
+      reset({ name: file.name, description: file.description });
+    }
+  }, [file.id, file.name, file.description, reset]);
 
   return {
     error,

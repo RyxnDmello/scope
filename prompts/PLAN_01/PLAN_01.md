@@ -21,9 +21,9 @@
 
 - A01–A03 retain independently `IMPLEMENTED & VERIFIED` native server acceptance.
 - A04 Stage 01 is FINISHED / `IMPLEMENTED & VERIFIED` for deterministic foundation only; actual A01–A10 results and the independent PLAN crosswalk are in [CONTEXT](CONTEXT.md#2026-12-12--amendment-04-stage-01-foundation-and-documentation-closure).
-- A04 Stage 02 is NOT STARTED / ON HOLD by the latest user instruction; earlier planning/approval does not authorize execution now. Optional 02B remains deferred; Stage 03 remains separately gated.
-- All nine full PLAN A04 acceptance criteria and P07–P09 remain outstanding; local foundations/regressions are partial contributions. A04 and PLAN 01 remain `NOT YET BUILT` overall.
-- Stage 01 documentation closure is the final authorized action; STOP and await renewed Stage 02 approval.
+- Renewed owner GO authorized A04 Stage 02 implementation and the reviewed native targets/budget. Stage 02 is FINISHED / `IMPLEMENTED & VERIFIED` for the functional native-browser MVP; see the [Stage 02 evidence](CONTEXT.md#2026-12-12--amendment-04-stage-02-functional-mvp-and-native-browser-acceptance).
+- A04.01–A04.05 and P07 PASS. A04.06–A04.09 and P08–P09 remain outstanding for final packaging/acceptance and all-stage documentation. Native regression and cleanup contribute to A04.08; native production Next.js contributes to A04.07 but does not establish packaged acceptance.
+- Optional 02B remains deferred without an owner skip/completion decision. Mandatory Stage 03 is unimplemented; A04 and PLAN 01 remain `NOT YET BUILT` overall. STOP; await owner choice on 02B and separate Stage 03 GO. No Git mutation is authorized.
 
 ## 1. PLAN Objective & Completion Boundary
 

@@ -493,7 +493,7 @@ At every STOP, report the following, proportionate to the executed stage:
 - Concrete next-stage proposal with remaining approvals, or final review/commit proposal after Stage 03. Do not implement ahead.
 - **End with the mandatory explicit STOP declaration in Section 11. State that you have finished the stage if complete and are awaiting the user's approval for the next stage (or final review). Do not proceed until the user grants that approval.**
 
-## Current Stage Disposition — 2026-12-12
+## Historical Stage 01 Disposition — 2026-12-12
 
 - Stage 01: FINISHED — `IMPLEMENTED & VERIFIED` for the approved deterministic foundation scope; 10/10 Stage 01 acceptance criteria passed.
 - Actual checks: 167 client tests / 8 files and 386 server tests / 21 files; type/build/format/import/lockfile/diff checks passed. Earlier failures and successful reruns are preserved in [CONTEXT](../CONTEXT.md#2026-12-12--amendment-04-stage-01-foundation-and-documentation-closure).
@@ -522,3 +522,31 @@ At every STOP, report the following, proportionate to the executed stage:
 - Current amendment totals: 10 PASS, 13 NOT RUN; 0 final FAIL or BLOCKED. Initial results in Section 9 remain unchanged as history.
 - PLAN A04.01–A04.09 and P07–P09 remain NOT RUN for their full required boundaries; deterministic contributions and retained P01–P06 evidence are recorded independently in CONTEXT.
 - Next authorized action: NONE — STOP. Awaiting your explicit approval for Stage 02.
+
+## Current Stage 02 Disposition — 2026-12-12
+
+- Renewed owner GO superseded the historical Stage 01 hold above. Stage 01 remains FINISHED / `IMPLEMENTED & VERIFIED`.
+- Stage 02: FINISHED / `IMPLEMENTED & VERIFIED` for R07 functional MVP and native-browser scope. Root/auth/file routes, document dialogs and safe File Ask presentation preserve the service–hook–component architecture and one auth authority.
+- Native development and production Next.js passed against the actual Express backend, approved isolated MongoDB/Qdrant and live Gemini. Controlled browser fixtures prove faults/races separately. No application image or packaged acceptance is claimed.
+- Fresh final checks: 180 client tests / 9 files; 386 server tests / 21 files; 15 controlled browser tests; native development/production/deletion journeys; type/build/import/format/lockfile/hygiene checks. Historical failed checks and corrections remain in [CONTEXT](../CONTEXT.md#2026-12-12--amendment-04-stage-02-functional-mvp-and-native-browser-acceptance).
+- Closed campaign `mxkojmek`: 47 paid HTTP dispatches, eight generations, eight ingested chunks, 4841 counted input and 1027 output/thinking tokens; conservative estimated USD 0.00820815, not an invoice. All approved ceilings respected.
+- Final users/sessions/files/points: 0/0/0/0. Normal data, indexes/config and private files preserved. Owned native processes stopped; both original infrastructure containers/mounts retained and restored stopped.
+
+| Acceptance ID | Current Result | Actual Boundary                                                                                 |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| A01–A10       | PASS           | Retained Stage 01 foundation with fresh complete client/server regression                       |
+| A11           | PASS           | Actual auth/cookies/CORS, restoration, signed-expiry wire fixture and revoked session           |
+| A12           | PASS           | Actual file pages/upload/edit invariance/delete; controlled pending/error/lifecycle states      |
+| A13           | PASS           | Live PDF/TXT incremental answer, partial/abstention and trusted physical/null sources           |
+| A14           | PASS           | Browser Stop/navigation/logout/account-switch/late-list/protocol faults; native fragmented HTTP |
+| A15           | PASS           | Actual routes/history/deep links and two-owner API/browser isolation; no implicit Ask           |
+| A16           | PASS           | Minimal list UI, desktop/mobile, keyboard/dialog/focus and safe Markdown/literal sources        |
+| A17           | PASS           | Full local checks, native browser evidence, exact cleanup/preservation and documentation        |
+| A18           | NOT RUN        | Optional 02B deferred; no owner skip or execution decision                                      |
+| A19–A22       | NOT RUN        | Mandatory Stage 03 implementation and packaged evidence absent                                  |
+| A23           | NOT RUN        | Native-stage documentation complete; all-stage closure remains pending                          |
+
+- Stage 02 acceptance: 7 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN. Whole amendment: 17 PASS / 6 NOT RUN. Section 9's initial matrix and the Stage 01 disposition are preserved history; this table is the current result.
+- Independent PLAN result: A04.01–A04.05 and P07 PASS; P01–P06 retained PASS. A04.06–A04.09 and P08–P09 remain NOT RUN for their complete mandatory delivery boundaries; native contributions are recorded separately.
+- Amendment 04 and PLAN 01 remain `NOT YET BUILT` overall because final packaging/acceptance is absent. Normal configured BM25 setup and Node 24/Linux final runtime remain unverified; accepted backend limitations are unchanged.
+- Next authorized action: NONE — STOP. Awaiting your explicit choice to approve Stage 02B or skip it, and separate approval for Stage 03. No Git mutation, packaging or PLAN 02 is authorized.

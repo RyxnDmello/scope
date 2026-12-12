@@ -15,7 +15,7 @@ import { uploadSchema, type UploadInput } from "@validators/file.validator";
 
 import { abortedError } from "@errors/ClientError";
 
-export default function useUpload() {
+export default function useUpload(onSuccess?: () => void) {
   const client = useClient();
   const { request } = useFetch();
 
@@ -25,6 +25,7 @@ export default function useUpload() {
 
   const {
     reset,
+    resetField,
     setValue,
     register,
     handleSubmit,
@@ -32,6 +33,15 @@ export default function useUpload() {
   } = useForm({
     resolver: zodResolver(uploadSchema),
   });
+
+  const selectFile = (file: File | undefined) => {
+    if (!file) {
+      resetField("file");
+      return;
+    }
+
+    setValue("file", file, { shouldValidate: true });
+  };
 
   const uploadFile = async (input: UploadInput) => {
     const generation = client.store.getState().sessionGeneration;
@@ -80,7 +90,10 @@ export default function useUpload() {
 
   const submitUpload = handleSubmit(async (input) => {
     await upload(input)
-      .then(() => reset())
+      .then(() => {
+        reset();
+        onSuccess?.();
+      })
       .catch(() => {});
   });
 
@@ -98,6 +111,7 @@ export default function useUpload() {
     isPending,
     upload,
     setValue,
+    selectFile,
     register,
     submitUpload,
   };

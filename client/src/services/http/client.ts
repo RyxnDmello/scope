@@ -117,7 +117,9 @@ export const createClient = (baseUrl: string, fetcher?: typeof fetch) => {
 
   const credentials = (action: () => Promise<AuthResponse>) => {
     bootstrapped = true;
-    const generation = store.getState().retire("restoring");
+    // Credential forms remain mounted while their own pending state owns submission.
+    // "restoring" is reserved for bootstrap, which intentionally gates all children.
+    const generation = store.getState().retire();
 
     return serializeCookie(async () => {
       if (store.getState().sessionGeneration !== generation) {

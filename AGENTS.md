@@ -6,7 +6,7 @@
 - Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
 - Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
 - Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
-- Amendment 04 Stage 01 is `IMPLEMENTED & VERIFIED` for deterministic client foundation only. Product UI, native browser integration and packaging remain pending; A04 and PLAN 01 remain `NOT YET BUILT` overall. Stage 02 execution is on hold by the latest user instruction; await renewed approval after Stage 01 documentation review. See PLAN 01 CONTEXT/MANUAL.
+- Amendment 04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for client foundation and the functional native-browser MVP. Native production Next.js, real stores/provider, controlled faults, regression and ledgered cleanup passed. Optional 02B awaits owner choice; mandatory Stage 03 packaging is unimplemented. A04 and PLAN 01 remain `NOT YET BUILT` overall. STOP; see PLAN 01 CONTEXT/MANUAL.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---

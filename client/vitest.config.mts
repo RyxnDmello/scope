@@ -5,9 +5,10 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    environment: "jsdom",
-    setupFiles: ["./tests/setup.ts"],
     restoreMocks: true,
     fileParallelism: false,
+    environment: "jsdom",
+    setupFiles: ["./tests/setup.ts"],
+    exclude: ["browser/**", "node_modules/**"],
   },
 });

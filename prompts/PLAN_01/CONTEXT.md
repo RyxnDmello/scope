@@ -2122,3 +2122,168 @@ server/tests/ragScope.test.ts
 - Previously selected live ceiling proposal: USD 1, 80 paid HTTP dispatches, 12 generations, 12 ingested chunks, 100000 counted input tokens, 25000 output plus thinking tokens; stop at first ceiling. Prior account/privacy settings and compatible isolated setup must be revalidated before any newly authorized run.
 - Latest instruction overrides the earlier Stage 02 GO: no use of those targets/budgets now. Await renewed Stage 02 approval; preserve initial service state, limit any later cleanup to ledgered fixtures, and separately gate optional 02B/Stage 03/Git.
 - Stage 01: FINISHED. Stage status: `IMPLEMENTED & VERIFIED` for deterministic foundation scope. Amendment 04 and PLAN 01: `NOT YET BUILT` overall. Next authorized action: NONE — STOP. Awaiting your explicit approval for Stage 02.
+
+## 2026-12-12 — Amendment 04 Stage 02 Functional MVP And Native Browser Acceptance
+
+### Authorization And Checkout
+
+- Renewed owner instruction approved the reviewed Stage 02 approach and its native runtime, existing infrastructure, isolated fixtures, controlled faults, live account/budget and cleanup. The subsequent “Please continue the work” resumed that scope after interruption.
+- This supersedes the historical Stage 01 hold above. Stage 01 remains FINISHED / `IMPLEMENTED & VERIFIED`; its checkpoint commit is `8ef6b81d9d2b8f0a4e59f23e0c0d54a8aa373cbd`.
+- Branch remained `plan-01`; HEAD was unchanged. No staging, commit, push, branch, merge or other Git mutation occurred.
+- Read root/server/client instructions, approved PLAN/A04, current evidence and the repository RAG skill. Applied client Sections 5/13 throughout; final comparison against HEAD confirmed both sections unchanged.
+- No external repository was inspected for cosmetic guidance. No Stage 02B polish, application Dockerfiles/images, production Compose, Stage 03 or PLAN 02 work occurred.
+
+### Implementation And Ownership
+
+| Boundary     | Implemented Behavior                                                                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes       | Thin `/`, `/login`, `/register`, `/files/[fileId]`; no standalone `/files` list                                                                      |
+| Auth         | Restoration gate, safe internal deep-link return, credential forms, logout feedback, one existing Zustand authority                                  |
+| Workspace    | Compact dark single-column list; actual total and five-item offset pages; loading/error/empty/refresh states                                         |
+| File actions | Single PDF/TXT upload, validation, honest indexing wait, metadata edit, permanent deletion confirmation, pending/duplicate guards and retry feedback |
+| File detail  | Validated IDs, safe errors, metadata/lifecycle/actions and ready-only Ask                                                                            |
+| Ask          | Independent route-local exchanges, incremental provisional text, Stop, explicit retry, answered/partial/abstained/incomplete states                  |
+| Sources      | Safe Markdown, local validated citation markers, accessible disclosures, escaped filename/excerpt, physical PDF pages and no TXT page label          |
+| Regression   | Component composition tests, controlled Playwright faults, native workflow and explicit fixture-deletion suite                                       |
+
+- Preserved service → hook → component flow. Components own presentation/focus; hooks coordinate forms, navigation, Query and domain actions; injected services retain transport and serialization ownership. No Next.js business proxy or second auth/cache authority was introduced.
+- Added `useAuthNavigation` and `useWorkspace`; adapted existing upload/update hooks for form selection, canonical metadata reset and success callbacks. Existing busy locks and generation retirement remain authoritative.
+- Browser testing exposed a credential coordination defect: `retire("restoring")` unmounted the submitting form through the route gate and aborted registration. Reserved restoring for bootstrap; credential forms remain mounted under their own pending state. Added an actual gate/form regression; successful native registration/login followed.
+- Moved unchanged-metadata validation inside the mutation so its error appears in the form; unchanged submission performs no request. Prevented close during pending upload/edit/delete.
+- Deletion initially focused the workspace heading before Radix restored the disappearing trigger. Prevented that post-delete automatic restoration; cancel still restores the trigger. Actual subsequent deletions preserved heading focus.
+- Used the official shadcn dialog registry primitive and existing Tailwind/Lucide stack. Kept generated primitive conventions. Added pinned `react-markdown@10.1.0`, `remark-gfm@4.0.1`, `@radix-ui/react-dialog@1.3.4` and test-only `@playwright/test@1.66.0` after compatibility inspection. Lock comparison found 121 new package entries and zero existing-version changes.
+- Next dev initially generated instruction footers. Removed only generated additions and disabled supported `agentRules`/`experimental.agentUpgrade` behavior to preserve owner-maintained instructions. Framework-generated route types were not manually edited.
+- Added `server/scripts/acceptanceFrontendStage02.mjs`: acceptance-only compiled-app harness with isolated target assertions, compatible-startup checks, provider reservations, fixture ledger, protected-state hashes and capability-gated loopback cleanup/stop. Production server source/contracts are unchanged.
+
+### Approved Native Campaign And Budget
+
+| Item                | Actual Target / Boundary                                                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run                 | `mxkojmek`; ignored `.stage01/a04-stage02/ledger-mxkojmek.json`                                                                                                                          |
+| Native applications | Next.js `localhost:3000`; Express `localhost:8080/api`, bound on loopback; exact client Origin                                                                                           |
+| MongoDB             | Existing Atlas Local 8.0; `scope_a02_a03_acceptance`                                                                                                                                     |
+| Qdrant              | Existing v1.20.2; `scope_a02_a03_acceptance_chunks`                                                                                                                                      |
+| Containers          | Existing `scope-mongodb-1` ID `8222a833f377e7f057f555c665f1f5a3dfde8adc0f9336e595a8f2c6a3ae389b`; `scope-qdrant-1` ID `604e490e70ba9539b32d9981945fd35fa8a6e390ba874ecb3acfb17b0ac44e90` |
+| Preserved mounts    | `scope_mongodb_data`, `scope_mongodb_search`, `scope_mongodb_config`, `scope_qdrant_data` and existing Scope network                                                                     |
+| Initial/final state | Both containers stopped initially; started for this approved campaign and restored stopped; owned app listeners closed                                                                   |
+| Fixtures            | Two synthetic owners; primary two-page `handbook.pdf`, `agreement.txt`, `note1.txt`–`note4.txt`; other-owner `foreign.txt`; seven files / eight chunks                                   |
+| Setup               | Acceptance namespaces empty before writes; existing compatible indexes/startup passed; no setup/reset/migration was needed                                                               |
+| Models/account      | Existing approved paid Gemini account/privacy attestation reused; `gemini-embedding-001` / `gemini-3.8-flash` verified by actual successful calls                                        |
+
+- Protected normal MongoDB content/indexes, other Qdrant content/vectors/config/indexes and all three private environment files using before/after stable hashes. No credentials or raw protected content were printed.
+- Rechecked published provider pricing using the [official pricing page](https://aistudio.google.com/docs/pricing). Used USD 0.15/M embedding input, 0.75/M generation input and 3.75/M visible/thinking output for this dated campaign; conservative counted-input estimate uses 0.90/M. Account/privacy configuration was owner-attested; invoices were not audited.
+- Guarded before every paid dispatch: USD 1, 80 HTTP dispatches, 12 generations, 12 ingested chunks, 100000 counted input and 25000 output-plus-thinking tokens; first ceiling stops dispatch. Reserved worst-case count/output tokens before calls and retained unknown reservations. No usage reader failed.
+
+| Measurement                | Actual Final Result                            | Approved Ceiling           |
+| -------------------------- | ---------------------------------------------- | -------------------------- |
+| Paid HTTP dispatches       | 47; all HTTP 200                               | 80                         |
+| Generations                | 8                                              | 12                         |
+| Ingested chunks            | 8                                              | 12                         |
+| Counted input tokens       | 4841                                           | 100000                     |
+| Generation prompt tokens   | 4572; overlapping measurement, not added again | Within counted-input guard |
+| Visible / thinking output  | 145 / 882; total 1027                          | 25000 combined             |
+| Conservative estimated USD | 0.00820815; not an invoice                     | 1                          |
+
+- Preserved prior A03 twenty-case semantic evidence; this campaign exercised representative UI wiring and did not rerun or re-score the full corpus. No retrieval, generation, chunking, indexing or citation policy changed.
+
+### Actual Browser And Tool Evidence
+
+- Playwright MCP was available and used for native registration, restoration, PDF upload/Ask/citation, dialog keyboard focus, list inspection, desktop/mobile screenshots, deletion, empty state and logout. Screenshots and raw tool artifacts remain ignored; no form credentials/tokens appear in versioned evidence.
+- Focused versioned Playwright tests use installed system Chrome, one worker, zero automatic retries, semantic locators, state-based waits and disabled traces/screenshots/video. Default execution intercepts API calls and skips explicitly gated live tests.
+- Context7 resolved the installed Markdown API/security options; installed Next.js documentation resolved params/config behavior. Only authoritative technical sources were consulted. Chrome DevTools was not needed or invoked.
+- Development StrictMode: bootstrap refresh single flight, private reads gated, real registration/login/reload/logout, six-file pagination and upload validation passed. Canceled initial mount GETs were not treated as duplicate costly mutations/Ask.
+- Actual cookie/CORS: HttpOnly / SameSite Strict, Secure false for approved local HTTP; exact `http://localhost:3000` credentialed CORS; unapproved origin received no allow-origin grant.
+- Expiry: injected a correctly signed already-expired JWT at the request boundary; actual Express rejected it, one refresh and one eligible GET retry succeeded. This is an actual server expiry response with a wire fixture, not an observed fifteen-minute natural expiry.
+- Actual revoked session: logout endpoint revoked the exact cookie session while the page retained its memory JWT; next private GET retired the client identity/cache. Invalid credentials, logout/reload and account switch passed without old-owner state.
+- Two-owner native API and browser denied foreign IDs with safe 404 behavior; missing/invalid IDs and absent `/files` route were checked. Deep link/reload/Back did not replay Ask or retain exchanges.
+- Real PDF answer returned hotline extension 428 with physical page 1; citation activation opened and focused its source disclosure. Real TXT partial answer cited the 30-day notice and identified the unsupported CEO; TXT omitted page labels. Unsupported renewal-price question abstained without sources.
+- Native production Next repeated PDF answer, TXT partial and abstention. DOM observation confirmed nonempty provisional text before terminal completion for all three production answers. Measured submit-to-completion times: 4438 / 3936 / 3404 ms; these are not TTFT benchmarks. Development representative timings: 2897 / 4970 / 3969 ms.
+- Controlled browser faults distinguish EOF, malformed JSON, explicit error, foreign citation, Stop, delayed navigation/logout/account switch, late private list, restoration failure, network failure and lifecycle gates. A real loopback HTTP stream split UTF-8 writes and withheld terminal frames until provisional text appeared; sources stayed inactive until valid completion.
+- Safe rendering check blocks generated HTML/images/external navigation, renders hostile filename/excerpt as literal text, and verifies keyboard source focus. Actual workspace screenshots at 1280×900 and 375×812 had no horizontal overflow; controlled mobile Ask also passed. This is basic usability evidence, not comprehensive accessibility certification.
+
+### Fresh Checks And Preserved Failures
+
+| Command / Check                              | Final Result                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm --prefix client run typecheck`          | PASS; includes route generation and browser/component TypeScript                                            |
+| `npm --prefix client test`                   | PASS; 180 tests / 9 files, 60.06 s                                                                          |
+| `npm --prefix client run build`              | PASS; native production root/auth/detail routes; latest source includes delete-focus correction             |
+| `npm --prefix client run format:check`       | PASS; includes browser fixtures                                                                             |
+| Controlled Playwright                        | PASS; 15 tests; native HTTP fragmentation plus UI faults/safety                                             |
+| Native development / production / deletion   | PASS; staged observations and focused suites; production 18.8 s, final deletion 6.3 s                       |
+| `npm --prefix server run typecheck`          | PASS                                                                                                        |
+| `npm --prefix server test`                   | PASS standalone; 386 tests / 21 files, 103.89 s                                                             |
+| `npm --prefix server run build`              | PASS                                                                                                        |
+| `npm --prefix server run test:import`        | PASS; 245 emitted relative imports, no listener/connection                                                  |
+| `npm --prefix server run test:import:source` | PASS through reviewed Windows execution; 245 relative imports, no listener/connection                       |
+| `npm --prefix server run format:check`       | PASS; includes acceptance harness                                                                           |
+| Client lock replay                           | PASS; `npm ci --prefix client --ignore-scripts --cache .stage01/npm-cache`; 0 vulnerabilities               |
+| Dependency preservation                      | PASS; no pre-existing locked package version changed; server manifests/lock unchanged                       |
+| Bundle scan                                  | PASS; 19 static JS bundles, zero matches for known server secret values; no values disclosed                |
+| Hygiene / docs                               | Final whitespace, links/fences, source/ignored-file review and Section 5/13 preservation checked at closure |
+
+- No configured lint command exists. Explicit package checks ran; the aggregate root script was not separately rerun. Prior Stage 01 167-test evidence and earlier A01–A03 acceptance remain historical evidence, not new executions.
+- Initial expanded component test used nonexistent `client.dispose()`; behavior assertions ran but ten cleanup checks failed. Replaced with the actual Query cleanup API; eleven tests then passed. Added credential and delete-failure regressions; final component suite has thirteen tests within the 180-test pass.
+- Initial typecheck caught a missing `selectFile` destructuring binding; corrected it. npm 12 rejected the attempted focused-test flag combination; focused verification used the installed Vitest CLI, while final full suite used the package script.
+- First harness attempts failed before live app/user/provider writes: one wrong script path and access expiry 30 below the validated 900 minimum. Corrected the harness setting to 900; did not change backend validation.
+- Native test initially called Back before workspace navigation settled; corrected the state-based wait. Expiry fixture initially consumed the canceled StrictMode mount request; kept injection active until an actual 401 response, then verified the one-refresh budget. Resume mode retained only recorded checks from this same campaign to avoid repeating paid calls.
+- Invalid-credential assertion initially matched Next's route announcer too; scoped the alert by visible error text. No UI/backend behavior was changed for that locator fix.
+- Deletion automation initially assumed Mongo's checkpoint order was oldest-first; timed out before any deletion. Corrected ordering. Subsequent repeated login attempts hit the unchanged ten-per-fifteen-minute credential limiter (429). Used the existing authenticated MCP session for primary-owner deletion and let the limiter window expire; the final native deletion/empty/logout suite then passed. No limiter reset, IP change or bypass occurred.
+- Initial concurrent server regression: 385 PASS / 1 timeout in the existing cold parser/tokenizer test (5000 ms). Unchanged standalone rerun passed all 386; no timeout or backend workaround was introduced.
+- Source-import sandbox attempt failed before Scope import with `uv_os_get_passwd` / ENOMEM. Existing reviewed execution passed; production code was unchanged. Initial harness formatting warning was fixed and the configured formatting check passed.
+
+### Cleanup And Preservation
+
+- MCP deleted the primary owner's six files through actual confirmations (204); last-page deletion adjusted from six to five. Five subsequent deletions with the focus correction restored heading focus; cancel restored each trigger. Empty workspace appeared.
+- Final native deletion suite checked both empty workspaces, other-owner deletion, canonical 404, exact owner/file vector count zero, and logout/reload. The first successful primary deletion preceded the focus fix; that focus failure remains recorded above.
+- Capability-gated harness cleanup completed HTTP 200 at `2026-12-12T17:55:54.457Z`. Exact ledgered owner/file cleanup plus final namespace checks: users 0, sessions 0, files 0, points 0. Normal data/private-file hashes and acceptance index/config definitions matched before/after.
+- No database/collection drop, index reset, volume removal, Compose down, provider key change or normal-data mutation occurred.
+- Closed only owned native app processes; verified loopback ports 3000/8080 closed. Restored both original infrastructure container IDs to `exited`; original named mounts remained present. Controlled-only final browser regression required no backend/store/provider access and its owned Next process was stopped afterward.
+- Campaign is closed. Ignored ledgers, fixture credentials, caches, dependencies, `.next`, `dist` and browser output are excluded from source deliverables. No new private `.env` file was introduced or modified.
+
+### Amendment-Local Stage 02 Acceptance Ledger
+
+| ID      | Actual Result                | Evidence Boundary                                                                                                                        |
+| ------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| A01–A10 | PASS, Retained And Regressed | Stage 01 foundation plus fresh full client/server checks                                                                                 |
+| A11     | PASS                         | Real auth, cookies/CORS, restoration, signed-expiry wire fixture, revoked session and controlled gating                                  |
+| A12     | PASS                         | Real PDF/TXT upload/list/pages/edit/revision/vector invariance/delete; controlled loading/error/lifecycle and duplicate checks           |
+| A13     | PASS                         | Live development/production PDF/TXT answers, partial/abstention, incremental text and physical/null citation display                     |
+| A14     | PASS                         | Browser Stop/navigation/logout/account-switch/late-list/protocol faults; native HTTP fragmentation and foundation retirement regressions |
+| A15     | PASS                         | Actual deep link/reload/history, foreign/missing/invalid IDs and two-owner isolation; no `/files` list or implicit Ask                   |
+| A16     | PASS                         | Minimal single-column UI, desktop/mobile, dialogs/keyboard/focus, safe Markdown and literal source text                                  |
+| A17     | PASS                         | Fresh regressions, browser evidence, zero-fixture cleanup, protected-state preservation and reconciled docs                              |
+| A18     | NOT RUN                      | Optional Stage 02B deferred; no owner skip or execution decision                                                                         |
+| A19–A22 | NOT RUN                      | Mandatory Stage 03 implementation/packaged acceptance absent                                                                             |
+| A23     | NOT RUN                      | Stage 01/02 documentation contribution complete; all-stage closure pending                                                               |
+
+- Stage 02: 7 PASS, 0 final FAIL, 0 BLOCKED, 0 NOT RUN. Whole amendment current totals: 17 PASS / 6 NOT RUN; historical failures remain above.
+
+### Independent PLAN Crosswalk And Documentation
+
+| PLAN Criterion | Current Full Result | Scope / Remaining Boundary                                                                             |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------ |
+| A04.01–A04.05  | PASS                | Native browser auth, files, Ask, isolation, faults, navigation and basic usability                     |
+| A04.06         | NOT RUN             | Native builds pass; application images/Compose/Node 24 Linux startup missing                           |
+| A04.07         | NOT RUN             | Native production Next real-provider journey passes; mandatory final-container acceptance still absent |
+| A04.08         | NOT RUN             | Native regressions/cleanup/preservation pass; final packaged regression still outstanding              |
+| A04.09         | NOT RUN             | Current native evidence/README/manual complete; final all-stage records pending                        |
+| P01–P06        | PASS, Retained      | Prior independent server acceptance and unchanged contracts                                            |
+| P07            | PASS                | A04.01–A04.05 native browser scope                                                                     |
+| P08–P09        | NOT RUN             | Mandatory packaged delivery and complete PLAN evidence                                                 |
+
+- Reconciled root/client/server AGENTS, RAG skill status, PLAN/A04 current disposition, this CONTEXT, MANUAL and README. Preserved client Sections 5/13 and technical RAG/backend contracts. A01–A03 amendment files are deliberate no-ops: their accepted scope and limitations did not change.
+- The RAG skill remains the authority for provenance/stream policy; only its obsolete stage-status summaries needed updating. Protected skill writes used reviewed access.
+
+### Documentation Closure Verification
+
+- Checked nine current documentation files, 55 relative links/anchors and 133 fenced blocks: no missing targets, broken anchors, unclosed fences, replacement characters, trailing whitespace or missing final newlines. Current README and appended evidence/manual/disposition sections passed Markdown formatting; historical formatting was preserved.
+- Reviewed all 44 changed/new candidate files. Known server secrets and actual campaign capability/password produced zero source matches. The harness now generates its ephemeral password at runtime; no actual fixture credential is versioned. Static harness syntax passed without restarting the closed campaign.
+- Final client typecheck/format passed after browser-fixture edits and lock replay. The final controlled-only suite passed 15 tests in 13.2 s, including hostile source text. Its owned Next process was stopped; no live provider/store was used. Final whitespace/status and closed-listener checks passed; Git autocrlf notices were informational. Client AGENTS Sections 5/13 remained unchanged.
+
+### Remaining Limits And STOP
+
+- No blocker remains for the approved Stage 02 native scope. Preserve accepted extraction/table/header limits, no OCR/original retention, external processing/privacy/billing caveats, finite context/K, corpus-specific semantic evidence and best-effort remote cancellation.
+- Normal configured BM25 setup remains outstanding; only the pre-existing compatible isolated collection was used. Node 24/Linux/native dependency loading, final application containers, production Compose exposure/persistence and packaged startup/browser acceptance remain unverified.
+- Optional 02B is deferred, not skipped. Owner must choose refinement or explicitly skip it. Stage 03 requires separate GO covering final Compose/container/volume/network identities, environment/origins/ports, approved setup, fixture/account/privacy/provider ceilings, cleanup/preservation and desired final service state. No Git mutation or PLAN 02 work is authorized.
+- Stage 02: FINISHED. Stage status: `IMPLEMENTED & VERIFIED` within functional native-browser scope. Amendment 04 and PLAN 01 remain `NOT YET BUILT` overall because mandatory implementation stages are incomplete. Next authorized action: NONE — STOP. Awaiting your explicit decision on Stage 02B and separate approval for Stage 03.

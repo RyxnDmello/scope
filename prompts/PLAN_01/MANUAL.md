@@ -6,7 +6,7 @@
 - Local tests mock persistence and use real crypto/validation primitives. They do not connect to MongoDB or Qdrant.
 - Stage 02 was explicitly approved and exercised against existing Scope infrastructure with isolated synthetic writes; future runs must preserve the same target/cleanup boundaries.
 - Current result: A02 and A03 are independently `IMPLEMENTED & VERIFIED` for approved native server scope after the recorded hybrid follow-up resolved M03. Earlier failure procedures/results remain historical.
-- A04 Stage 01 is `IMPLEMENTED & VERIFIED` for deterministic foundation only; [current reproduction](#amendment-04-stage-01--current-foundation-reproduction) is below. A04/PLAN 01 remain `NOT YET BUILT`; Stage 02 execution is on hold pending renewed user approval.
+- A04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for foundation and the functional native-browser MVP; [current native reproduction](#amendment-04-stage-02--native-browser-reproduction) supersedes the historical Stage 01 hold below. A04/PLAN 01 remain `NOT YET BUILT`; optional 02B requires owner choice and mandatory Stage 03 requires separate GO.
 - Do not run application Docker builds, unapproved provider/store work, Git mutations, volume deletion or global cleanup.
 
 ## Prerequisites And Installation
@@ -727,3 +727,113 @@ git diff --check
 - Await explicit renewed Stage 02 GO after the Stage 01 writeup review. Preserve the reviewed plan without executing it.
 - Before any live run, recheck exact resource/port ownership, provider account/privacy/pricing, compatible isolated setup, cumulative budget, fixture ledger and restoration/cleanup plan.
 - Optional 02B remains deferred; Stage 03 final containers and Git operations require separate approval.
+
+## Amendment 04 Stage 02 — Native Browser Reproduction
+
+### Current Boundary
+
+- Stage 02 is FINISHED / `IMPLEMENTED & VERIFIED` for the functional native-browser MVP. A04/PLAN 01 remain `NOT YET BUILT`; final application packaging is absent.
+- This current section supersedes earlier Stage 01 hold language. The closed campaign is evidence, not permission to repeat live effects. Optional 02B needs owner choice; Stage 03 needs separate GO.
+- Source follows existing services → hooks → components. No backend business/API contract changed. Root workspace, auth routes and file detail/Ask are implemented; `/files` alone is a framework 404.
+
+### Deterministic Checks
+
+- Run configured commands individually and fail on every nonzero exit. Supply only the process-local public API variable; preserve private files:
+
+```powershell
+$env:NEXT_PUBLIC_API_URL = "http://localhost:8080/api"
+$env:NEXT_TELEMETRY_DISABLED = "1"
+npm ci --prefix client --ignore-scripts --cache .stage01/npm-cache
+npm --prefix client run typecheck
+npm --prefix client test
+npm --prefix client run build
+npm --prefix client run format:check
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+git diff --check
+```
+
+- Restore any prior process environment values afterward; do not write them to private config merely for tests.
+- Expected at this checkpoint: 180 client tests / 9 files; 386 server tests / 21 files; 245 source/compiled relative imports. These counts describe the recorded run; fresh commands establish new results.
+- Run full client/server suites separately on this host. Preserve the 5000 ms parser test timeout; the concurrent cold-load timeout is documented in CONTEXT, and the unchanged standalone server suite passed.
+- Windows tsx can fail before application import with `uv_os_get_passwd` / ENOMEM. Use the established reviewed execution path when permitted; do not change production code to hide the restriction.
+- Client format scripts include `browser/`; Vitest excludes browser specs. No separate lint script is configured. Native production routes are `/`, `/login`, `/register`, `/files/[fileId]` and framework not-found.
+
+### Controlled Browser Regression
+
+- Use existing installed system Chrome through Playwright's `channel: chrome`; no browser binary download or global tool installation is needed for the recorded host.
+- Start only the native client in a separate terminal. A production build already made with the approved public API URL may use:
+
+```powershell
+npm --prefix client start
+```
+
+- In another terminal:
+
+```powershell
+npm --prefix client run test:browser
+```
+
+- Default expected result: 15 controlled tests PASS; the two live test entries are skipped without `SCOPE_NATIVE_ACCEPTANCE`. API routes are intercepted; the fragmented-body fixture starts its own ephemeral loopback listener and closes it. No real backend, datastore or provider is required.
+- Tests cover gated restoration, network/empty-state recovery, late-list account switch, EOF/malformed/error/foreign-citation streams, Stop/navigation/logout races, lifecycle gates, safe Markdown/literal source text, keyboard/focus and narrow layout.
+- Real loopback SSE intentionally writes a split UTF-8 delta and withholds terminal frames until the browser displays provisional text. Route-fulfilled faults remain separately labeled controlled evidence.
+- `client/playwright.config.ts`: one worker, zero retries, output only under ignored `.stage01/a04-stage02/playwright`, traces/screenshots/video disabled. Do not attach sensitive browser profiles or publish raw browser evidence.
+- Stop only the owned client process after verification. With `npm run dev`, Next StrictMode is also exercised; repeat production checks only when a changed boundary warrants it.
+
+### Future Live Campaign Preconditions
+
+| Check          | Required Approval / Evidence                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Runtime        | Exact native loopback ports 3000/8080 and existing ownership; no unknown process termination               |
+| Infrastructure | Existing Scope MongoDB/Qdrant IDs, images, mounts, network and initial service state                       |
+| Targets        | Approved empty isolated `scope_a02_a03_acceptance` / `scope_a02_a03_acceptance_chunks`; compatible indexes |
+| Setup          | Explicit permission for any missing-compatible setup; no reset/drop/migration                              |
+| Fixtures       | Two absent-before synthetic owners; primary six PDF/TXT files and one foreign TXT; at most twelve chunks   |
+| Provider       | Approved paid account/privacy, exact models and current pricing/availability                               |
+| Budget         | Explicit ceilings and pre-dispatch worst-case reservations; no automatic budget reset after interruption   |
+| Cleanup        | Exact recorded owners/files/revisions, normal/private hashes, original final running/stopped state         |
+
+- Recorded scope used existing stopped `scope-mongodb-1` / `scope-qdrant-1`, Atlas Local 8.0 / Qdrant 1.20.2 and existing Scope named volumes. No new containers, application images or parallel Compose project were created.
+- `server/scripts/acceptanceFrontendStage02.mjs` is restricted to this approved native campaign. It reads server configuration privately, verifies normal addresses/model IDs, applies process-only isolated settings and asserts the namespace is empty before writes. It uses the compiled actual app and read-only startup compatibility checks.
+- The script keeps access expiry at the validated 900-second minimum. The expiry browser test creates an already-expired correctly signed wire token; it does not wait fifteen minutes or weaken backend validation.
+- The closed campaign used ceilings of USD 1 / 80 paid HTTP dispatches / 12 generations / 12 ingested chunks / 100000 counted input / 25000 output-plus-thinking tokens. A later run must reconfirm its own approval; do not reuse old authorization.
+- The harness writes ignored `current.json` with synthetic credentials and a random loopback control capability. Never print/commit that file, tokens, cookies or private environment files. The public ledger stores IDs, hashes and bounded usage evidence.
+- Synthetic fixture files must be prepared under ignored `.stage01/a04-stage02/fixtures/`: two-page `handbook.pdf` (hotline 428; expenses/receipts page 2), `agreement.txt` (JP-42, thirty-day notice, no CEO/renewal price), `note1.txt`–`note4.txt` and `foreign.txt` (FOREIGN-99). Generate the PDF using the existing `server/tests/fixtures/pdf.ts` synthetic helper; no private corpus or original persistence.
+- After renewed GO, successful compatible store readiness and server build, run `node scripts/acceptanceFrontendStage02.mjs` from `server/`. Do not launch a second harness against an active campaign: preserve cumulative budget and fixture ownership.
+
+### Explicit Live Opt-In
+
+- Start native Next dev with the approved public URL; actual Express is provided by the one acceptance harness. In a separate terminal:
+
+```powershell
+$env:SCOPE_NATIVE_ACCEPTANCE = "dev"
+npm --prefix client run test:browser -- native.spec.ts
+Remove-Item Env:SCOPE_NATIVE_ACCEPTANCE
+```
+
+- Follow the native test with MCP journeys as useful. Use only fixture credentials read privately from the ignored campaign file; do not copy them into screenshots or versioned code.
+- The native workflow checks real cookie/CORS, restoration, file pages, upload/metadata, PDF/TXT answer/partial/abstention, isolation, expiry and revoked session. It reuses already-created campaign fixtures instead of duplicating ingestion.
+- Only after stopping the owned dev process, run a production build and `npm --prefix client start` on the same port. Set `SCOPE_NATIVE_ACCEPTANCE=production` for representative real PDF/TXT answers and abstention against the same guarded backend; this is native production Next, not packaged acceptance.
+- `SCOPE_NATIVE_RESUME=1` may resume recorded completed checks from the same run ID after a test correction; report composite evidence and preserve failed runs. Never use it to skip unknown/unpassed checks or reset paid usage. Default is a fresh test run.
+- Browser assertions intentionally wait for completed navigation and real auth responses. Development StrictMode can cancel its first mount read; the wire expiry fixture remains active until an actual 401 is observed, then allows the single safe retry.
+- Avoid unnecessary login repeats: credentials share the existing ten-attempt/fifteen-minute per-IP limiter. On 429, preserve the limiter, use existing authenticated contexts where appropriate or let the window expire. Do not reset the server, spoof IPs or widen limits.
+
+### Cleanup And Expected Final State
+
+- After valid answer acceptance, `SCOPE_NATIVE_ACCEPTANCE=cleanup` runs the separate native deletion suite, including permanent confirmation, cancel/success focus, canonical 404/vector absence, empty workspace and logout/reload. Clear the variable afterward.
+- Actual MCP deletion may establish the same checks without repeating the full scripted journey; document which tool proved each result. The recorded primary-owner deletions were completed through MCP; the final native suite verified both empty workspaces and the remaining other-owner deletion.
+- Before deleting, checkpoint exact owned IDs through the protected `/status` control endpoint. The harness reserves synthetic emails before writes and records their users/files/revisions; never delete an unledgered resource.
+- Invoke capability-authenticated POST `/cleanup` through the control URL read privately from `current.json`. It removes only ledgered fixtures through the actual file service, verifies all owned revisions absent, removes exact sessions/users and checks namespace totals and normal/private hashes/index definitions.
+- Only after cleanup succeeds, POST `/stop` closes the owned API/control listeners. Stop the owned Next process; restore the two approved original containers to their initial stopped state. Never run Compose down/drop/prune/reset or remove volumes.
+- Recorded final campaign `mxkojmek`: 47 paid HTTP calls, eight generations, eight chunks, 4841 counted input and 1027 output/thinking tokens; conservative USD 0.00820815, not an invoice. Cleanup users/sessions/files/points all zero; protected hashes/indexes matched. Both original container IDs/mounts remained present and stopped; ports 3000/8080 were closed.
+- The normal application collection still requires separately approved additive BM25 setup; the already-compatible isolated indexes were reused. Do not claim this campaign initialized normal development data.
+
+### Next Gate
+
+- Stage 02 is complete within native scope. Optional 02B is deferred, not skipped: await owner refinement instructions or explicit skip.
+- Stage 03 requires separate GO for final application Dockerfiles/Compose, Node 24 Linux/native dependencies, exact final services/data/ports/origins, non-destructive setup, fixture/provider ceilings, cleanup/preservation and desired final service state.
+- Do not infer application-container, packaged startup, full-browser-matrix or universal RAG accuracy from these native checks. No Stage 03, Git mutation or PLAN 02 work is authorized.
