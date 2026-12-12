@@ -3,8 +3,8 @@
 - Scoped engineering instructions for `client/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own browser presentation, authenticated request consumption, remote state and route-local chat lifecycle.
-- Current state: Amendment 01 Stage 01 neutral Next.js/Tailwind/shadcn scaffold builds and typechecks; auth UI remains future work, and native runtime checks were explicitly excluded from Amendment 01 Stage 02.
-- Scaffold commands: `npm run typecheck` (includes `next typegen`), `npm run build`, `npm run format:check`; local `dev`/`start` runtime acceptance was explicitly excluded from Amendment 01 Stage 02 by the user; no auth UI/runtime verification is claimed.
+- Current state: Amendment 04 Stage 01 frontend foundation is `IMPLEMENTED & VERIFIED` for deterministic scope: native useFetch, independently testable domain services, coordination hooks, one in-memory auth authority, Query file state, runtime validation and SSE consumption. Product UI/native browser acceptance remain pending; A04 and PLAN 01 remain `NOT YET BUILT`. Stage 02 execution is on hold pending renewed user approval.
+- Foundation commands: `npm run typecheck` (includes `next typegen`), `npm test`, `npm run build`, `npm run format:check`; actual outcomes and reproduction are in PLAN 01 CONTEXT/MANUAL. A01's client runtime exclusion remains historical; A04 Stage 01 establishes deterministic checks only.
 
 ---
 
@@ -170,22 +170,15 @@ client/
 │   │   ├── layout.tsx
 │   │   ├── page.tsx
 │   │   ├── globals.css
-│   │   ├── (auth)/
-│   │   │   ├── layout.tsx
-│   │   │   ├── login/page.tsx
-│   │   │   └── register/page.tsx
-│   │   └── (workspace)/
-│   │       ├── layout.tsx
-│   │       └── files/
-│   │           ├── page.tsx
-│   │           ├── loading.tsx
-│   │           └── [fileId]/page.tsx
+│   │   ├── login/page.tsx             # Stage 02
+│   │   ├── register/page.tsx          # Stage 02
+│   │   └── files/[fileId]/page.tsx    # Stage 02
 │   ├── components/
 │   │   ├── ui/
-│   │   ├── auth/
-│   │   ├── layout/
-│   │   ├── files/
-│   │   └── chat/
+│   │   ├── Auth/
+│   │   ├── Layout/
+│   │   ├── File/
+│   │   └── Ask/
 │   ├── services/
 │   │   ├── auth.service.ts
 │   │   ├── file.service.ts
@@ -212,15 +205,14 @@ client/
 
 ### Route Ownership
 
-| URL               | Next.js Entry                         | Responsibility                        |
-| ----------------- | ------------------------------------- | ------------------------------------- |
-| `/`               | `app/page.tsx`                        | Auth-aware redirect after restoration |
-| `/login`          | `(auth)/login/page.tsx`               | Login form                            |
-| `/register`       | `(auth)/register/page.tsx`            | Account registration                  |
-| `/files`          | `(workspace)/files/page.tsx`          | File workspace                        |
-| `/files/[fileId]` | `(workspace)/files/[fileId]/page.tsx` | File details and Ask                  |
+| URL               | Next.js Entry                 | Responsibility                      |
+| ----------------- | ----------------------------- | ----------------------------------- |
+| `/`               | `app/page.tsx`                | Protected file workspace (Stage 02) |
+| `/login`          | `app/login/page.tsx`          | Login form                          |
+| `/register`       | `app/register/page.tsx`       | Account registration                |
+| `/files/[fileId]` | `app/files/[fileId]/page.tsx` | File details and Ask                |
 
-- Group authentication and workspace layouts using App Router route groups.
+- The approved A04 route contract uses `/` as the workspace; no standalone `/files` page. Product routes remain Stage 02 work.
 - Keep parent page content in `page.tsx`, not in shared layouts.
 - Follow `[fileId]` dynamic segment conventions; validate params before private requests.
 - Preserve deep links, refresh and Back/Forward navigation without automatic Ask replay.
@@ -230,74 +222,590 @@ client/
 
 ## 5. Engineering & Documentation Conventions
 
-### Naming & Files
+### 5.1. General Engineering Principles
 
-| Category             | Convention                                        | Example                               |
-| -------------------- | ------------------------------------------------- | ------------------------------------- |
-| Routes / Layouts     | Next.js-required names                            | `page.tsx`, `layout.tsx`, `[fileId]/` |
-| Domain Directories   | Lowercase                                         | `components/files/`, `hooks/chat/`    |
-| Component / Provider | PascalCase file and symbol                        | `FileWorkspace.tsx`                   |
-| Hook                 | `use<Name>.ts`, no JSX                            | `useFile.ts`, `useAsk.ts`             |
-| Service              | Domain + `.service.ts`                            | `rag.service.ts`                      |
-| Store                | Domain + `.store.ts`                              | `auth.store.ts`                       |
-| Validator            | Domain / operation + `.validator.ts` where useful | `file.validator.ts`                   |
-| Helpers / Variables  | camelCase                                         | `parseSse`, `fileId`                  |
-| Types / Interfaces   | PascalCase                                        | `FileDto`, `Citation`                 |
-| Tests                | camelCase + `.test.ts` / `.test.tsx`              | `parseSse.test.ts`                    |
+- Write clean, readable, explicit and consistently organized TypeScript.
+- Prioritize correctness, maintainability and simplicity over brevity or clever abstractions.
+- Preserve the approved Next.js App Router architecture and service–hook–component separation.
+- Treat this section as the authoritative reference for frontend cosmetic coding conventions.
+  - The examples provided here are sufficient for understanding and applying the required style.
+  - Do not inspect external repositories solely to determine cosmetic coding conventions.
+  - Examples illustrate organization and coding style; they do not supersede approved technical contracts.
+- Apply these conventions from the beginning of implementation.
+- Apply these conventions to newly introduced and modified handwritten source and tests.
+- Preserve existing user modifications.
+- Do not perform unrelated formatting sweeps or introduce cosmetic abstractions.
+- Prettier handles mechanical formatting; this section governs semantic organization and readability.
 
-- Preserve Next.js, shadcn and tooling-required filenames as exceptions.
-- Prefer readable names and established neighboring conventions over mechanical renaming.
-- Use normal function declarations for components, providers and hooks; prefer small arrow functions for helpers/actions.
-- Prefer default exports for page and component entry functions; follow generated shadcn exports unchanged.
-- Return named actions from domain hooks; expose only needed query state and mutations.
+### 5.2. Naming & File Organization
 
-### Source-Root Aliases
+| Category                   | Convention                         | Example                  |
+| -------------------------- | ---------------------------------- | ------------------------ |
+| Component Domain Directory | PascalCase                         | `components/File/`       |
+| Component                  | PascalCase                         | `FileWorkspace.tsx`      |
+| Provider                   | PascalCase                         | `AuthProvider.tsx`       |
+| Hook Domain Directory      | Lowercase                          | `hooks/auth/`            |
+| Hook                       | `use<Name>.ts`                     | `useFile.ts`             |
+| Service Domain Directory   | Lowercase                          | `services/file/`         |
+| Service Aggregator         | Domain + `.service.ts`             | `file.service.ts`        |
+| Service Operation          | camelCase                          | `getFile.ts`             |
+| Configuration              | Domain + `.config.ts`              | `query.config.ts`        |
+| Store                      | Domain + `.store.ts`               | `auth.store.ts`          |
+| Validator                  | Domain/operation + `.validator.ts` | `login.validator.ts`     |
+| Utility                    | camelCase                          | `parseSse.ts`            |
+| Error Class                | PascalCase                         | `ApiError.ts`            |
+| Variables / Functions      | camelCase                          | `accessToken`, `getFile` |
+| Types / Interfaces         | PascalCase                         | `FileDto`, `FileStatus`  |
+| Constants                  | UPPER_SNAKE_CASE                   | `API_BASE_URL`           |
+| Tests                      | camelCase + `.test.ts`             | `parseSse.test.ts`       |
 
-| Alias           | Intended Target                                             |
-| --------------- | ----------------------------------------------------------- |
-| `@/*`           | `src/*` (framework / shadcn-compatible fallback)            |
-| `@components/*` | `src/components/*`                                          |
-| `@hooks/*`      | `src/hooks/*`                                               |
-| `@services/*`   | `src/services/*`                                            |
-| `@stores/*`     | `src/stores/*`                                              |
-| `@validators/*` | `src/validators/*`                                          |
-| Other Aliases   | `constants`, `types`, `utils`, `providers`, `lib` as needed |
+- User-controlled multiword filenames and directories use lowerCamelCase unless a specific convention above applies.
+- Single-word names may remain lowercase.
+- Do not use hyphenated user-controlled TypeScript or TSX filenames.
+- Use `.test.tsx` only when JSX is actually required.
+- Prefer descriptive names that communicate responsibility.
+- Use predicate names beginning with `is`, `has`, `can` or `should` where appropriate.
 
-- Use existing aliases; introduce dedicated aliases only when they improve cross-root imports.
+Exceptions:
+
+- Preserve Next.js-required filenames and route segment conventions.
+- Preserve generated shadcn/ui lowercase filenames and exports under `components/ui/`.
+- Preserve framework/tool-required names such as `next.config.ts`, `next-env.d.ts` and test-runner configuration files.
+- Do not rename established files solely for cosmetic consistency unless explicitly authorized.
+
+### 5.3. Folder-Based Routing
+
+- Use Next.js App Router directory conventions.
+- New routes must use directories corresponding to URL segments.
+- Dynamic parameters must use Next.js bracketed directories, such as `[fileId]/`.
+- Use `page.tsx` for page entry points.
+- Use `layout.tsx` only for presentation or providers genuinely shared by descendant routes.
+- Parent-page content belongs in the parent `page.tsx`, not its shared layout.
+- Keep route entries thin.
+  - Route entries own page composition and framework-specific routing.
+  - Hooks own React lifecycle and application coordination.
+  - Services own non-React API and transport operations.
+  - Components own presentation.
+- Do not place HTTP requests, session rotation, SSE parsing or backend business rules directly inside route entries.
+- Do not manually edit Next.js-generated route types.
+- Do not introduce route groups, parallel routes, intercepted routes or additional layouts without a concrete requirement.
+
+Illustrative PLAN 01 structure:
+
+```text
+app/
+├── layout.tsx
+├── page.tsx
+├── globals.css
+├── login/
+│   └── page.tsx
+├── register/
+│   └── page.tsx
+└── files/
+    └── [fileId]/
+        └── page.tsx
+```
+
+- This illustrates route conventions, not authorization to create routes before their approved implementation stage.
+
+### 5.4. Components & Providers
+
+Component domain directories and reusable component files use PascalCase.
+
+```text
+components/
+├── Auth/
+│   ├── LoginForm.tsx
+│   └── RegisterForm.tsx
+├── File/
+│   ├── FileWorkspace.tsx
+│   └── FileList.tsx
+├── Ask/
+│   ├── AskPanel.tsx
+│   └── AskComposer.tsx
+├── Common/
+└── ui/
+```
+
+- Keep `components/ui/` reserved for shadcn primitives.
+- Preserve generated primitive APIs and export conventions.
+- Organize domain components according to their responsibility.
+- Do not create one directory or component per trivial JSX element.
+- Extract components when reuse, complexity or ownership justifies extraction.
+- Keep providers focused on shared application context.
+- Do not introduce a provider for state that belongs to one component or route.
+
+#### Component & Provider Exports
+
+React components and providers must use normal function declarations.
+
+```tsx
+interface FileWorkspaceProps {
+  fileId: string;
+}
+
+export default function FileWorkspace({ fileId }: FileWorkspaceProps) {
+  // Implementation.
+}
+```
+
+- Prefer default exports for primary component and provider entry points.
+- Use named interfaces for component props.
+- Destructure props in the function parameters where readable.
+- Keep component-specific interfaces beside their owning component.
+- Export prop interfaces only when another module genuinely requires them.
+- Preserve framework-required and generated export conventions.
+
+### 5.5. Hooks
+
+- Hook domain directories remain lowercase.
+- Hook filenames use `use<Name>.ts`.
+- Hook files contain no JSX.
+- Hook entry functions must use normal function declarations.
+- Prefer default exports for primary domain hooks.
+- Hooks own React lifecycle, form coordination, domain actions and query/mutation integration.
+- Hooks must directly invoke the applicable domain service.
+- Hooks must not duplicate endpoint implementation or transport authentication logic.
+- Do not introduce unnecessary intermediate hooks or coordination layers.
+
+Organize domain hooks in the following order:
+
+1. Imports.
+2. Hook-specific types or interfaces.
+3. Hook declaration.
+4. Required store, transport and React hooks.
+5. Derived values.
+6. Named operation implementations.
+7. Applicable TanStack Query queries/mutations and effects, in valid React hook order.
+8. Explicit return object.
+
+- Maintain unconditional and stable React hook invocation order.
+- Define domain operations as named arrow functions.
+- Define operation implementations before passing them to React Query.
+- Destructure the query/mutation fields actually required.
+- Return only the named actions and state required by consumers.
+- Do not return the entire query or mutation object without a concrete need.
+- Use TanStack Query for applicable canonical remote data and mutations.
+- Do not force ephemeral state or live SSE readers into React Query.
+
+#### Representative Hook Example
+
+```ts
+import { useQuery } from "@tanstack/react-query";
+
+import useFetch from "@hooks/useFetch";
+
+import fileService from "@services/file.service";
+
+import useAuthStore from "@stores/auth.store";
+
+export default function useFile(fileId: string) {
+  const { request } = useFetch();
+
+  const sessionGeneration = useAuthStore((state) => state.sessionGeneration);
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const getFile = async (signal: AbortSignal) => {
+    const result = await fileService.get(request, fileId, signal);
+
+    return result;
+  };
+
+  const {
+    data: file,
+    error,
+    isPending,
+    isFetching,
+    refetch,
+  } = useQuery({
+    queryKey: ["files", sessionGeneration, fileId],
+    queryFn: ({ signal }) => getFile(signal),
+    enabled: isAuthenticated && Boolean(fileId),
+    retry: false,
+  });
+
+  return {
+    file,
+    error,
+    isPending,
+    isFetching,
+    refetch,
+  };
+}
+```
+
+- This example establishes hook organization, not a new public service signature or authentication-store schema.
+- Use the actual approved request, query-key, session and validation contracts.
+- Do not introduce redundant local variables or functions merely to match the example mechanically.
+- The shared authenticated transport owns its approved retry policy; React Query must not multiply those retries.
+
+### 5.6. Services & Non-React Operations
+
+- Mirror the server's public API domains through functional services.
+- Group related operations under `services/<domain>/`.
+- Export the domain operations through `<domain>.service.ts`.
+- Keep individual operations independently testable.
+- Services must remain ordinary TypeScript functions.
+- Services must not invoke React hooks.
+- Services must not contain JSX, component state, navigation or presentation notifications.
+- Do not introduce service classes, repository layers or dependency-injection frameworks without an approved requirement.
+- Preserve the shared native Fetch transport and session coordination.
+- Use the approved `useFetch` integration without creating a second authentication owner.
+
+#### Service Aggregator Example
+
+```ts
+import get from "./file/get";
+import list from "./file/list";
+import upload from "./file/upload";
+import update from "./file/update";
+import remove from "./file/remove";
+import ask from "./file/ask";
+
+const fileService = {
+  get,
+  list,
+  upload,
+  update,
+  remove,
+  ask,
+};
+
+export default fileService;
+```
+
+#### Service Operation Example
+
+```ts
+const getFile = async (
+  request: ApiRequest,
+  fileId: string,
+  signal?: AbortSignal,
+) => {
+  const response = await request(`/files/${fileId}`, {
+    method: "GET",
+    signal,
+  });
+
+  const result = await parseFileResponse(response);
+
+  return result;
+};
+
+export default getFile;
+```
+
+- The examples are illustrative.
+- Actual request signatures, error parsing and DTO validation must follow the implemented shared transport contract.
+- Do not duplicate validation already performed by the responsible boundary.
+
+### 5.7. Functions & Export Conventions
+
+| Declaration             | Preferred Export / Syntax                       |
+| ----------------------- | ----------------------------------------------- |
+| React Component         | Default-exported function declaration           |
+| React Provider          | Default-exported function declaration           |
+| Domain Hook             | Default-exported function declaration           |
+| Service Operation       | Named arrow function followed by default export |
+| Service Aggregator      | Named object followed by default export         |
+| Shared Utility          | Named arrow function/export                     |
+| Store Action            | Named arrow function                            |
+| Shared Type / Interface | Named export                                    |
+| Error Class             | Default export where it owns the module         |
+
+- React component, provider and hook entry functions must use normal function declarations.
+- Functions nested inside hooks and other handwritten helpers must use arrow functions.
+- Object action implementations should use arrow functions.
+- Class constructors, getters/setters and interface method signatures retain their required syntax.
+- Define arrow functions before any expression that reads them.
+- Define named action implementations above hook return objects.
+- Return named function references rather than complex inline implementations.
+- Use explicit return types when they clarify exported contracts or library boundaries.
+- Prefer inferred return types when the resulting contract is obvious.
+- Do not rely on function hoisting for operation initialization.
+
+### 5.8. Mechanical Formatting
+
+Preserve Scope's existing Prettier configuration.
+
+| Property               | Requirement   |
+| ---------------------- | ------------- |
+| Indentation            | Two spaces    |
+| Tabs                   | Disabled      |
+| Quotes                 | Double quotes |
+| Semicolons             | Required      |
+| Trailing Commas        | Enabled       |
+| Line Endings           | LF            |
+| Print Width            | 80 characters |
+| Arrow Parameters       | Parenthesized |
+| Object Bracket Spacing | Enabled       |
+| Final Newline          | Required      |
+
+- Use the existing npm formatting scripts.
+- Do not introduce additional formatting or import-sorting plugins.
+- Respect formatter-managed wrapping.
+- Exclude generated files, dependencies and build artifacts.
+- Format only the authorized change scope.
+- Mechanical formatting does not replace manual readability requirements.
+
+### 5.9. Imports & Module Resolution
+
+#### Import Grouping
+
+Place directives such as `"use client"` before imports.
+
+Use the following broad import order:
+
+1. Node.js built-ins and third-party dependencies, where applicable.
+2. Hooks.
+3. Components.
+4. Providers.
+5. Services.
+6. Stores.
+7. Configuration and constants.
+8. Validators.
+9. Types.
+10. Utilities and errors.
+11. Same-domain relative modules.
+12. Stylesheet imports.
+
+- Keep package imports together immediately below directives.
+- Group internal imports by architectural responsibility.
+- Internal group ordering may follow the module's primary responsibility.
+- Separate distinct import groups using exactly one blank line.
+- Do not place blank lines between imports belonging to the same group.
+- Do not alphabetically sort unrelated architectural groups.
+- Consolidate imports from the same module.
+- Use `import type` or inline type imports where appropriate.
+- Preserve side-effect ordering where execution order matters.
+
+#### Import Example
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { FileText } from "lucide-react";
+
+import useFile from "@hooks/files/useFile";
+import useAsk from "@hooks/rag/useAsk";
+
+import AskPanel from "@components/Ask/AskPanel";
+import FileDetails from "@components/File/FileDetails";
+
+import type { FileDto } from "@type/file";
+
+import { formatFileSize } from "@utils/file";
+```
+
+#### Source-Root Aliases
+
+| Alias           | Intended Target    |
+| --------------- | ------------------ |
+| `@components/*` | `src/components/*` |
+| `@hooks/*`      | `src/hooks/*`      |
+| `@services/*`   | `src/services/*`   |
+| `@stores/*`     | `src/stores/*`     |
+| `@providers/*`  | `src/providers/*`  |
+| `@config/*`     | `src/config/*`     |
+| `@constants/*`  | `src/constants/*`  |
+| `@validators/*` | `src/validators/*` |
+| `@type/*`       | `src/types/*`      |
+| `@utils/*`      | `src/utils/*`      |
+| `@errors/*`     | `src/errors/*`     |
+| `@lib/*`        | `src/lib/*`        |
+| `@/*`           | `src/*`            |
+
+- Prefer dedicated aliases for cross-root imports.
+- Preserve singular `@type/*` for consistency with the server.
+- Preserve `@/*` as the framework/shadcn-compatible fallback.
+- Introduce aliases only when their corresponding directories are required.
 - Use short relative imports within the same domain.
-- Verify resolution in Next.js development, tests and production builds.
-- Do not alter generated aliases merely to conform to a preferred pattern.
+- Prefer extensionless frontend imports.
+- Avoid deep relative import chains.
+- Configure aliases through TypeScript and supported test-runner mechanisms.
+- Verify alias resolution in development, deterministic tests and production builds.
+- Preserve Next.js-compatible bundler module resolution; do not copy server-specific NodeNext or alias-rewriting tooling.
 
-### TypeScript & Validation
+### 5.10. Whitespace & Logical Separation
 
-- Use strict `.ts` and `.tsx`; do not weaken compiler strictness to bypass errors.
-- Use named interfaces for component props and domain objects; named unions for status/action variants.
-- Use Zod-inferred types where schemas own external contracts; avoid parallel handwritten DTO definitions.
-- Keep hook-specific types beside their owner; export/extract types only when consumers need them.
-- Use `unknown` and narrowing for external JSON and exceptions.
-- Do not use assertions to bypass API or SSE validation; document unavoidable library-boundary exceptions.
+Blank lines communicate boundaries between distinct operations.
 
-### Imports & Readability
+Use one blank line between:
 
-- Apply root Lightning import, formatting and JSDoc conventions while retaining idiomatic React/Next.js components, hooks and exports.
-- Preserve supported client aliases and keep stylesheet imports in a distinct logical group.
-- Document significant component/hook lifecycle and utility contracts without narrating JSX or adding backend-style layers to presentation code.
-- Place directives first; group external imports, then internal imports by category.
-- Keep one blank line between logical import groups.
-- Prefer explicit, braced conditionals and early returns for invalid or loading states.
-- Avoid redundant `else` after a branch that returns or throws.
-- Use multiline meaningful object literals, props and query options for readability.
-- Leave logical spacing between functions and JSX sections.
-- Use concise comments/JSDoc for non-obvious state, lifecycle or security invariants.
-- Use Prettier; keep generated/build output and unrelated files out of formatting sweeps.
-- Do not introduce cosmetic abstractions or restructure working components without a relevant need.
+- Imports and module-level declarations.
+- Related constant groups and implementation declarations.
+- Independent function declarations.
+- React hook initialization and subsequent domain operations.
+- Data retrieval and validation.
+- Separate validation guards.
+- Data transformation and state publication.
+- Named actions and the final return object.
+- Logical JSX sections where readability improves.
 
-### Documentation Ownership
+Do not insert unnecessary blank lines:
 
-- Follow root Title Case, concise points/tables and Catppuccin Mocha Mermaid conventions.
-- Keep exact API/event contracts in the PLAN and RAG skill.
-- Record actual implementation/verification in CONTEXT and repeatable procedures in MANUAL.
-- Preserve failures, limitations and subsequent corrections; avoid duplicating root status history.
+- Between closely related assignments.
+- Between related imports.
+- Between every individual hook invocation.
+- Between individual object properties.
+- Immediately inside opening or closing function braces.
+
+Prefer one logical operation per statement.
+
+Do not extract trivial expressions into unnecessary variables solely to increase whitespace.
+
+### 5.11. Objects, Arrays & Method Chains
+
+- Prefer multiline nonempty object literals with one meaningful property per line.
+- Apply this convention to:
+  - Service aggregators.
+  - Query and mutation configuration.
+  - Store state and action definitions.
+  - State updates.
+  - Request options.
+  - Hook return objects.
+  - Meaningful nested options.
+- Keep related properties in a logical order.
+- Allow Prettier to retain compact forms for small and obvious expressions.
+- Format substantial nested structures vertically.
+- Do not alter technically significant property or operation ordering for cosmetic reasons.
+
+#### Preferred Return Organization
+
+```ts
+return {
+  file,
+  error,
+  isPending,
+  isFetching,
+  refetch,
+};
+```
+
+Avoid returning unrelated internal state or entire library objects when the consumer needs only specific fields.
+
+### 5.12. Control Flow & Guard Clauses
+
+- Always use braces for conditional branches, including branches containing only `return` or `throw`.
+- Prefer explicit guards over deeply nested conditional logic.
+- Do not use redundant `else` or `else if` after an unconditional return or throw.
+- Components with multiple returning conditions must use sequential braced guards followed by the final render.
+- Retain explicit `else` branches when they clarify continuing alternatives.
+- Avoid nested ternaries where explicit conditions are clearer.
+- Do not compress significant operations into difficult-to-read one-line expressions.
+- Preserve meaningful execution order.
+- Do not change concurrency, cancellation or state-publication behaviour for cosmetic reasons.
+
+#### Representative Component Guard Example
+
+```tsx
+export default function AuthGate({ children }: AuthGateProps) {
+  const { isRestoring, isAuthenticated, error } = useAuth();
+
+  if (isRestoring) {
+    return <LoadingState />;
+  }
+
+  if (error) {
+    return <ErrorState error={error} />;
+  }
+
+  if (!isAuthenticated) {
+    return <UnauthenticatedState />;
+  }
+
+  return children;
+}
+```
+
+- Use the actual approved authentication states and navigation behaviour.
+- The example establishes control-flow conventions only.
+
+### 5.13. TypeScript & Runtime Validation
+
+- Frontend application source uses TypeScript only: `.ts` and `.tsx`.
+- Keep `strict` enabled.
+- Keep `allowJs=false`.
+- Do not weaken compiler settings to bypass errors.
+- Prefer named interfaces for component props and structural domain contracts.
+- Prefer type aliases for unions, intersections, callbacks and Zod-inferred values.
+- Domain literal unions must have named type aliases beside their owning code.
+- Do not repeat inline status/action unions across unrelated fields.
+- Keep hook-specific types beside their owning hook by default.
+- Extract shared types only when reuse or ownership warrants it.
+- Export only types consumers genuinely require.
+- Avoid duplicate handwritten DTOs when Zod owns the contract.
+- Prefer `unknown` and validation/narrowing over `any`.
+- Allow unavoidable external-library exceptions only when narrowly justified and documented.
+- Treat HTTP responses, SSE event payloads and parsed JSON as `unknown` until runtime validation succeeds.
+- Do not use assertions or non-null assertions to bypass missing validation.
+
+Example:
+
+```ts
+export type FileStatus = "processing" | "ready" | "failed" | "deleting";
+```
+
+### 5.14. React & JSX Readability
+
+- Keep route entries and components presentation-focused.
+- Move meaningful lifecycle, form and request coordination into domain hooks.
+- Prefer readable JSX over deeply nested expressions.
+- Leave one blank line between distinct JSX sections where it improves readability.
+- Destructure meaningful state and actions before rendering.
+- Use descriptive event-handler names for significant operations.
+- Avoid complex inline event handlers.
+- Keep trivial inline callbacks where extraction would introduce unnecessary indirection.
+- Do not scatter comments explaining individual JSX lines.
+- Prefer semantic HTML, native labels and accessible shadcn primitives.
+- Add accessibility attributes when required; do not duplicate native semantics.
+- Use `"use client"` only where hooks, browser APIs or interactive behaviour require it.
+- Do not mark the entire application as client-rendered solely for convenience.
+- Preserve server/client component boundaries.
+- Do not access browser-only APIs during server rendering.
+- Do not introduce unnecessary memoization, providers or global stores.
+- Prefer functional Tailwind/shadcn presentation before optional visual refinement.
+- Do not introduce another styling system or component framework.
+
+### 5.15. Comments & JSDoc
+
+- Document significant exported functions, non-obvious lifecycle behaviour and security invariants.
+- Prefer concise, meaningful JSDoc.
+- Use `@param`, `@returns` and `@throws` where they clarify a nontrivial contract.
+- Explain why a guard, cleanup operation or ordering requirement exists.
+- Do not narrate obvious assignments, imports or individual JSX elements.
+- Remove obsolete comments only within the affected scope.
+- Preserve documented technical limitations and meaningful historical rationale.
+
+Example:
+
+```ts
+/**
+ * Retires requests associated with the current session.
+ *
+ * Prevents delayed responses from publishing data after
+ * logout or an authenticated account change.
+ */
+const retireSession = () => {
+  // Implementation.
+};
+```
+
+### 5.16. Documentation & Ownership
+
+- Follow the root PLAN/AMENDMENT, CONTEXT and MANUAL model.
+- Use Title Case headings, concise points and meaningful tables.
+- Use Catppuccin Mocha Mermaid conventions where diagrams improve clarity.
+- Keep exact public API contracts in the PLAN and server instructions.
+- Keep RAG and SSE protocol authority in the approved RAG skill.
+- Record actual implementation and executed verification in CONTEXT.
+- Record repeatable procedures and expected outcomes in MANUAL.
+- Preserve failures, limitations and subsequent corrections.
+- Do not duplicate root status history.
+- Do not claim verification based solely on code inspection or formatting.
+- Apply these conventions throughout the active implementation stage rather than scheduling a separate cosmetic pass.
 
 ---
 
@@ -677,7 +1185,7 @@ flowchart TD
 ### Verification Gates & Evidence
 
 - Stage 01: implement approved scope; run focused deterministic tests, type checks, build and diff checks; stop for review.
-- Stage 02: run approved real runtime/browser checks against isolated fixtures.
+- A04 Stage 02: separately approved functional MVP and native browser checks; optional 02B requires a decision; Stage 03 separately owns final containerization and packaged acceptance. Follow the [approved amendment](../prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md).
 - A01 is scaffold-only on the client; A04 owns the complete local and packaged browser acceptance.
 - Use actual installed package scripts and approved provider budget; do not infer real behavior from mocks.
 - Record exact commands, results, failures and unrun checks in CONTEXT; update MANUAL for reproduction.
@@ -704,22 +1212,105 @@ flowchart TD
 
 ## 13. Commands, Tooling & MCP Usage
 
-| Purpose                | Command / Tool                                                           |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Dependencies           | `npm ci` in `client/` after lockfile exists                              |
-| Native Development     | `npm run dev` in `client/`                                               |
-| Unit / Component Tests | Actual Vitest / React Testing Library scripts                            |
-| Static Checks          | Actual typecheck, format, lint and build scripts                         |
-| Browser Acceptance     | Playwright, after applicable approval                                    |
-| Browser Diagnosis      | Chrome DevTools, focused runtime/network issue                           |
-| Version-Specific Docs  | Context7, if available and needed                                        |
-| Packaged Startup       | Root `docker compose -f compose.yml -f compose.prod.yml up --build`, A04 |
+### 13.1. Project Commands
 
-- Inspect actual scripts and MANUAL; intended commands are not verified evidence.
-- Prefer Playwright for reproducible journeys; use DevTools for focused console, CORS, cookies, hydration or SSE diagnosis.
-- Avoid duplicate browser tool runs without a concrete reason.
-- Confirm MCP availability; use safe alternatives when unavailable.
-- Use approved test accounts/documents and protect credentials/private content in screenshots, traces and logs.
+Run applicable commands from `client/`.
+
+| Purpose                        | Command / Tool              |
+| ------------------------------ | --------------------------- |
+| Dependency Installation        | `npm ci`                    |
+| Development                    | `npm run dev`               |
+| Formatting                     | `npm run format`            |
+| Formatting Verification        | `npm run format:check`      |
+| Type Checking                  | `npm run typecheck`         |
+| Unit / Component Tests         | `npm test`, once configured |
+| Production Build               | `npm run build`             |
+| Production Runtime             | `npm start`                 |
+| Browser Acceptance             | Playwright                  |
+| Browser Diagnosis              | Chrome DevTools             |
+| Version-Specific Documentation | Context7                    |
+
+- Inspect the actual package scripts and current MANUAL before execution.
+- Use existing project scripts instead of duplicating their behaviour through ad hoc commands.
+- Do not claim planned or unavailable commands have passed.
+- Preserve npm lockfiles and the approved Node.js runtime.
+- Do not introduce another package-manager workflow.
+
+### 13.2. MCP Usage Guidelines
+
+Confirm available Codex CLI MCP tools in the active session before use.
+
+| MCP               | Client Relevance                                                                        | Usage                                         |
+| ----------------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `playwright`      | Browser navigation, authentication, forms, file workflows, citations and native SSE     | Preferred interactive browser acceptance tool |
+| `chrome-devtools` | Console, network, cookies, CORS, hydration and SSE inspection                           | Focused runtime diagnosis                     |
+| `context7`        | Version-specific Next.js, React, TanStack Query, Zustand, Zod and browser API contracts | Material API uncertainty                      |
+
+- Prefer Playwright for deterministic browser journeys.
+- Use Playwright MCP directly where it establishes the required browser evidence efficiently.
+- Do not write disposable browser automation scripts merely to reproduce capabilities already available through MCP.
+- Maintain focused, repeatable Playwright regression tests for important application workflows.
+- Prefer Chrome DevTools for deeper diagnosis of a specific runtime issue.
+- Do not repeat the same browser journey through both tools without a concrete reason.
+- Consult Context7 when installed package types and existing documentation do not resolve a material uncertainty.
+- Do not use external repositories solely to determine cosmetic coding conventions.
+- If a preferred MCP is unavailable, use an equivalent approved local tool and record the substitution.
+
+### 13.3. Amendment 04 Testing Boundaries
+
+| Stage                          | Verification                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| Stage 01 — Frontend Foundation | Vitest, React Testing Library, transport fixtures, typecheck, formatting and build   |
+| Stage 02 — Functional MVP      | Component tests, Playwright browser journeys and approved native backend integration |
+| Stage 02B — Optional Polish    | Focused visual, accessibility and interaction regression checks                      |
+| Stage 03 — Containerization    | Actual final application containers and packaged Playwright acceptance               |
+
+- Stage 01 must not invoke real providers or start real datastore services.
+- Stage 01 may use deterministic test components, synthetic responses and controlled test servers.
+- Stage 02 browser acceptance requires applicable approval for native backend, datastore and provider operations.
+- Stage 02B remains optional.
+- Stage 03 uses the final Scope application containers and approved existing infrastructure.
+- Do not create a redundant temporary application deployment solely for acceptance.
+- Preserve isolated, ledgered test data and unrelated user state.
+- Docker builds, service startup, datastore writes and paid provider calls remain subject to the applicable stage approval.
+
+### 13.4. Browser Acceptance Requirements
+
+Use actual browser interaction for the relevant application journeys:
+
+- Registration, login, session restoration and logout.
+- Protected navigation and direct route loading.
+- File listing, upload, inspection, metadata editing and deletion.
+- Lifecycle-state presentation and readiness gating.
+- Native POST-SSE answer streaming.
+- Trusted citation rendering and abstention.
+- Stream cancellation, explicit retry and incomplete-stream handling.
+- Session expiry, account switching and stale-response isolation.
+- Reload, Back/Forward and direct file links without automatic Ask replay.
+- Responsive layouts, keyboard interactions and accessible form feedback.
+- Safe handling of console, network, hydration and API failures.
+
+- Prefer semantic locators based on roles, labels and visible names.
+- Use stable test identifiers only where semantic locators are insufficient.
+- Prefer observable readiness and state-based assertions over arbitrary sleeps.
+- Use bounded timeouts appropriate to the verified backend operation.
+- Do not weaken production behaviour to make browser tests pass.
+- Do not treat mocked browser responses as real integrated acceptance.
+- Distinguish native-development, production-build and packaged-container evidence.
+
+### 13.5. Evidence & Resource Safety
+
+- Use only approved synthetic accounts and synthetic/public documents.
+- Never copy credentials, JWTs, cookies, uploaded private content or sensitive source excerpts into screenshots, traces, logs or CONTEXT.
+- Preserve existing browser profiles and unrelated sessions.
+- Use isolated browser contexts where available.
+- Clean up only ledgered acceptance fixtures.
+- Do not delete unrelated databases, collections, volumes or browser state.
+- Record the actual tool, target, executed scenario and observed result.
+- A successful MCP observation verifies only the behaviour actually exercised.
+- Record failures and unexecuted cases explicitly.
+- MCP tools cannot authorize architectural changes, provider calls, Docker operations or Git mutations beyond the approved task.
+- Preserve all applicable review and STOP boundaries.
 
 ---
 

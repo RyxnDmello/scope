@@ -5,7 +5,7 @@
 - Own canonical application state, authentication, file lifecycle and the authorized RAG integration boundary.
 - Current state: Amendment 01 foundation/auth is `IMPLEMENTED & VERIFIED` under approved server-only Stage 02 acceptance; client runtime checks are excluded. PLAN 01 remains incomplete.
 - Amendment 02 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02 acceptance. Real ingestion, lifecycle faults, restart persistence, cleanup and preservation passed under the accepted extraction limitations and activation rule.
-- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Native dense/BM25 fusion resolved M03; unchanged semantic cases, authorized ranking, live generation, native SSE/cancellation, restart and cleanup passed. See PLAN 01 CONTEXT/MANUAL for historical failures, independent ledgers and limitations. A04 is not started.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Native dense/BM25 fusion resolved M03; unchanged semantic cases, authorized ranking, live generation, native SSE/cancellation, restart and cleanup passed. See PLAN 01 CONTEXT/MANUAL for historical failures, independent ledgers and limitations. A04 Stage 01 client foundation/deterministic regression is verified; no backend behavior changed. Native browser and final-container acceptance remain pending, and Stage 02 execution is on hold.
 - Local commands: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:import`, `npm run format:check`. See PLAN 01 MANUAL for configuration and runtime limitations.
 
 ---
@@ -74,7 +74,7 @@
 - Use root status vocabulary; keep observed progress in CONTEXT.
 - Verify a server contract before dependent client integration.
 - A01–A03 use local Express against Docker-hosted infrastructure.
-- A04 introduces the server Dockerfile and packaged application checks.
+- A04 Stage 03 introduces the server Dockerfile and final-container packaged checks under separate approval; Stage 01 is client foundation/deterministic regression only. Preserve the existing public API, setup and runtime contracts.
 - No project collection, project API, file movement or replacement implementation in PLAN 01.
 - Do not introduce OCR, other formats, workers, Redis or reranking without approval. A03's approved native dense/BM25 fusion supersedes the earlier dense-only policy; the RAG skill owns fixed parameters and additive index requirements.
 

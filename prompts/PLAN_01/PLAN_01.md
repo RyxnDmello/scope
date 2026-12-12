@@ -1,21 +1,29 @@
 # PLAN_01 — Authenticated Single-File RAG
 
-| Field               | PLAN Contract                                                                 |
-| ------------------- | ----------------------------------------------------------------------------- |
-| Project             | Scope                                                                         |
-| Schedule            | Day 01 of the 48-hour assessment                                              |
-| Status              | `NOT YET BUILT`                                                               |
-| Prerequisites       | Approved architecture and aligned AGENTS / RAG SKILL; no implemented baseline |
-| Canonical Authority | MongoDB identity, ownership, readiness and active content revision            |
-| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense/BM25 fusion; trusted provenance |
-| Execution Gate      | Approved AMENDMENT; Stage 01 local checks; separately approved Stage 02       |
-| Amendments          | 4, sequential                                                                 |
-| Successor           | PLAN_02 — Project-Based RAG & Submission                                      |
+| Field               | PLAN Contract                                                                     |
+| ------------------- | --------------------------------------------------------------------------------- |
+| Project             | Scope                                                                             |
+| Schedule            | Day 01 of the 48-hour assessment                                                  |
+| Status              | `NOT YET BUILT`                                                                   |
+| Prerequisites       | Approved architecture and aligned AGENTS / RAG SKILL; no implemented baseline     |
+| Canonical Authority | MongoDB identity, ownership, readiness and active content revision                |
+| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense/BM25 fusion; trusted provenance     |
+| Execution Gate      | Approved AMENDMENT; A01–A03 two-stage gates; A04 Stage 01/02/03 with optional 02B |
+| Amendments          | 4, sequential                                                                     |
+| Successor           | PLAN_02 — Project-Based RAG & Submission                                          |
 
 - Inherit applicable instructions from the Section 3 authority map.
 - This PLAN defines the destination and acceptance, not blanket implementation approval.
 - Execute only the separately approved AMENDMENT/stage.
 - Record evidence in this PLAN's `CONTEXT.md` and reproducibility in `MANUAL.md` as work proceeds.
+
+### Current Execution Status — 2026-12-12
+
+- A01–A03 retain independently `IMPLEMENTED & VERIFIED` native server acceptance.
+- A04 Stage 01 is FINISHED / `IMPLEMENTED & VERIFIED` for deterministic foundation only; actual A01–A10 results and the independent PLAN crosswalk are in [CONTEXT](CONTEXT.md#2026-12-12--amendment-04-stage-01-foundation-and-documentation-closure).
+- A04 Stage 02 is NOT STARTED / ON HOLD by the latest user instruction; earlier planning/approval does not authorize execution now. Optional 02B remains deferred; Stage 03 remains separately gated.
+- All nine full PLAN A04 acceptance criteria and P07–P09 remain outstanding; local foundations/regressions are partial contributions. A04 and PLAN 01 remain `NOT YET BUILT` overall.
+- Stage 01 documentation closure is the final authorized action; STOP and await renewed Stage 02 approval.
 
 ## 1. PLAN Objective & Completion Boundary
 
@@ -780,14 +788,10 @@ data: {"status":"answered"}
 client/src/
 ├── app/
 │   ├── layout.tsx / page.tsx / globals.css
-│   ├── (auth)/login/page.tsx
-│   ├── (auth)/register/page.tsx
-│   └── (workspace)/
-│       ├── layout.tsx
-│       └── files/
-│           ├── page.tsx
-│           └── [fileId]/page.tsx
-├── components/{ui,auth,layout,files,chat}/
+│   ├── login/page.tsx                 # Stage 02
+│   ├── register/page.tsx              # Stage 02
+│   └── files/[fileId]/page.tsx        # Stage 02
+├── components/{ui,Auth,Layout,File,Ask}/
 ├── services/{auth.service.ts,file.service.ts,rag.service.ts,http/}
 ├── hooks/ / stores/ / providers/
 ├── validators/ / constants/ / types/ / utils/ / lib/
@@ -795,9 +799,8 @@ client/src/
 
 | Route                 | Behavior                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `/`                   | Auth-aware redirect after restoration                                                                              |
+| `/`                   | Protected top-level file workspace after restoration; upload, edit, delete and lifecycle states (Stage 02)         |
 | `/login`, `/register` | Accessible credential forms, validation, safe error feedback                                                       |
-| `/files`              | Owned top-level file list, upload, edit and delete confirmation, status and empty/loading/error states             |
 | `/files/[fileId]`     | Owner-scoped metadata, ready-only question composer, streamed answer, citations, cancellation/retry and abstention |
 
 - Conceptual workspace (not a required pixel design):
@@ -993,7 +996,9 @@ flowchart LR
   - Isolated packaged integration and browser regression.
   - README setup baseline and PLAN evidence.
 - No projects or replacement yet.
-- Only introduce application containerization here.
+- Follow [Amendment 04](AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md): Stage 01 foundation/deterministic checks only → STOP; Stage 02 functional MVP/native browser → STOP; optional 02B by explicit decision; Stage 03 final containers/packaged acceptance → STOP. Each successor requires separate approval.
+- No standalone `/files` page; `/` owns the workspace. Domain services are invoked by hooks through the shared native `useFetch` request.
+- Stage 03 tests the actual final application containers with protected existing Scope services and ledgered fixtures; no redundant temporary deployment. No application containerization before Stage 03.
 
 | ID     | Acceptance                                                                                                                                                                  |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1023,10 +1028,10 @@ flowchart LR
 | Application images + packaged E2E | —            | —     | —      | Yes        |
 
 - Stage 01: implement current approved scope and run non-destructive local unit/type/build/format/diff checks.
-- Stop for review as `IMPLEMENTED, UNVERIFIED` when code is complete.
+- Stop after the authorized stage and assess its own acceptance. A04 Stage 01 may be `IMPLEMENTED & VERIFIED` for deterministic foundation scope alone; A04 and PLAN remain `NOT YET BUILT` while mandatory UI/packaging deliverables are absent.
 - Stage 02: separate explicit approval for real infrastructure, schema/index changes, provider budget, browser/runtime checks and any allowed cleanup.
 - A01–A03 may be marked `IMPLEMENTED & VERIFIED` for their scoped local-runtime evidence; not packaged evidence.
-- A04 requires packaged acceptance.
+- A04 requires separately approved native browser and final-container packaged acceptance under its three mandatory stages and optional 02B.
 - PLAN status is assessed independently; failed/blocked/unrun checks are never passes.
 
 ### 13.1. Evaluation Fixtures & Metrics

@@ -5,7 +5,8 @@
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
 - Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
 - Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
-- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; A04 is not started or authorized by this result.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
+- Amendment 04 Stage 01 is `IMPLEMENTED & VERIFIED` for deterministic client foundation only. Product UI, native browser integration and packaging remain pending; A04 and PLAN 01 remain `NOT YET BUILT` overall. Stage 02 execution is on hold by the latest user instruction; await renewed approval after Stage 01 documentation review. See PLAN 01 CONTEXT/MANUAL.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -684,7 +685,8 @@ flowchart TD
 | Stage 02 | Separately approved real infrastructure, native HTTP, provider and browser checks as required | Record outcomes and assess acceptance |
 
 - A01–A03: Local applications with actual Docker-hosted MongoDB/Qdrant are authoritative for scoped integration acceptance.
-- A04: Verify the packaged server/client and integrated production-browser workflow.
+- A04 exception: Stage 01 foundation/deterministic checks → STOP; separately approved Stage 02 functional MVP/native browser → STOP; optional 02B by owner decision; separately approved Stage 03 final containers/packaged acceptance → STOP. See the [approved amendment](prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md).
+- A04 Stage 03 uses the final application containers and approved existing Scope services with ledgered fixtures/preservation checks; no redundant temporary deployment or automatic teardown.
 - No per-AMENDMENT application image rebuilds during A01–A03.
 - Approval for a stage authorizes its specified checks; do not seek repeat approval for routine steps already covered.
 - Use isolated fixtures and datastore volumes for live checks; preserve development/user data.

@@ -6,6 +6,6 @@
     "dev:client": "npm --prefix client run dev",
     "infra:up": "docker compose up -d",
     "infra:stop": "docker compose stop",
-    "check": "npm --prefix server run typecheck && npm --prefix server test && npm --prefix server run build && npm --prefix server run test:import && npm --prefix server run format:check && npm --prefix client run build && npm --prefix client run typecheck && npm --prefix client run format:check"
+    "check": "npm --prefix server run typecheck && npm --prefix server test && npm --prefix server run build && npm --prefix server run test:import && npm --prefix server run format:check && npm --prefix client run build && npm --prefix client run typecheck && npm --prefix client test && npm --prefix client run format:check"
   }
 }

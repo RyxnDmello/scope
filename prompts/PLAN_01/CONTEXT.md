@@ -1974,3 +1974,151 @@ server/tests/ragScope.test.ts
 - A02 and A03 independently `IMPLEMENTED & VERIFIED` for approved native server Stage 02, without acceptance exceptions. PLAN 01 remains `NOT YET BUILT` pending A04. A04 prerequisite is satisfied; A04 was not started or authorized by this task. STOP after verification/documentation.
 - Accepted limits remain: PDF signs/table-header loss, no OCR, finite K/context, sample quality/injection limits, snapshot disclosure/best-effort remote cancellation and billing, unaudited invoice/privacy attestation, local Node 26 exception and unexecuted Node 24/Linux/browser/packaged scope. No material blocker remains for approved A03 native acceptance. Normal application BM25 setup remains an explicit approved deployment step, not performed here.
 - Final tested production manifest SHA256: `40ab29c8b4d5b8bb8ba05d46f69886b9ec85a372a67c27742a214681b9612777`, covering the unchanged final prompt plus Ask orchestration, vector retrieval/compatibility and RAG types in the exact ordered manifest at ignored `.stage01/hybrid-source-manifest.json`. Final hygiene: eight changed Markdown files passed 56 local-link/fence/newline checks; all affected source/test/runner files passed LF/trailing-whitespace checks, format:check and git diff --check.
+
+## 2026-12-12 — Amendment 04 Stage 01 Foundation And Documentation Closure
+
+### Authority, Checkout And Boundaries
+
+- User authorized A04 Stage 01 implementation and deterministic verification only, then temporarily deferred ledger updates. After checks finished, the user authorized the pending writeup.
+- Stage 02 planning and a bounded native acceptance approach were reviewed separately. The latest user instruction supersedes execution approval: complete Stage 01 documentation FIRST, then STOP; do not start Stage 02.
+- Implementation and documentation closure checkout: `plan-01`, HEAD `391986acf59f42346d468c4e85c6f6098b822b40`. No Git mutation; original owner changes to client AGENTS Sections 5/13 and the supplied A04 artifact preserved.
+- Node 26.9.0 / npm 12.2.3 exercised under the approved local exception. Node 24 LTS remains the baseline; Linux/Node 24 packaging is not established by these results.
+- Applied client Section 5 from implementation start and Section 13 for tool boundaries. Installed declarations and repository contracts guided implementation; no external cosmetic repository inspection.
+- RAG skill reviewed/applied to SSE, provenance and cancellation consumption. No retrieval, generation, backend public API or lifecycle changes.
+- No product UI, live browser integration, Docker service startup, real datastore operation or provider dispatch in Stage 01. Runtime provider usage/spend: zero. Synthetic service and stream fixtures are deterministic client evidence.
+
+### Implemented Responsibilities
+
+| Boundary        | Actual Implementation                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Configuration   | Central validated HTTP(S) public API base; no credentials/query/fragment; preserved existing aliases and added domain aliases; strict bundler TypeScript                       |
+| Validation      | Zod auth/user/file/list/error/form/event/citation contracts; canonical IDs, Unicode constraints, exact passwords, upload limits and empty 204 responses                        |
+| HTTP            | Independently testable native transport, stable React useFetch entry point, explicit public/cookie/protected policy, latest token and trusted target enforcement               |
+| Retry           | One shared safe-GET retry allowance across expiry/network/5xx; coalesced refresh; no mutation/Ask replay, recursive refresh or Query retry layer                               |
+| Session         | Per-mounted-app Zustand sole user/token/generation authority; serialized cookie-changing operations; StrictMode bootstrap single flight; explicit temporary failure/recovery   |
+| Remote State    | Per-app TanStack Query file list/detail/mutations, session/pagination keys, private cache retirement and targeted invalidation; no credentials/auth Query cache                |
+| Domain Services | Named auth and file operations accept injected non-React request; file Ask delegates to reusable RAG stream consumption; hooks own forms/domain coordination                   |
+| Ask             | Route-local independent exchanges, provisional/final distinction, explicit Stop/retry, scope/revision/session ownership, confirmed file-deletion retirement and reader cleanup |
+| SSE             | Incremental fatal UTF-8 decoding and LF/CRLF/CR framing; bounded buffers, strict event order and complete terminal sequence; citations staged until done and closure           |
+| Provenance      | Exact eight-field citation DTO, requested file/revision, UUID chunks, first-use S1–S8 markers, unique sources and physical PDF/null TXT pages                                  |
+| Provider Wiring | Root layout wraps the unchanged neutral page; static rendering/import performs no network or durable-storage writes; no product routes or components                           |
+
+- Native request owns response parsing through body/stream completion, including cancellation while decoding safe errors. Protected late responses cannot publish after retirement.
+- Default request deadline 15 seconds; upload 310 seconds; Ask 125 seconds accommodates the server's 120-second deadline. Terminal successful stream must close within a bounded additional 1 second; missing closure is protocol failure.
+- SSE frame cap 4 MiB and stream cap 8 MiB; event/payload bounds and trusted completion validated before publication.
+- Confirmed delete retires related Ask; metadata changes preserve content revision. Failed/ambiguous mutations invalidate relevant canonical state without automatic replay.
+- Client proves protocol/source membership, not semantic entailment. Partial answer remains `answered`; abstention requires valid completion and empty citations.
+
+### Dependencies And Hygiene
+
+- Added exact production dependencies: `@hookform/resolvers@7.0.15`, `@tanstack/react-query@5.108.7`, `react-hook-form@7.93.0`, `zod@4.6.7`, `zustand@5.1.0`.
+- Added exact test dependencies: `@testing-library/dom@10.4.1`, `@testing-library/react@16.3.3`, `jsdom@31.2.0`, `vitest@5.1.2`. Existing Next/React/Tailwind stack retained; no existing locked package upgrades.
+- Added client Vitest/RTL setup and `npm test`; root `check` now includes client tests. Vitest configuration uses `.mts` to avoid the CommonJS configuration warning.
+- Default npm cache initially failed with EPERM outside the writable workspace; used ignored workspace `.stage01/npm-cache`. Installs and lockfile replay used `--ignore-scripts`; no blanket lifecycle-script or global-package approval.
+- `npm ci --prefix client --ignore-scripts --cache .stage01/npm-cache`: PASS; 128 installed, 135 audited, zero vulnerabilities reported. This is the observed npm report, not a permanent vulnerability guarantee.
+- Manifest/lock parity and unchanged existing lockfile versions checked. No Axios, EventSource, durable private browser storage, private server environment imports or application console logging introduced.
+- Generated builds, dependencies and cache remain ignored; no fixture credentials, browser traces or original documents added.
+
+### Actual Verification Results
+
+- These results were executed during implementation before the documentation deferral. Documentation closure does not imply fresh application-suite execution.
+
+| Command / Check                                       | Actual Result                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm --prefix client run typecheck`                   | PASS; Next type generation and strict TypeScript                                                                   |
+| `npm --prefix client test`                            | PASS; 167 tests / 8 files, final run 42.08 seconds                                                                 |
+| `npm --prefix client run build`                       | PASS; production compile about 3.0 seconds, TypeScript about 14 seconds; static routes only / and /\_not-found     |
+| Client build environment                              | Process-only `NEXT_PUBLIC_API_URL=http://localhost:8080/api`, `NEXT_TELEMETRY_DISABLED=1`; no API/provider request |
+| `npm --prefix client run format:check`                | PASS                                                                                                               |
+| Client import/static-render purity                    | PASS within suite; services/hooks/provider import and server render perform no network or durable writes           |
+| `npm --prefix server run typecheck`                   | PASS; unchanged backend                                                                                            |
+| `npm --prefix server test`                            | Final standalone rerun PASS; 386 tests / 21 files, 82.24 seconds                                                   |
+| `npm --prefix server run build`                       | PASS                                                                                                               |
+| `npm --prefix server run test:import`                 | PASS; 245 emitted relative imports, no connection/listener                                                         |
+| `npm --prefix server run test:import:source`          | PASS via reviewed execution outside the Windows sandbox restriction; 245 imports, no connection/listener           |
+| `npm --prefix server run format:check`                | PASS                                                                                                               |
+| Client dependency replay and manifest/lock comparison | PASS; existing locked versions preserved                                                                           |
+| `git diff --check`                                    | PASS at implementation stop; documentation closure check recorded below                                            |
+| Lint                                                  | NOT APPLICABLE; no configured lint script; existing deterministic/type/build/format checks used                    |
+| Browser, real stores/provider and application images  | NOT RUN; excluded from Stage 01                                                                                    |
+
+### Preserved Failures And Corrections
+
+- Initial client hook expansion produced 13 failures in the 151-test run. AI implementation mistake: file-retirement functions existed but were omitted from the returned client interface after a text edit missed the formatted return block. Actual hook tests detected the missing methods. Added `retireFile`/`watchFileRetirement` to the return; 151 then passed, followed by expanded successful 159- and 167-test runs.
+- Initial full server suite while client checks ran concurrently: 385 PASS / 1 FAIL. Existing parser/tokenizer cold-load test exceeded its unchanged 5000 ms timeout (about 5935 ms). No backend/test timeout change; standalone unchanged rerun passed all 386.
+- Source-import check initially failed in Windows sandbox before app import with tsx `uv_os_get_passwd` / `ENOMEM`. Existing reviewed execution path passed. No account/environment workaround in production code.
+- Existing Git autocrlf notices were informational; whitespace check passed without Git configuration changes. All original failed evidence remains part of this record.
+
+### Amendment-Local Stage 01 Acceptance Ledger
+
+| ID      | Actual Result | Deterministic Evidence / Limit                                                                                         |
+| ------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| A01     | PASS          | Correct checkout, scoped style, manifest/lock/config/aliases, import purity, typecheck and build                       |
+| A02     | PASS          | validation and services suites: exact DTOs/forms/error/204, canonical IDs and malformed input                          |
+| A03     | PASS          | transport and services suites: trusted targets, current token, cookies/multipart, abort/body ownership and safe errors |
+| A04     | PASS          | transport/session/hooks/lifecycleEdges: shared retry budget, refresh single flight, StrictMode, no mutation/Ask replay |
+| A05     | PASS          | session/hooks/lifecycleEdges: serialized cookies, generation guards, logout/account retirement, late query suppression |
+| A06     | PASS          | services/hooks: injected services, named domain actions, Query gates/keys/invalidation, forms and duplicate locks      |
+| A07     | PASS          | rag/transport: fragmented UTF-8/framing, content type, invalid/order/EOF/duplicates, bounds and terminal closure       |
+| A08     | PASS          | rag/validation: eight-field citations, exact scope/revision/markers/pages, answered/partial/abstained protocol         |
+| A09     | PASS          | hooks/rag/transport: Stop/unmount/scope/session/deletion retirement, abort/release, explicit retry only                |
+| A10     | PASS          | Final 167-client/386-server suites and listed type/build/import/format/lock/diff checks; no forbidden runtime effects  |
+| A11–A17 | NOT RUN       | Stage 02 browser/native integration absent and on hold                                                                 |
+| A18     | NOT RUN       | Optional Stage 02B deferred; no explicit skip decision or execution                                                    |
+| A19–A22 | NOT RUN       | Stage 03 final containers/packaged acceptance absent                                                                   |
+| A23     | NOT RUN       | Stage 01 documentation contribution complete; all-stage evidence and final disposition remain pending                  |
+
+- Stage 01 criteria: 10 PASS, 0 final FAIL, 0 BLOCKED, 0 NOT RUN. Whole amendment: 10 PASS / 13 NOT RUN criteria; historical failures above are preserved.
+
+### Independent PLAN Crosswalk
+
+| PLAN Criterion | Current Full Result | Stage 01 Contribution / Remaining Boundary                                                           |
+| -------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| A04.01         | NOT RUN             | Auth/service/session deterministic passes; actual browser/cookie/CORS journey pending                |
+| A04.02         | NOT RUN             | File services/hooks validated; product UI and real file workflow pending                             |
+| A04.03         | NOT RUN             | Strict SSE/citation consumer passes; live UI answer/citations/abstention pending                     |
+| A04.04         | NOT RUN             | Deterministic retirement/isolation passes; browser navigation/account races pending                  |
+| A04.05         | NOT RUN             | Invalid input/expiry/protocol fixtures pass; actual routes/keyboard/responsive checks pending        |
+| A04.06         | NOT RUN             | Local production build passes; application images/Compose/Node 24 Linux/startup absent               |
+| A04.07         | NOT RUN             | No final-container browser/provider/store workflow                                                   |
+| A04.08         | NOT RUN             | Backend/client deterministic regression passes; integrated and packaged preservation/cleanup pending |
+| A04.09         | NOT RUN             | Stage 01 evidence/reproduction/README complete; later mandatory stage records pending                |
+| P01–P06        | PASS, Retained      | Prior independently verified A01–A03 native server evidence; backend unchanged                       |
+| P07            | NOT RUN             | A04.01–A04.05 full browser boundary pending                                                          |
+| P08            | NOT RUN             | A04.06–A04.08 packaged/runtime boundary pending                                                      |
+| P09            | NOT RUN             | A04.09 complete PLAN evidence pending                                                                |
+
+### Documentation Reconciliation Ledger
+
+| Document           | Actual Treatment                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Root AGENTS        | Current A04 Stage 01 verified boundary and Stage 02 hold; approved three-stage/final-container rules retained                                                |
+| Client AGENTS      | Current foundation/test-script maturity; earlier route/PascalCase/stage corrections retained; owner Sections 5/13 preserved                                  |
+| Server AGENTS      | Current A04 local-only regression boundary; verified backend contracts and deferred Stage 03 packaging preserved                                             |
+| RAG SKILL          | Reviewed SSE/provenance/cancellation policy unchanged; corrected two outdated A04 status summaries through reviewed write access to the protected skill file |
+| PLAN 01            | Current Stage 01 disposition and partial A04 crosswalk; all acceptance IDs and overall incomplete status retained                                            |
+| Amendment 04       | Current stage/approval disposition and per-ID current results alongside unchanged initial NOT RUN matrix                                                     |
+| CONTEXT            | This chronological evidence, failed/corrected checks, independent ledgers and STOP                                                                           |
+| MANUAL             | Current status corrected; deterministic commands, synthetic config, installation/cancellation troubleshooting and hold boundary                              |
+| README             | New evaluator-facing foundation baseline, architecture, setup/checks, limitations and future delivery boundaries                                             |
+| A01–A03 Amendments | No-op; independently verified native scopes and accepted limits unchanged by client-only foundation                                                          |
+
+### Documentation Closure Verification
+
+- Documentation-only closure changed nine Markdown files: root/client/server AGENTS, RAG SKILL, PLAN, A04, CONTEXT, MANUAL and new README.
+- Local documentation validation: nine files, 54 relative links/anchors and 129 fenced code blocks checked; no missing targets, unclosed fences, replacement characters, trailing whitespace or missing final newlines.
+- New README and appended CONTEXT/MANUAL/A04 sections passed Prettier Markdown checks; existing unrelated document formatting was preserved. Updating the RAG reconciliation row initially changed table widths; focused reformatting corrected that check.
+- Final git diff --check passed. Existing autocrlf notices remain informational; no Git settings or metadata changed.
+- SHA256 preservation comparison passed for client/server source, tests, server scripts, dependency manifests/locks, client configuration, Compose, private environment files and owner-supplied client Sections 5/13.
+- RAG skill status corrections used reviewed access to the protected instruction file; technical pipeline rules unchanged.
+- No application suite rerun for this documentation-only closure. Recorded 167/386 results remain the implementation runs above. No Stage 02 execution or live effects occurred.
+
+### Remaining Limits, Stage 02 Requirements And STOP
+
+- No blocker remains for Stage 01's deterministic scope. Product UI, real browser cookie/CORS behavior, live client integration, Node 24/Linux/native dependency loading and final packaged startup remain unverified.
+- Preserve accepted backend limits: extraction/table/header shortcomings, no OCR/original retention, external processing/privacy/billing caveats, finite K/context, corpus-specific semantics and best-effort remote cancellation.
+- Normal application BM25 setup remains outstanding; no schema/index/datastore operation occurred here.
+- Prior Stage 02 approach is planning only and currently ON HOLD: native localhost client 3000/API 8080, existing Scope infrastructure, isolated `scope_a02_a03_acceptance` MongoDB / `scope_a02_a03_acceptance_chunks` Qdrant namespaces, ledgered synthetic owners/PDF/TXT, Playwright and focused controlled stream faults.
+- Previously selected live ceiling proposal: USD 1, 80 paid HTTP dispatches, 12 generations, 12 ingested chunks, 100000 counted input tokens, 25000 output plus thinking tokens; stop at first ceiling. Prior account/privacy settings and compatible isolated setup must be revalidated before any newly authorized run.
+- Latest instruction overrides the earlier Stage 02 GO: no use of those targets/budgets now. Await renewed Stage 02 approval; preserve initial service state, limit any later cleanup to ledgered fixtures, and separately gate optional 02B/Stage 03/Git.
+- Stage 01: FINISHED. Stage status: `IMPLEMENTED & VERIFIED` for deterministic foundation scope. Amendment 04 and PLAN 01: `NOT YET BUILT` overall. Next authorized action: NONE — STOP. Awaiting your explicit approval for Stage 02.

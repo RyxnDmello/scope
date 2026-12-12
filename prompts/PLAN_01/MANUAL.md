@@ -5,7 +5,8 @@
 - Amendment 01: `IMPLEMENTED & VERIFIED` for approved server-only Stage 02; client runtime acceptance explicitly excluded. PLAN 01 remains incomplete.
 - Local tests mock persistence and use real crypto/validation primitives. They do not connect to MongoDB or Qdrant.
 - Stage 02 was explicitly approved and exercised against existing Scope infrastructure with isolated synthetic writes; future runs must preserve the same target/cleanup boundaries.
-- Current result: A02 `IMPLEMENTED & VERIFIED`; A03 `IMPLEMENTED, UNVERIFIED` because required M03 retrieval/complete answer still fails. The focused procedure below records approved prompt changes and exact-ranking diagnostics.
+- Current result: A02 and A03 are independently `IMPLEMENTED & VERIFIED` for approved native server scope after the recorded hybrid follow-up resolved M03. Earlier failure procedures/results remain historical.
+- A04 Stage 01 is `IMPLEMENTED & VERIFIED` for deterministic foundation only; [current reproduction](#amendment-04-stage-01--current-foundation-reproduction) is below. A04/PLAN 01 remain `NOT YET BUILT`; Stage 02 execution is on hold pending renewed user approval.
 - Do not run application Docker builds, unapproved provider/store work, Git mutations, volume deletion or global cleanup.
 
 ## Prerequisites And Installation
@@ -656,3 +657,73 @@ node --import tsx scripts/acceptanceNativeStage02.mjs
 - Twenty-case TTFT min/median/max: 2811/3243.5/6184 ms; total: 2824/3408.5/6186 ms. M03: 2948/3052 ms; Z1=1000, Z800=1799 with stored evidence. Local indexing/query workload and observer overhead limit benchmark interpretation.
 - Final deterministic checks passed: 386 tests / 21 files, typecheck, build, source/compiled imports (245 relative imports), formatting and whitespace. Existing Node 26 exception and Windows tsx procedure apply; Node 24/Linux/browser/packaged acceptance was not newly executed.
 - Every ledger and final snapshot confirms zero fixture users/sessions/files/points, no retained uncertainty, unchanged normal content/index/private-file digests, no owned listener/process and exact initially stopped containers restored. Empty isolated collections/indexes remain; normal application index was not changed.
+
+## Amendment 04 Stage 01 — Current Foundation Reproduction
+
+### Current Boundary
+
+- Stage 01 is `IMPLEMENTED & VERIFIED` for deterministic client foundation only. See [actual results and acceptance](CONTEXT.md#2026-12-12--amendment-04-stage-01-foundation-and-documentation-closure).
+- Stage 02 execution is on hold by the latest user instruction. No product UI, live browser, Docker startup, provider/datastore operation or Git mutation is authorized by these instructions.
+- A04 and PLAN 01 remain `NOT YET BUILT` overall. Existing A01–A03 verified native server evidence and historical failures remain intact.
+
+### Dependencies And Synthetic Public Configuration
+
+- From repository root, use the existing client lockfile and local cache if the default npm cache is unavailable:
+
+```powershell
+npm ci --prefix client --ignore-scripts --cache .stage01/npm-cache
+```
+
+- Do not regenerate existing private environment files, enable blanket lifecycle scripts or install global packages.
+- Server regression reproduction assumes the previously installed/qualified backend dependencies and pinned tokenizer artifact; no fresh provider/datastore setup is required.
+- Existing client example: `NEXT_PUBLIC_API_URL=http://localhost:8080/api`. For deterministic build/checks, set only process-local public configuration, preserving prior values:
+
+```powershell
+$previousApiUrl = $env:NEXT_PUBLIC_API_URL
+$previousTelemetry = $env:NEXT_TELEMETRY_DISABLED
+try {
+  $env:NEXT_PUBLIC_API_URL = "http://localhost:8080/api"
+  $env:NEXT_TELEMETRY_DISABLED = "1"
+
+  npm --prefix client run typecheck
+  if ($LASTEXITCODE -ne 0) { throw "Client typecheck failed" }
+  npm --prefix client test
+  if ($LASTEXITCODE -ne 0) { throw "Client tests failed" }
+  npm --prefix client run build
+  if ($LASTEXITCODE -ne 0) { throw "Client build failed" }
+  npm --prefix client run format:check
+  if ($LASTEXITCODE -ne 0) { throw "Client formatting failed" }
+} finally {
+  $env:NEXT_PUBLIC_API_URL = $previousApiUrl
+  $env:NEXT_TELEMETRY_DISABLED = $previousTelemetry
+}
+```
+
+### Backend Regression And Expected Results
+
+- Run the existing backend scripts individually, checking each exit code and stopping on failure:
+
+```powershell
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+git diff --check
+```
+
+- Expected at the recorded implementation checkpoint: 167 client tests / 8 files; 386 server tests / 21 files; all listed checks pass. Counts are historical evidence, not proof of a new run.
+- Prefer running full client/server suites separately on this host: the initial concurrent run exceeded the existing server cold parser/tokenizer test timeout; unchanged standalone rerun passed.
+- Windows tsx source import may fail before Scope loads with `uv_os_get_passwd` / `ENOMEM`. Use the documented reviewed execution path where permitted; record both outcomes. Do not change application code or test timeout to conceal a platform failure.
+- Compiled and source import checks verify 245 relative imports without connections/listeners. Client purity fixture imports services/hooks/provider and static-renders a neutral shell with network/storage-write guards.
+- Production Next build exposes only `/` and `/_not-found`; provider wiring is present, product pages remain unimplemented.
+- Deterministic fixtures test auth single flight, cookie ordering, stale generation/cache suppression, exact domain serialization, mutations and strict SSE/citation completion. They do not establish live cookie/CORS, semantic support or browser accessibility.
+- No configured lint script exists; type/build/test/format/import checks are the actual configured tools.
+- No runtime fixture cleanup is needed: Stage 01 created no real users, files, vectors or provider operations. Keep ignored build/cache outputs separate from versioned source; do not delete normal data or private files.
+
+### Next Stage Gate
+
+- Await explicit renewed Stage 02 GO after the Stage 01 writeup review. Preserve the reviewed plan without executing it.
+- Before any live run, recheck exact resource/port ownership, provider account/privacy/pricing, compatible isolated setup, cumulative budget, fixture ledger and restoration/cleanup plan.
+- Optional 02B remains deferred; Stage 03 final containers and Git operations require separate approval.
