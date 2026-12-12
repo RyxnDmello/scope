@@ -1,29 +1,46 @@
 # PLAN_01 — Authenticated Single-File RAG
 
-| Field               | PLAN Contract                                                                     |
-| ------------------- | --------------------------------------------------------------------------------- |
-| Project             | Scope                                                                             |
-| Schedule            | Day 01 of the 48-hour assessment                                                  |
-| Status              | `NOT YET BUILT`                                                                   |
-| Prerequisites       | Approved architecture and aligned AGENTS / RAG SKILL; no implemented baseline     |
-| Canonical Authority | MongoDB identity, ownership, readiness and active content revision                |
-| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense/BM25 fusion; trusted provenance     |
-| Execution Gate      | Approved AMENDMENT; A01–A03 two-stage gates; A04 Stage 01/02/03 with optional 02B |
-| Amendments          | 4, sequential                                                                     |
-| Successor           | PLAN_02 — Project-Based RAG & Submission                                          |
+| Field               | PLAN Contract                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| Project             | Scope                                                                                            |
+| Schedule            | Day 01 of the 48-hour assessment                                                                 |
+| Status              | `IMPLEMENTED & VERIFIED`                                                                         |
+| Prerequisites       | A01–A03, A04 native and final-container mandatory acceptance verified                            |
+| Canonical Authority | MongoDB identity, ownership, readiness and active content revision                               |
+| Retrieval Authority | Server-resolved ObjectId arrays; Qdrant dense/BM25 fusion; trusted provenance                    |
+| Execution Gate      | Approved AMENDMENT; A01–A03 two-stage gates; A04 Stage 01/02A/03A/03B with deferred optional 02B |
+| Amendments          | 4, sequential                                                                                    |
+| Successor           | PLAN_02 — Project-Based RAG & Submission                                                         |
 
 - Inherit applicable instructions from the Section 3 authority map.
 - This PLAN defines the destination and acceptance, not blanket implementation approval.
 - Execute only the separately approved AMENDMENT/stage.
 - Record evidence in this PLAN's `CONTEXT.md` and reproducibility in `MANUAL.md` as work proceeds.
 
-### Current Execution Status — 2026-12-12
+### Historical Native Execution Status — 2026-12-12
 
 - A01–A03 retain independently `IMPLEMENTED & VERIFIED` native server acceptance.
 - A04 Stage 01 is FINISHED / `IMPLEMENTED & VERIFIED` for deterministic foundation only; actual A01–A10 results and the independent PLAN crosswalk are in [CONTEXT](CONTEXT.md#2026-12-12--amendment-04-stage-01-foundation-and-documentation-closure).
 - Renewed owner GO authorized A04 Stage 02 implementation and the reviewed native targets/budget. Stage 02 is FINISHED / `IMPLEMENTED & VERIFIED` for the functional native-browser MVP; see the [Stage 02 evidence](CONTEXT.md#2026-12-12--amendment-04-stage-02-functional-mvp-and-native-browser-acceptance).
 - A04.01–A04.05 and P07 PASS. A04.06–A04.09 and P08–P09 remain outstanding for final packaging/acceptance and all-stage documentation. Native regression and cleanup contribute to A04.08; native production Next.js contributes to A04.07 but does not establish packaged acceptance.
 - Optional 02B remains deferred without an owner skip/completion decision. Mandatory Stage 03 is unimplemented; A04 and PLAN 01 remain `NOT YET BUILT` overall. STOP; await owner choice on 02B and separate Stage 03 GO. No Git mutation is authorized.
+
+## Current Stage 03 Policy — 2026-12-13
+
+- Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
+- Stage 03A covers packaging implementation, configuration and non-Docker local verification only. Docker commands (including config validation), containers, live datastore setup/writes and provider calls are prohibited.
+- The owner explicitly approved Stage 03B after Stage 03A review and then authorized implementation. Final-container Docker/browser/live-provider, restart and ledgered cleanup acceptance passed; see the latest CONTEXT.
+- Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
+- Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
+- No Git mutations, Stage 02B or PLAN 02 work is authorized. Each substage ends at its mandatory STOP.
+
+### Current Implementation Status — 2026-12-13
+
+- Stage 03A packaging/local checks and separately approved Stage 03B runtime acceptance are FINISHED. A04 and PLAN 01 are IMPLEMENTED & VERIFIED for all mandatory acceptance; historical local-only/Docker prohibitions remain preserved within 03A.
+- A04.06–A04.09 and P08–P09 PASS from actual final-container, live provider, restart, cleanup, regression and documentation evidence. Prior A01–A03/P01–P07 and native acceptance remain retained. No RAG/public API contract changed.
+- Stage 02B is DEFERRED until the post-03B owner decision, not a prerequisite. See the [03A evidence](CONTEXT.md#2026-12-13--amendment-04-stage-03a-containerization-and-local-verification) and [startup instructions](MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction).
+- Owner-approved README removal is preserved; current evaluator setup/reproduction is in MANUAL. This supersedes README wording in A04.09/P09 without dropping the documentation requirement. Final application images/containers are retained running.
+- Next authorized action: NONE — STOP; await final owner review. No Stage 02B, PLAN 02 or Git mutation is authorized.
 
 ## 1. PLAN Objective & Completion Boundary
 
@@ -187,7 +204,7 @@ flowchart LR
     subgraph LOCAL["Local development processes"]
         C["Next.js :3000"] -->|Browser HTTP/SSE| E["Express :8080"]
     end
-    subgraph DOCKER["Infrastructure-only Docker Compose"]
+    subgraph DOCKER["Infrastructure Services From One Compose File"]
         MDB[("MongoDB Atlas Local :27017")]
         Q[("Qdrant :6333")]
     end
@@ -213,13 +230,13 @@ flowchart LR
   - Publish database/vector ports to `127.0.0.1` only for development.
   - Run server/client locally with `npm run dev` (nodemon + `node --import tsx` and Next.js dev).
 - A01–A03 real acceptance uses native local applications with actual containerized stores. Do not build server/client images during those amendments.
-- A04 introduces `server/Dockerfile`, `client/Dockerfile` and `compose.prod.yml`.
-  - Compose production extension adds both applications, correct service DNS and runtime/build configuration.
-  - Ensure production removes development-only database port publications or otherwise explicitly isolates them; validate the resolved Compose configuration and supported Compose version.
+- A04 introduces `server/Dockerfile` and `client/Dockerfile`, with all four services in one `compose.yml`.
+  - The single Compose file includes both applications, correct service DNS and runtime/build configuration.
+  - Keep datastore publications bound only to 127.0.0.1 for host setup/native development, including packaged execution by owner approval; validate the resolved Compose configuration in Stage 03B.
   - Do not expose databases publicly.
-- Local development: `docker compose up -d` (after approval), then run `npm run dev` in each app.
-  - Production evaluator startup after environment setup: `docker compose -f compose.yml -f compose.prod.yml up --build`, optionally exposed through a root npm script.
-- Use separate Compose project names/volumes for packaged acceptance; never replace or destroy existing dev data.
+- Local development: `docker compose up -d mongodb qdrant` (after approval), then run `npm run dev` in each app.
+  - Production evaluator startup after environment setup: `docker compose up --build`, optionally exposed through a root npm script.
+- A04 Stage 03B uses final application containers and existing Scope project/network/volumes with ledgered synthetic fixtures; no separate temporary deployment. Preserve existing data.
   - No `down -v`, prune, reset, unapproved schema/index changes or paid calls.
   - Verify local HTTP cookie settings independently from HTTPS deployment settings.
 
@@ -259,7 +276,6 @@ scope/
 ├── package.json
 ├── .gitignore
 ├── compose.yml
-├── compose.prod.yml                  # A04
 ├── .agents/skills/rag/SKILL.md
 ├── prompts/PLAN_01/
 │   ├── PLAN_01.md
@@ -996,7 +1012,7 @@ flowchart LR
   - Isolated packaged integration and browser regression.
   - README setup baseline and PLAN evidence.
 - No projects or replacement yet.
-- Follow [Amendment 04](AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md): Stage 01 foundation/deterministic checks only → STOP; Stage 02 functional MVP/native browser → STOP; optional 02B by explicit decision; Stage 03 final containers/packaged acceptance → STOP. Each successor requires separate approval.
+- Follow [Amendment 04](AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md): Stage 01 foundation/deterministic checks only → STOP; Stage 02 functional MVP/native browser → STOP; optional 02B by explicit decision; Stage 03A packaging/local checks → STOP; separately approved Stage 03B Docker/final-container acceptance → STOP. Each successor requires separate approval.
 - No standalone `/files` page; `/` owns the workspace. Domain services are invoked by hooks through the shared native `useFetch` request.
 - Stage 03 tests the actual final application containers with protected existing Scope services and ledgered fixtures; no redundant temporary deployment. No application containerization before Stage 03.
 

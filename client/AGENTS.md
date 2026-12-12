@@ -1,9 +1,17 @@
 # Scope — Client Engineering Standards
 
+## Current Packaging Policy — 2026-12-13
+
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final-container browser/live-provider workflows, controlled regressions, persistence and cleanup passed. Stop for review; no further stage or Git action is authorized.
+- Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
+- Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
+- Environment templates/private layout follow the [root environment conventions](../AGENTS.md#environment-file-conventions); client examples contain empty assignments only.
+- Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.
+
 - Scoped engineering instructions for `client/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own browser presentation, authenticated request consumption, remote state and route-local chat lifecycle.
-- Current state: Amendment 04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for foundation and functional native-browser scope. Auth routes, root file workspace, dialogs and File Ask consume the existing service–hook architecture. Development/production Next.js, real-store/provider journeys, controlled faults and cleanup passed. Optional 02B awaits owner choice; Stage 03 packaging remains unimplemented. A04 and PLAN 01 remain `NOT YET BUILT`; STOP.
+- Amendment 04 and PLAN 01 are IMPLEMENTED & VERIFIED for mandatory acceptance. Native foundation/functional scope and final Linux Node 24 standalone packaging, real-store/provider browser journeys, controlled faults, restart and cleanup passed. Existing service–hook architecture and public API are unchanged. Stage 02B remains DEFERRED for owner choice after 03B; PLAN 02 remains unauthorized.
 - Foundation commands: `npm run typecheck` (includes `next typegen`), `npm test`, `npm run build`, `npm run format:check`; actual outcomes and reproduction are in PLAN 01 CONTEXT/MANUAL. A01's client runtime exclusion remains historical; A04 Stage 01 establishes deterministic checks only.
 
 ---
@@ -55,10 +63,10 @@
 
 ### PLAN Roadmap
 
-| PLAN    | Client Destination                               | Initial Status  |
-| ------- | ------------------------------------------------ | --------------- |
-| PLAN 01 | Authenticated File Workspace & File Chat         | `NOT YET BUILT` |
-| PLAN 02 | Projects, Project Chat, Replacement & Submission | `NOT YET BUILT` |
+| PLAN    | Client Destination                               | Initial Status           |
+| ------- | ------------------------------------------------ | ------------------------ |
+| PLAN 01 | Authenticated File Workspace & File Chat         | `IMPLEMENTED & VERIFIED` |
+| PLAN 02 | Projects, Project Chat, Replacement & Submission | `NOT YET BUILT`          |
 
 ### PLAN 01 Integration Gates
 
@@ -1106,7 +1114,7 @@ flowchart TD
 - Never expose MongoDB/Qdrant credentials, JWT signing keys or Gemini credentials through `NEXT_PUBLIC_*` or frontend bundles.
 - No application images before A04 merely for development or backend amendment testing.
 - Verify packaged startup, client direct-route loads and browser access to the actual API URL in A04.
-- Keep public environment examples safe; follow root isolated Compose project/volume rules.
+- Keep public environment examples safe; A04 Stage 03B reuses protected existing Scope project/volumes with ledgered synthetic fixtures.
 - Do not use `http://server:8080` as a browser-side API address.
 
 ---
@@ -1258,12 +1266,13 @@ Confirm available Codex CLI MCP tools in the active session before use.
 
 ### 13.3. Amendment 04 Testing Boundaries
 
-| Stage                          | Verification                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------ |
-| Stage 01 — Frontend Foundation | Vitest, React Testing Library, transport fixtures, typecheck, formatting and build   |
-| Stage 02 — Functional MVP      | Component tests, Playwright browser journeys and approved native backend integration |
-| Stage 02B — Optional Polish    | Focused visual, accessibility and interaction regression checks                      |
-| Stage 03 — Containerization    | Actual final application containers and packaged Playwright acceptance               |
+| Stage                           | Verification                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| Stage 01 — Frontend Foundation  | Vitest, React Testing Library, transport fixtures, typecheck, formatting and build   |
+| Stage 02 — Functional MVP       | Component tests, Playwright browser journeys and approved native backend integration |
+| Stage 02B — Optional Polish     | Focused visual, accessibility and interaction regression checks                      |
+| Stage 03A — Packaging           | Implementation, deterministic local checks and static inspection; no Docker          |
+| Stage 03B — Packaged Acceptance | Separately approved final containers, actual Docker and Playwright acceptance        |
 
 - Stage 01 must not invoke real providers or start real datastore services.
 - Stage 01 may use deterministic test components, synthetic responses and controlled test servers.

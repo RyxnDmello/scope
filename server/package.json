@@ -18,7 +18,8 @@
     "db:setup": "node --import tsx scripts/setupDatabase.ts",
     "tokenizer:setup": "node scripts/setupTokenizer.mjs",
     "qualify:documents": "node --import tsx scripts/qualifyPdf.mjs",
-    "vector:setup": "node --import tsx scripts/setupVector.ts"
+    "vector:setup": "node --import tsx scripts/setupVector.ts",
+    "deps:ready": "node --import tsx scripts/waitForDependencies.ts"
   },
   "dependencies": {
     "@google/genai": "3.9.0",

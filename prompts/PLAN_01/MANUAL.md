@@ -1,13 +1,83 @@
 # PLAN 01 — Reproduction Manual
 
+## Evaluator Startup — Packaged Scope
+
+- This section is the current startup reference. The owner removed README.md and explicitly requested preserving its removal; historical README requirements below are superseded by this MANUAL.
+- Requirements: Docker Desktop with Linux containers and Compose, host Node 24 LTS/npm for explicit additive setup, network access for public images/npm/tokenizer and the server-side Gemini API. The checked local host exception is Node 26.9.0; final application images use Node 24.24.0.
+- Run commands from the repository root. Preserve the existing Scope project/network and four named volumes. Never reset data or use `down -v`, prune, collection recreation, index synchronization or re-embedding.
+
+### Prepare Configuration
+
+```powershell
+npm ci --prefix server
+# Fresh checkout only: all three private environment files must be absent.
+npm --prefix server run setup:env
+```
+
+- Existing checkout: retain .env, server/.env and client/.env; skip setup:env. The helper refuses to overwrite any of them. Examples intentionally contain blank assignments; setup:env provides native defaults and generated secrets. Provision an approved GEMINI_API_KEY in server/.env through a local editor; never paste credentials into logs or client settings.
+- Ensure root COMPOSE_PROJECT_NAME is scope when reusing the approved existing infrastructure. Default browser/API host ports are SCOPE_CLIENT_PORT=3000 and SCOPE_SERVER_PORT=8080; NEXT_PUBLIC_API_URL=http://localhost:8080/api is a public client build setting. Native datastore URLs use loopback; preserve the existing database and collection names.
+- Create a separate ignored packaged server file once, then edit it locally. Preserve its banners and all unrelated settings. Do not run this copy over an existing packaged configuration:
+
+```powershell
+if (!(Test-Path -LiteralPath server/.env.packaged)) {
+  Copy-Item -LiteralPath server/.env -Destination server/.env.packaged
+}
+```
+
+| Packaged Setting               | Required Value / Treatment                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| NODE_ENV / HOST / PORT         | production / 0.0.0.0 / 8080; Compose also supplies these runtime settings                                      |
+| MONGODB_URI                    | Preserve credentials, database, authSource and directConnection; replace only the host/port with mongodb:27017 |
+| QDRANT_URL / QDRANT_COLLECTION | http://qdrant:6333; retain the same collection as host server/.env (the verified existing target is scope)     |
+| CLIENT_ORIGIN / COOKIE_SECURE  | http://localhost:3000 / false for the local HTTP evaluator                                                     |
+| Secrets, models and policy     | Retain server-only keys/secrets and approved model, 768 dimensions, timeouts, limits and retrieval policy      |
+
+- Custom application host ports need no Dockerfile edit. For 8181/3100 set root SCOPE_SERVER_PORT=8181, SCOPE_CLIENT_PORT=3100, NEXT_PUBLIC_API_URL=http://localhost:8181/api and packaged CLIENT_ORIGIN=http://localhost:3100; rebuild the client. Container ports and health probes remain 8080/3000. The runtime campaign used defaults, not alternate host ports.
+- HTTPS requires operator-managed TLS, exact HTTPS origin and COOKIE_SECURE=true, plus the correct public API URL/client rebuild. This deployment verifies local HTTP; it does not add TLS infrastructure.
+
+### Initialize And Start
+
+```powershell
+# Explicit public acquisition for host document checks; the image does the same during build.
+npm --prefix server run tokenizer:setup
+docker compose config --quiet
+docker compose up -d mongodb qdrant
+npm --prefix server run deps:ready
+npm --prefix server run db:setup
+npm --prefix server run vector:setup
+docker compose up --build
+```
+
+- The tokenizer is public Xenova/gpt-4o at revision 7956d98f2a83b2751a98ea7136fdf7fe6cf54e69, SHA-256 43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e. Build-time acquisition verifies bytes; runtime loading verifies the local artifact and does not download it.
+- `db:setup` explicitly creates model-owned MongoDB collections/indexes additively. `vector:setup` checks the existing model/768-dimensional cosine collection and adds owner/file/revision keyword and native BM25 text indexes. Incompatible existing state requires review; neither operation resets or re-embeds documents. Normal application startup verifies prerequisites and retains the approved interrupted-ingestion reconciliation contract.
+- Before starting against existing data, inspect for null-project processing or recoveryRequired records: normal startup may reconcile them. The recorded campaign found none outside its ledger. Do not run the acceptance preparation helper as routine application startup.
+- One compose.yml defines the final scope-server:latest and scope-client:latest applications and the versioned existing MongoDB/Qdrant services. Applications use internal service DNS; browser code uses the public localhost API URL. All four host publications bind 127.0.0.1. No separate deployment, acceptance container or proxy is required.
+
+### Readiness, Shutdown And Restart
+
+```powershell
+docker compose ps
+Invoke-RestMethod http://localhost:8080/api/health
+# Detached equivalent with a bounded readiness wait:
+docker compose up --build -d --wait --wait-timeout 180
+# Retain all containers, network and persistent volumes:
+docker compose stop
+docker compose start --wait --wait-timeout 180
+```
+
+- Browser: http://localhost:3000; API: http://localhost:8080/api. Health must report healthy with mongodb/qdrant connected. Client/server/MongoDB have healthchecks; Qdrant transport/index compatibility is verified by explicit readiness and server initialization.
+- Subsequent startup uses compatible persistent stores without repeating setup. Changing public client configuration requires rebuilding. Server-only environment changes require recreating the server through Compose, not rebuilding secrets into an image.
+- The final server handles SIGTERM directly and exited 0 in acceptance. Client/Qdrant exited 143; Atlas Local reported 137 with OOMKilled=false. All same container IDs restarted healthy and exact fixture records/vectors survived; no claim is made that every infrastructure process exited gracefully.
+- Native development remains `npm run infra:up`; stop only the application services before starting native server/client processes on the same ports. Existing datastore loopback publications and volumes remain available.
+
 ## Status And Safety Boundary
 
-- Amendment 01: `IMPLEMENTED & VERIFIED` for approved server-only Stage 02; client runtime acceptance explicitly excluded. PLAN 01 remains incomplete.
+- Historical Amendment 01 boundary: `IMPLEMENTED & VERIFIED` for approved server-only Stage 02; client runtime acceptance was excluded at that stage.
 - Local tests mock persistence and use real crypto/validation primitives. They do not connect to MongoDB or Qdrant.
 - Stage 02 was explicitly approved and exercised against existing Scope infrastructure with isolated synthetic writes; future runs must preserve the same target/cleanup boundaries.
 - Current result: A02 and A03 are independently `IMPLEMENTED & VERIFIED` for approved native server scope after the recorded hybrid follow-up resolved M03. Earlier failure procedures/results remain historical.
-- A04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for foundation and the functional native-browser MVP; [current native reproduction](#amendment-04-stage-02--native-browser-reproduction) supersedes the historical Stage 01 hold below. A04/PLAN 01 remain `NOT YET BUILT`; optional 02B requires owner choice and mandatory Stage 03 requires separate GO.
-- Do not run application Docker builds, unapproved provider/store work, Git mutations, volume deletion or global cleanup.
+- A04 Stages 01 and 02A retain verified foundation/native-browser evidence. The owner subsequently approved Stage 03B implementation and runtime acceptance; [packaged reproduction](#amendment-04-stage-03b--packaged-acceptance-reproduction) records the final-container campaign. Stage 02B remains DEFERRED until the owner's post-03B decision.
+- Stage 03A prohibited all Docker/live operations. That historical restriction ended only for explicitly approved Stage 03B. Future live campaigns need their own approved targets, privacy, budget and cleanup boundaries. Git mutations, volume deletion and global cleanup remain unauthorized.
 
 ## Prerequisites And Installation
 
@@ -30,7 +100,7 @@ npm --prefix server run setup:env
 - Refresh HMAC and cookie signing secrets: independently generated 32 random bytes each, encoded as 64 lowercase hexadecimal characters.
 - JWT operations now use the configured secret text as UTF-8 (minimum 64 bytes, maximum 128 characters). Generated hex text remains suitable. Refresh HMAC decodes its 64 hex characters; cookie-parser receives the unchanged string.
 - Existing access JWTs signed with the old hex decoding require refresh; refresh sessions remain compatible. Preserve existing private files.
-- MongoDB password is generated separately; root/server examples share one placeholder replaced consistently.
+- The setup helper generates one MongoDB password and uses it consistently for root configuration and the server URI. The server template itself contains empty assignments only.
 - npm 12 reported blocked Argon2/esbuild install scripts. Bundled native binaries worked here; no blanket script approval was used. Other architectures must verify native loading rather than assuming equivalence.
 
 ## Stage 01 — Exercised Local Checks
@@ -837,3 +907,227 @@ Remove-Item Env:SCOPE_NATIVE_ACCEPTANCE
 - Stage 02 is complete within native scope. Optional 02B is deferred, not skipped: await owner refinement instructions or explicit skip.
 - Stage 03 requires separate GO for final application Dockerfiles/Compose, Node 24 Linux/native dependencies, exact final services/data/ports/origins, non-destructive setup, fixture/provider ceilings, cleanup/preservation and desired final service state.
 - Do not infer application-container, packaged startup, full-browser-matrix or universal RAG accuracy from these native checks. No Stage 03, Git mutation or PLAN 02 work is authorized.
+
+## Amendment 04 Stage 03A — Packaging And Local Reproduction
+
+### Owner Decisions And Boundary
+
+- 2026-12-13 owner instruction supersedes earlier 02B/Stage 03 gates: 02B is DEFERRED until the post-Stage-03B decision and is not a packaging prerequisite.
+- Stage 03A implements packaging and runs non-Docker local checks. **No Docker command, real setup/write, provider call or packaged browser acceptance is authorized in 03A.**
+- Stage 03B requires explicit approval after 03A review. It uses the final Scope containers, existing infrastructure/network/volumes and ledgered synthetic fixtures; no separate acceptance deployment or temporary testing containers.
+- Earlier execution instructions above remain historical. Do not reuse closed campaign approval or unused provider quota.
+
+### Local Verification
+
+```powershell
+# Public artifact only; no provider or document transmission.
+npm --prefix server run tokenizer:setup
+npm --prefix server run typecheck
+npm --prefix server test
+npm --prefix server run build
+npm --prefix server run test:import
+npm --prefix server run test:import:source
+npm --prefix server run format:check
+npm --prefix client run build
+npm --prefix client run typecheck
+npm --prefix client test
+npm --prefix client run format:check
+git diff --check
+```
+
+- Run server regression without concurrent client build pressure. The qualified parser/tokenizer cache is required even for mocked-store extraction tests.
+- The source import smoke command denies network/listening and uses synthetic configuration. On the documented Windows sandbox `uv_os_get_passwd`/ENOMEM failure, rerun through reviewed execution; do not change production code.
+- Docker-only standalone output is selected with `SCOPE_STANDALONE=true`. For a local packaging build, set that variable only for the client build and remove it afterward; native `next build`/`next start` retains its established configuration.
+- Formatting of Compose YAML is a syntax/static check only. No `docker compose config` or Dockerfile build was run during 03A.
+
+### Evaluator Environment And First Startup
+
+- Use the complete environment/startup steps in this section. Node/npm on the host are intentional prerequisites chosen by the owner for first-time setup. README removal is owner-approved; this manual is the current startup reference.
+- Fresh checkout: install server dependencies; run `setup:env` only when none of its three destination private files exists; provision the approved Gemini key. Existing installations retain private files and database credentials.
+- Operator prepares a separate ignored `server/.env.packaged`, copying complete native configuration and changing only NODE_ENV/HOST and datastore addresses as documented. Do not overwrite an existing packaged file blindly. Database, collection, credentials, model/dimension, limits and session secrets must match intended existing Scope resources.
+- Containers receive the packaged environment at runtime. No private environment enters either build context; no server credential is a client build argument. Root public API URL defaults to the browser-reachable localhost API.
+- Verify native/packaged database and collection equality before explicit setup. Changing just MongoDB hostname/internal port and Qdrant URL does not create a new namespace.
+
+### Environment Values And Fresh Checkout
+
+- Keep the existing Scope Compose project, database credentials, network and all four volumes. Datastores retain loopback-only host ports 27017/6333 by default; applications use localhost ports 3000/8080. Server datastore traffic uses internal service DNS.
+- Fresh installations only: run npm ci --prefix server, then npm --prefix server run setup:env when none of its three private destination files exists. The script generates independent secrets and refuses overwrites. Supply the approved Gemini key deliberately; never print it.
+- Existing installations preserve private files. Copy completed server/.env to a new ignored server/.env.packaged; inspect any existing destination instead of overwriting it. Retain database/collection/credentials/models/dimensions/timeouts/limits/session settings.
+
+| Packaged Setting               | Required Local Value                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NODE_ENV / HOST / PORT         | production / 0.0.0.0 / 8080 (Compose enforces these)                                                                                                    |
+| MONGODB_URI                    | Existing credentials/database; hostname mongodb, internal port 27017; retain authSource=admin and directConnection=true; percent-encode URI credentials |
+| QDRANT_URL / QDRANT_COLLECTION | http://qdrant:6333 / existing document_chunks collection or approved configured target                                                                  |
+| CLIENT_ORIGIN / COOKIE_SECURE  | http://localhost:3000 / false for local HTTP                                                                                                            |
+| Root NEXT_PUBLIC_API_URL       | http://localhost:8080/api default; public build setting only                                                                                            |
+
+- Applications run as non-root node with explicit Node 24.24.0 Bookworm/slim images. Docker-only SCOPE_STANDALONE=true leaves native production startup intact. Real Linux compatibility is deferred to 03B.
+- Rebuild the client when its public API URL changes. HTTPS needs operator-managed TLS, exact HTTPS browser origin and COOKIE_SECURE=true; no TLS service is introduced.
+- Host and Docker tokenizer setup use the same public pinned revision 7956d98f2a83b2751a98ea7136fdf7fe6cf54e69 and SHA-256 43a3ad4618a6a938f8c2614154ea10c31ad53a62d5683ae0b0e6133575cef07e. Runtime is offline for tokenizer loading.
+
+**Stage 03B only — prepared, not executed in Stage 03A:**
+
+```powershell
+npm --prefix server run tokenizer:setup
+docker compose up -d mongodb qdrant
+npm --prefix server run deps:ready
+npm --prefix server run db:setup
+npm --prefix server run vector:setup
+docker compose up --build
+```
+
+- `deps:ready` probes writable-primary MongoDB and Qdrant transport for at most 120 seconds; no collection/index or provider operation. It does not require initialized application schema.
+- `db:setup` retains model-owned collection/index creation. `vector:setup` retains additive collection compatibility/model/768-dimensional cosine/keyword/BM25 setup. No drop/sync/recreate/re-embedding; incompatible existing state is a blocker requiring a migration decision.
+- MongoDB health probes `hello` for writable replica-set readiness. Qdrant is ordered as started, then existing server initialization verifies collection/index readiness. Five bounded server failure restarts accommodate cold transport races without bypassing checks.
+- One Compose file retains existing datastore publications on 127.0.0.1 for both explicit host setup and packaged execution, superseding the prior unpublished-store requirement by owner approval. No override file or port-reset directive is used. Inspect mounts, loopback bindings and preservation in 03B.
+- Applications publish on 127.0.0.1:3000/8080 and stores retain loopback-only host access; server-to-datastore communication uses service DNS. Applications bind 0.0.0.0 inside containers. No browser URL contains internal Docker DNS.
+- The final images are `scope-server:latest` and `scope-client:latest`; Node base images are explicitly `24.24.0-bookworm` and `24.24.0-bookworm-slim`. Atlas Local 8.0 and Qdrant v1.20.2 remain unchanged.
+- Public tokenizer build acquisition uses the existing revision/checksum script. Cache layout is identical for source and compiled execution. Runtime startup verifies local bytes and never downloads.
+- Compiled operator commands are available as `node dist/commands/setupDatabase.js`, `node dist/commands/setupVector.js` and `node dist/commands/waitForDependencies.js` in the final server image. Host npm wrappers import the same source implementations. Do not execute compiled setup for an import check.
+
+### Subsequent Startup, Readiness And Persistence
+
+```powershell
+# Stage 03B only; no setup repetition for compatible persistent stores.
+docker compose up --build
+docker compose ps
+Invoke-RestMethod http://localhost:8080/api/health
+# Safe shutdown and restart; retain network, volumes and application containers.
+docker compose stop
+docker compose start
+```
+
+- Browser localhost:3000; browser API localhost:8080/api. Health returns `healthy` and both connected services. Server checks indexes/vector/tokenizer before listening and retains approved interrupted-ingestion reconciliation.
+- Preserve all four existing named datastore volumes. Never `down -v`, prune, drop, reset or remove unrelated data. Restart persistence is not verified until 03B.
+- To return to native development, use `docker compose stop server client`, then `docker compose up -d mongodb qdrant` (or `npm run infra:up`). Preserve project/network/volume names.
+- HTTP evaluator uses exact localhost origin, credentialed CORS and COOKIE_SECURE=false. HTTPS deployment needs operator-managed TLS, exact HTTPS origin, secure cookies and rebuilt public API URL; no TLS termination is implemented here.
+
+### Proposed Stage 03B Runtime Acceptance
+
+1. Inspect actual Docker context/project/container/image/network/volume/port identities and existing private-file digests; record stable unrelated-data/index invariants without disclosing contents.
+2. Validate effective Compose with secrets redacted: same mounts/network, loopback-only datastore publications, exact application bindings and build/public URL. Confirm host/package target parity, fixture ownership and provider account privacy.
+3. Build final application images; use the selected explicit host bootstrap and final Scope services. Do not create a temporary deployment or acceptance container. Record any actual infrastructure recreation separately from data preservation; this configuration requires no recreation merely to remove ports.
+4. Verify Linux Node 24/native dependencies, local tokenizer bytes/checksum/parser, health, Origin/cookies, internal DNS and production entrypoints.
+5. Reuse/adapt existing Playwright tests to target the final application URL; the native Stage 02 harness must not start a second backend. Prefer Playwright MCP when available; DevTools is for focused diagnosis only. Preserve live opt-in and repeatable controlled fixtures.
+6. Cover registration/login/restoration/logout; PDF/TXT uploads and processing/failed/ready/deleting gates; list/edit/delete; ready-only Ask; actual incremental Gemini answers, trusted physical/null citations and abstention; cancellation and controlled stream/errors; two-owner isolation; direct routes/reloads/history.
+7. Verify persistence across final-container restarts and affected regressions. Use a small representative fixture set, not the historical full semantic campaign unless retrieval/generation changes warrant it.
+8. Clean only exact ledgered files/revisions/sessions/users. Verify point absence and unrelated data/private/index preservation, accounting for approved additive indexes and asynchronous TTL behavior. Retain final images and containers running after success; no automatic teardown.
+9. Reconcile A19–A23, A04.06–A04.09/P08–P09 and final statuses from observed evidence; stop for owner review. PLAN 02/Git remain separately gated.
+
+| Proposed Cumulative Ceiling   | Limit                                       |
+| ----------------------------- | ------------------------------------------- |
+| Estimated provider spend      | USD 1; recheck pricing, not invoice-audited |
+| Paid HTTP dispatches          | 80 including retries/count calls            |
+| Generations / ingested chunks | 12 / 12                                     |
+| Counted input tokens          | 100000                                      |
+| Output plus thinking tokens   | 25000                                       |
+
+- This is a proposal, not authorization. Confirm ceilings/targets/privacy before any 03B call. Reserve worst-case retries/interrupted-call usage before operations; stop at the first ceiling and preserve cumulative accounting on resume.
+- Stage 03B may require adaptation of the native-only acceptance harness/budget observer. Keep it outside production request behavior and never substitute its native app for final-container success.
+
+### Single-File Compose And Dockerfile Style Revision
+
+- Owner selected one Compose file and retained 127.0.0.1-only datastore host ports. This explicitly supersedes earlier packaged port-removal requirements and preserves the approved host initialization workflow.
+- Full startup after environment preparation and explicit setup is `docker compose up --build`. Infrastructure-only commands are `docker compose up -d mongodb qdrant` / `docker compose stop mongodb qdrant`, also exposed as npm run infra:up / infra:stop.
+- The packaged env-file mapping uses required: false so infrastructure-only commands can be used before that file exists. Full server startup still requires complete validated runtime configuration; missing credentials/settings fail closed.
+- Dockerfile sectional banners, uppercase labels, blank logical groups and one ENV assignment per line follow the root conventions. Stage order and normalized executable instructions are unchanged.
+- No Docker, datastore/provider or Git mutation is authorized by this revision. Stage 03B remains separately gated; static YAML checks do not establish Compose resolution/runtime success.
+
+### Optional Application Host Ports
+
+- Dockerfile PORT settings are runtime defaults. The normal Compose workflow keeps the server listening on container port 8080 and the client on 3000, while mapping optional host ports through SCOPE_SERVER_PORT and SCOPE_CLIENT_PORT.
+- Set these optional values in root .env or the invoking shell; defaults are 8080/3000. For server host port 8181 and client host port 3100, set SCOPE_SERVER_PORT=8181, SCOPE_CLIENT_PORT=3100 and NEXT_PUBLIC_API_URL=http://localhost:8181/api, then use docker compose up --build.
+- Set CLIENT_ORIGIN=http://localhost:3100 in the packaged server environment for that example. Exact credentialed CORS requires the actual browser origin. Keep cookie security appropriate to HTTP/HTTPS. Changing the public API URL requires rebuilding the client; no Dockerfile edit is required.
+- Datastore host-port variables remain independent. Loopback binding, internal DNS, container healthcheck targets and startup ordering are unchanged. The optional application mappings have only static verification in Stage 03A.
+
+### Server Environment Template And Private Layout
+
+- Owner-approved correction restores the original SERVER, CORS, SECRETS, MONGODB, QDRANT and GEMINI banners, spacing and variable order. Every assignment in server/.env.example is empty; it is a variable inventory and layout template, not ready-to-run configuration.
+- The matching private server/.env uses the same layout with its existing values preserved. Formatting does not authorize secret regeneration or changes to models, addresses, limits or runtime settings.
+- Fresh setup obtains approved native defaults and independent generated secrets from server/scripts/setupEnvironment.mjs, rather than from server example values. It still refuses to overwrite any existing destination. GEMINI_API_KEY remains blank until the owner provisions an approved key; server validation fails closed before that provisioning.
+- Root and client environment files/examples are outside this correction and remain unchanged. Packaged setup, optional host ports and exact public API/CORS guidance above remain applicable.
+- Focused setup tests use temporary synthetic checkouts only. Never invoke setup:env against existing private files as a formatting procedure, and never print private values while checking preservation.
+
+### All Environment Templates And Matching Private Files
+
+- The all-file owner correction supersedes the scope limit of the earlier server-only correction above. Root, server and client examples all use section banners, blank-line groups and empty assignments only.
+- Root restores the original DOCKER ENV, MONGODB and QDRANT sections and adds APPLICATIONS for the optional application host ports and public API URL. Client uses a matching CLIENT banner; its historical example had no banner. The already-restored server template remains unchanged.
+- Existing private files mirror those layouts without changing existing values. Newly absent root application settings use approved defaults: SCOPE_SERVER_PORT=8080, SCOPE_CLIENT_PORT=3000 and NEXT_PUBLIC_API_URL=http://localhost:8080/api. These additions make previously implicit defaults explicit; private credentials are not regenerated.
+- Fresh setup renders all three blank templates from explicit per-file defaults/secrets in server/scripts/setupEnvironment.mjs. One generated MongoDB password is shared by root config and server URI; token/cookie secrets remain independent. The provider key remains blank pending owner provisioning.
+- The helper validates template keys for every file before writing, refuses any existing destination and creates files exclusively. Never run it against real existing configurations as a formatting operation; current verification uses temporary synthetic checkouts only.
+- Root conventions govern all future environment templates: preserve established banners/order and keep defaults out of examples. Put operational guidance here rather than replacing cosmetic sections with prose comments.
+- Optional ports, exact credentialed CORS, browser-reachable API URLs, single Compose file and Stage 03B approval requirements remain unchanged.
+
+## Amendment 04 Stage 03B — Packaged Acceptance Reproduction
+
+### Recorded Boundary
+
+- Owner approved Stage 03B and the reviewed plan, confirmed direct use of final application containers, then instructed implementation. Paid Gemini account/key and disabled data sharing were reconfirmed unchanged before calls. USD 1 and the cumulative ceilings below applied to this campaign only.
+- Browser/API targets: http://localhost:3000 and http://localhost:8080/api. Canonical database scope; configured vector collection scope; existing Scope infrastructure/network/volumes. All fixtures were synthetic and owned by two ledgered accounts. No temporary application deployment/container or native backend was started.
+- The host coordinator is server/scripts/acceptancePackagedStage03.mjs. It never starts an API/control server or imports app initialization. Reused login/upload/incremental-stream observers live in client/browser/packaged.spec.ts; existing controlled.spec.ts remains the repeatable negative-case suite.
+- Ignored .stage01/a04-stage03/current.json contains the cumulative ledger, synthetic credentials, ownership, preservation hashes, reservations and completion. Other artifacts are initial.json, boundary.json, restart.json and mode-specific Playwright output. Treat them as private local evidence; never commit tokens/cookies/credentials or paste their raw contents into reports.
+- Preparation refuses to replace an existing campaign ledger. A future separately approved campaign must archive the completed evidence directory intact before preparing a fresh one. Never archive/reset an active campaign to evade cumulative limits. Existing packaged configuration is validated and retained; it is not overwritten. The harness intentionally targets the approved default ports.
+
+### Explicit Commands
+
+```powershell
+# Existing infrastructure must be ready; no normal startup command invokes this helper.
+$env:SCOPE_PACKAGED_ACCEPTANCE='approved'
+Push-Location server
+node --import tsx scripts/acceptancePackagedStage03.mjs prepare
+Pop-Location
+# If explicit additive setup is needed, run db:setup / vector:setup first.
+node server/scripts/acceptancePackagedStage03.mjs baseline
+
+# The installed CLI avoids npm 12 argument forwarding issues.
+Push-Location client
+node node_modules/@playwright/test/cli.js test controlled.spec.ts --output=../.stage01/a04-stage03/playwright-controlled
+$env:SCOPE_PACKAGED_ACCEPTANCE='initial'
+node node_modules/@playwright/test/cli.js test packaged.spec.ts --output=../.stage01/a04-stage03/playwright-initial
+$env:SCOPE_PACKAGED_ACCEPTANCE='boundary'
+node node_modules/@playwright/test/cli.js test packaged.spec.ts --output=../.stage01/a04-stage03/playwright-boundary
+Pop-Location
+
+# Return to the root; retain all final services and volumes.
+$env:SCOPE_PACKAGED_ACCEPTANCE='approved'
+node server/scripts/acceptancePackagedStage03.mjs persistence before
+docker compose stop
+docker compose start --wait --wait-timeout 180
+node server/scripts/acceptancePackagedStage03.mjs persistence after
+node server/scripts/acceptancePackagedStage03.mjs verify
+
+# After restart proof:
+Push-Location client
+$env:SCOPE_PACKAGED_ACCEPTANCE='restart'
+node node_modules/@playwright/test/cli.js test packaged.spec.ts --output=../.stage01/a04-stage03/playwright-restart
+$env:SCOPE_PACKAGED_ACCEPTANCE='cleanup'
+node node_modules/@playwright/test/cli.js test packaged.spec.ts --output=../.stage01/a04-stage03/playwright-cleanup
+Pop-Location
+
+# Return to the root only after browser deletion completes.
+$env:SCOPE_PACKAGED_ACCEPTANCE='approved'
+node server/scripts/acceptancePackagedStage03.mjs cleanup
+```
+
+- Host prepare runs from server/ so tsx resolves from server/node_modules. All subsequent coordinator commands use plain Node and resolve their own dependencies.
+- Preparation reads stable unrelated MongoDB records/indexes, all existing Qdrant collections/points/configuration and original private-file hashes, checks pending/recovery state, creates an ignored packaged env only if absent, and qualifies synthetic fixtures offline through the existing parser/chunker. Never print raw resolved Compose configuration or private environment values; use `docker compose config --quiet` or a sanitized summary.
+- Commands are sequential with one Playwright worker. A reservation is saved before each upload/Ask; duplicate operation labels refuse automatic replay. On interruption, preserve the ledger and inspect completed operations before any approved resume. Do not rerun the initial mode blindly after it has reserved/spent usage.
+- The representative set is a two-page PDF (two chunks), an agreement TXT (one chunk), and another owner's conflicting TXT (one chunk). A malformed, valid-signature PDF fails extraction before embedding and creates a failed record. Invalid UTF-8 was separately observed rejected before canonical creation.
+- The initial mode checks real uploads/processing/ready, streamed PDF page-2 citation, TXT partial answer/null-page citation, metadata/vector identity preservation, exact CORS/Origin/cookie rules, foreign/missing Ask rejection, direct routes/history, logout and cache/session isolation. Restart mode verifies persisted metadata and a real unsupported-price abstention. Boundary mode checks real failed-file API/UI Ask gating. Cleanup deletes all four files through the final application, checks unavailable routes/empty workspaces, then removes exact ledgered accounts/sessions and verifies point absence/preservation.
+- The persistence helper compares exact owned users/sessions/files and vector/payload hashes before browser interactions resume. Preservation compares unrelated rows/points and stable index/config definitions; only asynchronous expired-session TTL removal is allowed. Qdrant index point-cardinality statistics are excluded from definition comparison.
+- Existing controlled tests cover fragmented UTF-8/SSE, EOF/malformed/error/foreign citations, cancellation, route/logout retirement, delayed account state, processing/failed/deleting UI gates, Markdown and keyboard/narrow viewport. They use controlled browser routes/loopback SSE, not live provider faults or destructive datastore faults.
+
+### Provider Accounting And Limits
+
+| Cumulative Limit                      | Approved Ceiling | Recorded Conservative Reservation |
+| ------------------------------------- | ---------------- | --------------------------------- |
+| Estimated USD                         | 1                | 0.1768896                         |
+| Dispatches including counting/retries | 80               | 37                                |
+| Generations / ingested chunks         | 12 / 12          | 3 / 4                             |
+| Input tokens                          | 100000           | 94144                             |
+| Output plus thinking tokens           | 25000            | 24576                             |
+
+- Current official [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) was checked before live calls: gemini-3.8-flash introductory input/output USD 0.75/3.75 per million through December 31, 2026. Accounting charges a conservative USD 0.90 per million reserved input, including count/retry headroom, plus full reserved output/thinking. Recheck pricing and account privacy before a future approved campaign.
+- The final application has no acceptance instrumentation/proxy. These totals are operation-level upper reservations, not observed exact SDK dispatch/token counts or an audited invoice. Unknown/interrupted usage is never refunded. Qualified tiny ASCII evidence, questions <=512 bytes, <=3 context counts and existing no-generation-retry/8192 output policy bound the reservations. The fourth-generation reservation was rejected before any provider call and left the ledger unchanged.
+- The historical full semantic campaign was retained, not rerun; retrieval/generation behavior did not change. HTTPS, alternate host-port runtime, other Linux architectures and a fresh empty-volume deployment were not exercised by this campaign. Do not destroy existing volumes to add those checks.

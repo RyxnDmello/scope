@@ -1,0 +1,13 @@
+**
+!src/
+!src/**
+!public/
+**/.env*
+**/*.pdf
+**/*.txt
+!public/**
+!package.json
+!next.config.ts
+!tsconfig.json
+!package-lock.json
+!postcss.config.mjs

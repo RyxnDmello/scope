@@ -5,6 +5,72 @@
 name: ${COMPOSE_PROJECT_NAME:-scope}
 
 services:
+  # ======================================================
+  # ======================[ SERVER ]======================
+  # ======================================================
+
+  server:
+    image: scope-server:latest
+    build:
+      context: ./server
+    env_file:
+      - path: ./server/.env.packaged
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${SCOPE_SERVER_PORT:-8080}:8080"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: "on-failure:5"
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health',{signal:AbortSignal.timeout(12000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      timeout: 13s
+      interval: 15s
+      start_period: 30s
+      retries: 5
+
+  # ======================================================
+  # ======================[ CLIENT ]======================
+  # ======================================================
+
+  client:
+    image: scope-client:latest
+    build:
+      context: ./client
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${SCOPE_CLIENT_PORT:-3000}:3000"
+    depends_on:
+      server:
+        condition: service_healthy
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      timeout: 6s
+      interval: 15s
+      start_period: 20s
+      retries: 5
+
   # ================================================== #
   # ===================[ MONGODB ]==================== #
   # ================================================== #
@@ -21,6 +87,17 @@ services:
       - mongodb_data:/data/db
       - mongodb_search:/data/mongot
       - mongodb_config:/data/configdb
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "const h = db.adminCommand({hello: 1}); quit(h.isWritablePrimary === true && typeof h.setName === 'string' && h.setName.length > 0 ? 0 : 1)"
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
 
   # ================================================== #
   # ====================[ QDRANT ]==================== #

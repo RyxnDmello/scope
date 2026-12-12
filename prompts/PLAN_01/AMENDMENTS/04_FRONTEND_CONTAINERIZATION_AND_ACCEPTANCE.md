@@ -8,13 +8,14 @@
 | PLAN / AMENDMENT | PLAN_01 / 04 — final amendment of PLAN 01                                                                                      |
 | Expected Branch  | `plan-01`                                                                                                                      |
 | Work Type        | Client application foundation, functional UI, browser integration and final packaging                                          |
-| Entry Status     | `NOT YET BUILT`                                                                                                                |
+| Entry Status     | `NOT YET BUILT` (historical entry; see current disposition below)                                                              |
 | Prerequisite     | A01, A02 and A03 independently `IMPLEMENTED & VERIFIED` within approved native server scope                                    |
 | Execution Mode   | Stage 01 only on initial implementation instruction; separate explicit GO for every subsequent stage                           |
 | Stage 01         | Frontend foundation and application logic; deterministic acceptance; no product UI                                             |
 | Stage 02         | Functional MVP and native browser E2E; separately approved                                                                     |
-| Stage 02B        | Optional visual refinement; deferred by default; separately approved or explicitly skipped                                     |
-| Stage 03         | Mandatory containerization and packaged acceptance; separately approved                                                        |
+| Stage 02B        | DEFERRED until the owner decision after Stage 03B; not a packaging prerequisite                                                |
+| Stage 03A        | Packaging implementation and non-Docker local verification; authorized                                                         |
+| Stage 03B        | Explicitly owner-approved; FINISHED / IMPLEMENTED & VERIFIED; see final disposition and evidence below                         |
 | Completion       | A04 and PLAN 01 independently `IMPLEMENTED & VERIFIED` only after all applicable acceptance and preservation requirements pass |
 | Successor        | PLAN 02 — separate planning/authorization after review and approved Git workflow                                               |
 
@@ -22,6 +23,15 @@
 - **Approved supersessions:** Three mandatory stages instead of the general two-stage workflow; optional 02B; `/` is the workspace, no standalone `/files` listing page; domain services called by hooks through native authenticated `useFetch`; final application containers are the acceptance deployment, not temporary copies.
 - **Cosmetic authority:** User-approved Scope `client/AGENTS.md` Section 5, adapted from Atlas. Section 13 owns frontend tool usage. Apply both from the first edit; no external repository inspection for cosmetic guidance.
 - This artifact defines requirements and approval boundaries. It is not execution evidence or blanket authority to run later stages, spend provider quota, modify private configuration or mutate Git.
+
+## Current Stage 03 Policy — 2026-12-13
+
+- Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
+- Stage 03A covers packaging implementation, configuration and non-Docker local verification only. Docker commands (including config validation), containers, live datastore setup/writes and provider calls are prohibited.
+- Stage 03B required and received explicit approval after Stage 03A review. Its final-container Docker/browser/live-provider, restart, regression and exact cleanup acceptance passed; final disposition below supersedes historical pending statuses.
+- Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
+- Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
+- No Git mutations, Stage 02B or PLAN 02 work is authorized. Each substage ends at its mandatory STOP.
 
 ## 2. Required Reading & Preflight
 
@@ -103,7 +113,7 @@ flowchart LR
 | Browser state          | LOCKED                    | Memory-only JWT/private caches/exchanges; HttpOnly refresh cookie; no durable state                                                              |
 | Generation/rendering   | LOCKED                    | Existing POST-SSE, trusted eight-field citations, safe Markdown, independent questions, partial answers and abstention                           |
 | Deployment             | LOCKED                    | Node 24 LTS baseline, server/client final containers, existing Scope stores; no disposable acceptance deployment                                 |
-| Polish                 | DEFERRED                  | Optional 02B; explicit skip or GO before Stage 03                                                                                                |
+| Polish                 | DEFERRED                  | Optional 02B deferred until after Stage 03B; no prerequisite                                                                                     |
 | Implementation details | PROVISIONAL               | Minimal helper boundaries, approved retry eligibility below, query freshness/pagination UI and exact service signatures; document actual choices |
 | Live targets/budget    | OPEN until stage approval | Confirm exact resource ownership, fixture limits, provider budget, privacy/billing, cleanup and container end-state                              |
 
@@ -305,13 +315,13 @@ export default function useFile(fileId: string) {
 ### R08 — Optional Refinement (Stage 02B Only)
 
 - Deferred by default; user may supply targeted real-time visual instructions. Use reference image as direction, not authorization to copy unavailable assets or add features. Polish existing components only; preserve routes, semantics, transport, cache/session and all accessibility behavior.
-- Rerun focused unit/component/browser checks for changed surfaces; no repeated paid campaign merely for CSS. If behavior changes, obtain appropriate approval and revalidate affected live cases. Explicitly record skip or completion before Stage 03.
+- Rerun focused unit/component/browser checks for changed surfaces; no repeated paid campaign merely for CSS. If behavior changes, obtain appropriate approval and revalidate affected live cases. Stage 02B remains deferred through Stage 03B by the 2026-12-13 owner decision.
 
 ### R09 — Packaging & Final Delivery (Stage 03 Only)
 
-- Add `server/Dockerfile`, `client/Dockerfile`, appropriate `.dockerignore`, `compose.prod.yml` extending existing infrastructure and minimal startup/setup commands. Use Node 24 LTS Linux, pinned lockfiles (`npm ci`), reproducible multi-stage builds and least-privilege practical runtime. Keep dev scripts/local bind behavior intact; container applications listen on `0.0.0.0` with correct ports. Use Next production build/start or supported standalone output if already justified; no custom server.
+- Add `server/Dockerfile`, `client/Dockerfile`, appropriate `.dockerignore`, one `compose.yml` including existing infrastructure and minimal startup/setup commands. Use Node 24 LTS Linux, pinned lockfiles (`npm ci`), reproducible multi-stage builds and least-privilege practical runtime. Keep dev scripts/local bind behavior intact; container applications listen on `0.0.0.0` with correct ports. Use Next production build/start or supported standalone output if already justified; no custom server.
 - Server compiled Node entry point, native Argon2/PDF/tokenizer dependencies and actual pinned tokenizer artifact available in runtime; explicitly acquire public artifact using existing revision/checksum setup during build or documented setup (no implicit private ingestion download). Verify Linux actual package execution. Ensure setup scripts and required dependencies available in the final server image for approved initialization; do not ship dev tools unnecessarily or rely on nonexistent TS runner in production.
-- Preserve root Compose MongoDB Atlas Local 8.0 replica-set, Qdrant v1.20.2, Scope named data/search/config/vector volumes and existing network ownership. Use container service DNS for server datastore URLs, correct replica-set connection settings, bounded health/readiness. Remove development datastore host-port publications from resolved production configuration; inspect actual effective Compose version/override behavior. Browser-reachable public API URL (`localhost`/approved host, not internal `server` DNS) injected at Next build; exact allowed browser Origin, appropriate cookie secure mode for HTTP/HTTPS. No backend secrets in client build args/bundles, Docker image layers, build context or output.
+- Preserve root Compose MongoDB Atlas Local 8.0 replica-set, Qdrant v1.20.2, Scope named data/search/config/vector volumes and existing network ownership. Use container service DNS for server datastore URLs, correct replica-set connection settings, bounded health/readiness. Retain only loopback-bound datastore host-port publications for the owner-approved single-file workflow; inspect the actual effective Compose configuration in Stage 03B. Browser-reachable public API URL (`localhost`/approved host, not internal `server` DNS) injected at Next build; exact allowed browser Origin, appropriate cookie secure mode for HTTP/HTTPS. No backend secrets in client build args/bundles, Docker image layers, build context or output.
 - Make evaluator startup reproducible: explicit non-destructive DB and vector setup using approved configured targets, existing model indexes and additive BM25 text index; fail closed on incompatibility. Normal startup remains read-only for schema/index compatibility; no automatic destructive setup. Provide a simple command sequence or root script with clear readiness, initialization, launch and stop steps; verify actual sequence, including fresh compatible configuration logic without resetting normal data.
 - **Use final Scope containers, not temporary acceptance containers.** Build/start actual final `server` and `client` services with existing approved MongoDB/Qdrant. Test the same image/container identities intended for delivery. Do not create a parallel Compose project or separate app deployment solely for verification. Prefer `docker compose exec` for approved setup/checks where supported by final image; no extra setup container solely for acceptance. If setup must precede server readiness, choose a simple explicitly approved initialization path that does not weaken startup safety. Do not rebuild/recreate merely to retag or rerun identical tests.
 - Use exact absent-before synthetic test account/file IDs in final configured datastores, ledgered cleanup and preservation checks. No need to create extra databases/collections solely for packaged acceptance if final namespaces are safe and explicitly approved. Do not change normal data/revision/index definitions except the authorized missing additive index/setup. Snapshot stable invariants and protect existing volumes/private configuration; if safe isolation cannot be established, report blocker rather than testing destructively.
@@ -344,7 +354,7 @@ git diff --check
 
 ## 8. Stage 02 — Integrated/Runtime Acceptance (Requires Separate Approval)
 
-- This heading retains the standard amendment structure. For this approved three-stage amendment, Section 8 includes separately gated Stage 02, optional 02B and mandatory Stage 03. No part is authorized by Stage 01 success or by merely reading this file.
+- This heading retains the standard amendment structure. For this amendment, Section 8 includes Stage 02A native MVP, deferred optional 02B, and separately gated mandatory Stage 03A/03B. No part is authorized by Stage 01 success or by merely reading this file.
 
 ### 8.1. Stage 02 — Functional MVP & Native Browser Acceptance
 
@@ -370,16 +380,16 @@ git diff --check
 
 ### 8.2. Stage 02B — Optional UI Polish
 
-- Default deferred; no execution without explicit owner request. If skipped, record `NOT APPLICABLE — explicitly skipped` for optional acceptance criterion and preserve prior verified evidence. A Stage 03 instruction may explicitly skip 02B; silence is not approval to polish or package.
+- Default deferred; no execution without explicit owner request. If skipped, record `NOT APPLICABLE — explicitly skipped` for optional acceptance criterion and preserve prior verified evidence. A Stage 03 instruction may explicitly defer 02B beyond packaging, as approved on 2026-12-13; silence never authorizes polish.
 - Follow owner-supplied targeted refinements within R08. Run applicable deterministic, responsive/accessibility and focused browser regression. Separate approval for any live side effects outside already authorized bounds.
 - **STOP after Stage 02B if executed.** Explicitly report completion/status, changed surfaces and regression evidence; await owner approval for Stage 03. Do not begin packaging automatically.
 
 ### 8.3. Stage 03 — Final Containerization & Packaged Acceptance
 
-- Require fresh owner GO after reviewed Stage 02 and explicit skip or reviewed completion of 02B. Implement R09; run static config/build checks first. Before Docker build/start or real writes/provider calls, confirm exact final Compose project, service/volume/network identity, existing port ownership, actual environment and final data targets, permitted setup, test accounts/files, provider budget, cleanup and desired final running/stopped state. No temporary application/datastore containers or parallel deployment. Owner approval to package is not permission to erase or migrate normal data.
+- Stage 03 is split by the current policy above: implement R09 and non-Docker local checks in Stage 03A, then STOP; all Docker/runtime requirements in this subsection belong to separately approved Stage 03B. Stage 02B is deferred and not a prerequisite. Before Docker build/start or real writes/provider calls, confirm exact final Compose project, service/volume/network identity, existing port ownership, actual environment and final data targets, permitted setup, test accounts/files, provider budget, cleanup and desired final running/stopped state. No temporary application/datastore containers or parallel deployment. Owner approval to package is not permission to erase or migrate normal data.
 - Capture protected baseline: existing stable service/volume/index/data identity and private-file digests; redact secrets. Preserve MongoDB transactions/replica-set and existing Qdrant collection/index; normal BM25 additive setup is outstanding from verified A03. Authorize and record missing index creation explicitly, not as unchanged index metadata. Never rebuild incompatible index or delete/drop/prune/`down -v`.
 - Build actual final server/client images; record IDs, build versions, resolved dependency/lockfile parity and effective Compose config. Inspect safe output only. Verify Linux Node 24 runtime and native dependency/tokenizer loading. Use final application services for setup/readiness/acceptance, not a second temporary server or provider mock for required live success.
-- Confirm private datastore network (no host-published production DB/vector ports), correct persistent mounts, browser public API origin, production server Origin/cookie config, health, explicit setup, startup and restart persistence. Local HTTP cookie-secure false only in approved local evaluator configuration; HTTPS secure true when deployed. No false HTTPS deployment claim.
+- Confirm private datastore network (only 127.0.0.1-bound DB/vector ports), correct persistent mounts, browser public API origin, production server Origin/cookie config, health, explicit setup, startup and restart persistence. Local HTTP cookie-secure false only in approved local evaluator configuration; HTTPS secure true when deployed. No false HTTPS deployment claim.
 - Run Playwright against final packaged Next.js + Express, actual native HTTP, real MongoDB/Qdrant and approved Gemini calls. At minimum repeat complete register/login/restore → PDF/TXT upload → ready → Ask → trusted citations (physical page/null) → abstention → metadata edit → delete → logout. Include direct link, invalid/foreign scope, account isolation, cancellation/EOF behavior, responsive/focus sanity and persistence across approved restart. Use deterministic fault fixtures for protocol/race negatives; label their boundary. Do not replace actual provider success with mocked results.
 - Exercise final container health and production entry points, verify exact fixture deletion and inability to Ask deleted content. Capture final image/container identity; no redundant recreation for promotion. Preserve unrelated records, indexes/volumes/private settings and other projects. Compare stable invariants rather than declaring transient Docker metadata exact equality; record expected approved changes. Retain final accepted containers in expressly approved end state. Report unsafe retained uncertainty instead of forcing cleanup.
 - Run all applicable regression commands from Section 7 and browser suites, plus actual Compose config/build/start/setup/restart checks. Run existing document qualification if needed to establish Linux parser/tokenizer compatibility without unnecessary paid calls. Keep backend verification baseline and semantic dataset unchanged unless a material change is approved; any affected evidence must be rerun.
@@ -437,7 +447,7 @@ git diff --check
 
 | Document      | Required Treatment                                                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root AGENTS   | Current amendment/PLAN status, approved three-stage gate and final-container acceptance exception; preserve backend/hybrid decisions                           |
+| Root AGENTS   | Current amendment/PLAN status, approved stage/substage gates and final-container acceptance exception; preserve backend/hybrid decisions                       |
 | Client AGENTS | Verify owner-supplied Section 5/13; align route table, PascalCase domains, useFetch/service/hook policy and stage gates; no external cosmetic inspection       |
 | Server AGENTS | Targeted final packaging/runtime command and current-state changes only; preserve verified public contracts                                                    |
 | RAG SKILL     | Review client SSE/provenance and final packaging evidence; no change to retrieval/generation policy; no-op if already accurate                                 |
@@ -461,9 +471,10 @@ git diff --check
 | Stage STOP        | Required Next Approval                                                              |
 | ----------------- | ----------------------------------------------------------------------------------- |
 | 01                | Explicit Stage 02 GO, including approved native browser/runtime targets and budget  |
-| 02                | Owner chooses 02B or explicitly skips it; Stage 03 requires its own GO              |
+| 02                | Owner may defer 02B beyond Stage 03B; 03A and 03B require separate GO               |
 | 02B (if executed) | Explicit Stage 03 GO, including final-container scope and live acceptance budget    |
-| 03                | Final owner review and separate Git/next-PLAN authorization; no automatic successor |
+| 03A               | Explicit Stage 03B GO after packaging/local-check review                            |
+| 03B               | Final owner review and separate Git/next-PLAN authorization; no automatic successor |
 
 - Every stage's final report MUST end with the following explicit declaration, completed with actual values (not placeholders):
 
@@ -523,7 +534,7 @@ At every STOP, report the following, proportionate to the executed stage:
 - PLAN A04.01–A04.09 and P07–P09 remain NOT RUN for their full required boundaries; deterministic contributions and retained P01–P06 evidence are recorded independently in CONTEXT.
 - Next authorized action: NONE — STOP. Awaiting your explicit approval for Stage 02.
 
-## Current Stage 02 Disposition — 2026-12-12
+## Historical Stage 02 Disposition — 2026-12-12
 
 - Renewed owner GO superseded the historical Stage 01 hold above. Stage 01 remains FINISHED / `IMPLEMENTED & VERIFIED`.
 - Stage 02: FINISHED / `IMPLEMENTED & VERIFIED` for R07 functional MVP and native-browser scope. Root/auth/file routes, document dialogs and safe File Ask presentation preserve the service–hook–component architecture and one auth authority.
@@ -550,3 +561,55 @@ At every STOP, report the following, proportionate to the executed stage:
 - Independent PLAN result: A04.01–A04.05 and P07 PASS; P01–P06 retained PASS. A04.06–A04.09 and P08–P09 remain NOT RUN for their complete mandatory delivery boundaries; native contributions are recorded separately.
 - Amendment 04 and PLAN 01 remain `NOT YET BUILT` overall because final packaging/acceptance is absent. Normal configured BM25 setup and Node 24/Linux final runtime remain unverified; accepted backend limitations are unchanged.
 - Next authorized action: NONE — STOP. Awaiting your explicit choice to approve Stage 02B or skip it, and separate approval for Stage 03. No Git mutation, packaging or PLAN 02 is authorized.
+
+### Stage 03A Implementation Detail
+
+- Server/client Dockerfiles use full Node 24.24.0 Bookworm build/dependency stages and Bookworm Slim non-root runtime stages; install from unchanged lockfiles. Server uses emitted JavaScript and production dependencies only.
+- Next standalone output is Docker-build-only through SCOPE_STANDALONE=true, preserving native next start. The runtime contains traced dependencies, static assets and the public directory; no frontend secrets are supplied.
+- Existing operator setup bodies now compile under server/src/commands; native scripts are thin imports. Normal initialization/graceful shutdown is unchanged. The new deps:ready command probes transport/replica readiness with a hard 120-second deadline and no schema/provider writes.
+- Docker contexts use allowlists excluding private environments, caches, historical evidence and documents. Public tokenizer bytes are fetched and checksum-verified in their own build stage and copied to the exact offline runtime cache path.
+- Production Compose uses final image names, internal datastore DNS, inherited protected mounts/network, loopback-only datastore publications, MongoDB health, bounded server retries, API/client health and direct Node signal handling.
+- Local host setup, packaged environment requirements and safe persistent restart are documented in the README/MANUAL. Docker config resolution, all Linux/container execution and final browser acceptance are NOT RUN until Stage 03B approval.
+
+## Current Stage 03A Disposition — 2026-12-13
+
+- Stage 03A: FINISHED / IMPLEMENTED, UNVERIFIED. Eight local implementation/preparation criteria PASS; no final FAIL/BLOCKED/NOT RUN within that local boundary. Docker-dependent checks remain NOT RUN for 03B.
+- Actual final checks: 396 server tests / 23 files, 180 client tests / 9 files; both typechecks/builds/formats, source/compiled server imports, compiled offline parser/tokenizer, native and standalone client output, static packaging/configuration and documentation checks.
+- Server/client Dockerfiles and ignore files, production Compose, explicit compiled setup commands, transport-readiness command, safe examples and complete evaluator README/MANUAL are implemented. Both npm lockfiles and existing private files are preserved.
+- Stage 02B: DEFERRED, not skipped. Stage 03B: NOT YET BUILT, awaiting explicit approval. Amendment 04 and PLAN 01: IMPLEMENTED, UNVERIFIED; complete packaged acceptance remains outstanding.
+- A01–A17 retain prior PASS; A18 DEFERRED; A19–A23 remain NOT RUN for their complete runtime/all-stage boundaries. Local contributions do not substitute for Linux, image, resolved Compose, setup, browser, restart or cleanup evidence.
+- The original Stage 02 browser harness starts a native backend and cannot establish final-container success unchanged. Stage 03B must reuse/adapt its Playwright journeys against final containers, with separate budget/fixture accounting.
+- Proposed 03B sequence and cumulative ceilings are in MANUAL: USD 1 / 80 paid dispatches / 12 generations / 12 chunks / 100000 input / 25000 output-thinking tokens; revalidate targets/privacy/pricing and stop at first ceiling.
+- No Docker commands, datastore/provider operations or Git mutations occurred. Public tokenizer download/checksum only. No temporary deployment or Stage 02B/PLAN 02 work.
+- Next authorized action: NONE — STOP. Stage 03A is finished; awaiting owner review and explicit approval for Stage 03B.
+
+## Current Stage 03B Final Disposition — 2026-12-13
+
+- Stage 03B and mandatory Stage 03 are FINISHED / IMPLEMENTED & VERIFIED. The owner separately approved the reviewed final-container plan and its bounded provider use, then instructed implementation. Stage 03A's Docker/live prohibition was preserved within that substage.
+- A04 and PLAN 01 are independently IMPLEMENTED & VERIFIED for all mandatory criteria. Optional A18/Stage 02B remains DEFERRED until the owner's post-03B decision; it was neither skipped nor executed. PLAN 02 and Git mutations remain unauthorized.
+- Owner-approved README removal is preserved. The [MANUAL evaluator startup](../MANUAL.md#evaluator-startup--packaged-scope) and [acceptance reproduction](../MANUAL.md#amendment-04-stage-03b--packaged-acceptance-reproduction) replace README delivery wording in A23/A04.09/P09. All prior evidence/failures/accepted limitations remain chronological history.
+
+| Acceptance ID | Final Result  | Evidence Boundary                                                                                                                                  |
+| ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A01–A17       | PASS retained | Verified foundation/native evidence plus applicable current regressions                                                                            |
+| A18           | DEFERRED      | Optional polish remains for owner choice after Stage 03B                                                                                           |
+| A19           | PASS          | Final Linux/amd64 Node 24.24.0 images, native libraries/tokenizer, entrypoints, secret-exclusion checks and resolved single Compose                |
+| A20           | PASS          | Explicit additive setup, readiness, internal DNS/loopback ports, exact HTTP origin/cookies, unchanged volumes and exact restart persistence        |
+| A21           | PASS          | Actual final-container Playwright/MCP/HTTP/stores/live Gemini PDF/TXT workflow, citations/partial/abstention, deletion/logout                      |
+| A22           | PASS          | Security/isolation, 15 controlled browser cases, 404 server/180 client regression tests, ledger-only cleanup/preservation, final running resources |
+| A23           | PASS          | Current evaluator/manual, complete independent ledgers, actual commands/failures/limitations and final STOP                                        |
+
+| PLAN Acceptance     | Final Result  | Basis                                                                      |
+| ------------------- | ------------- | -------------------------------------------------------------------------- |
+| A04.01–A04.05 / P07 | PASS retained | Native functional-browser acceptance and current regressions               |
+| A04.06              | PASS          | A19/A20 final production packaging/setup/runtime                           |
+| A04.07              | PASS          | A21/A22 actual final-container workflow                                    |
+| A04.08              | PASS          | Prior regressions, exact synthetic cleanup and unrelated-data preservation |
+| A04.09              | PASS          | Accurate CONTEXT and current MANUAL replacing owner-removed README         |
+| P01–P06             | PASS retained | Independently verified A01–A03; no affected contract change                |
+| P08 / P09           | PASS          | Packaged startup/workflow/regressions and reconciled reproduction/evidence |
+
+- Final images scope-server:latest and scope-client:latest remain available; all four final services run on the existing Scope network/volumes. No temporary application deployment or acceptance container was used. Runtime compatibility was exercised on Linux/amd64 only; HTTPS, alternate host-port execution and other architectures remain outside this campaign.
+- Three live generations; conservative total reservation USD 0.1768896, <=37 dispatches, 4 chunks, 94144 input and 24576 output/thinking tokens. These are upper reservations, not exact billed usage. The fourth-generation reservation was blocked before dispatch. Ledgered fixtures/accounts/sessions/points were cleaned; unrelated data and original private environment fingerprints matched.
+- Full actual commands, container/platform image identities, corrected test failures and residual limits are in [CONTEXT](../CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance). No Git staging/commit/push/branch/merge was performed.
+- Next authorized action: NONE — STOP. Stage 03B is finished; await owner review. Stage 02B and PLAN 02 are not authorized.

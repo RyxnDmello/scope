@@ -2287,3 +2287,342 @@ server/tests/ragScope.test.ts
 - Normal configured BM25 setup remains outstanding; only the pre-existing compatible isolated collection was used. Node 24/Linux/native dependency loading, final application containers, production Compose exposure/persistence and packaged startup/browser acceptance remain unverified.
 - Optional 02B is deferred, not skipped. Owner must choose refinement or explicitly skip it. Stage 03 requires separate GO covering final Compose/container/volume/network identities, environment/origins/ports, approved setup, fixture/account/privacy/provider ceilings, cleanup/preservation and desired final service state. No Git mutation or PLAN 02 work is authorized.
 - Stage 02: FINISHED. Stage status: `IMPLEMENTED & VERIFIED` within functional native-browser scope. Amendment 04 and PLAN 01 remain `NOT YET BUILT` overall because mandatory implementation stages are incomplete. Next authorized action: NONE — STOP. Awaiting your explicit decision on Stage 02B and separate approval for Stage 03.
+
+## 2026-12-13 — Amendment 04 Stage 03A Containerization And Local Verification
+
+### Authorization, Checkout And Owner Decisions
+
+- Fresh handover recovered root/server/client instructions, RAG skill, PLAN/A04, latest evidence/manual and source/manifests/locks. Initial checkout was clean `plan-01` at `909560f27403fa7f827395aff07454c34d718cb0`; no reset, staging, commit, push, merge or branch change.
+- Owner approved the reviewed Stage 03A implementation plan. Stage 02A retains the historically named Stage 02 verified functional/native-browser boundary. Stage 02B is DEFERRED until after Stage 03B, not skipped and not a prerequisite.
+- Stage 03 is now split: 03A packaging/configuration/local verification only; 03B Docker execution and final packaged acceptance requires explicit review/approval. No 03B approval was inferred from plan approval.
+- Owner selected host initialization: existing native Node/npm setup through loopback-only datastore ports before production Compose clears those publications. No temporary setup/acceptance containers or parallel deployment.
+- Preserve existing Scope infrastructure/network/volumes and unrelated application data. Use final `scope-server:latest` / `scope-client:latest` images and containers for future acceptance and retain them afterward.
+- Private environment and both lockfile SHA-256 digests were captured without displaying contents. Final preservation checks are recorded below. No private packaged environment was created or existing private file modified; README specifies operator preparation before 03B.
+
+### Implementation And Explain-Back
+
+| Boundary          | Implemented Change                                                                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server Dockerfile | Full Node 24.24.0 Bookworm dependency/build and production-install stages; slim matching runtime; non-root node; plain emitted JavaScript PID 1                                                     |
+| Client Dockerfile | Lockfile install, production standalone build, slim non-root traced runtime, explicit static/public assets; only public API build argument                                                          |
+| Tokenizer         | Existing public pinned acquisition/checksum script in separate build stage; exact cache copied to runtime; no implicit ingestion/startup download                                                   |
+| Compose           | Existing datastore versions/network/volumes retained; production adds final images, loopback application publications, internal DNS settings, port resets, health/order and bounded failure retries |
+| Explicit Setup    | Existing DB/vector script bodies moved unchanged into compilable src/commands; native wrappers reuse them; no production tsx requirement                                                            |
+| Readiness         | New operator-only deps:ready probes MongoDB writable primary and Qdrant transport with hard 120-second deadline and disconnect cleanup; no schema/provider writes                                   |
+| Environment       | Safe defaults/placeholders replace blank examples; separate operator-prepared packaged environment; original validator, private files, model/dimension/limits/CORS/cookies preserved                |
+| Documentation     | New root README, current substage gates, evaluator startup, independent local/runtime acceptance and concise 03B budget/execution proposal                                                          |
+
+- Explicit bases: `node:24.24.0-bookworm` and `node:24.24.0-bookworm-slim`; the full build images provide native build tooling, while matching Debian/glibc avoids introducing musl. Image availability/build/native Linux loading remain NOT RUN.
+- Installed contracts: `@huggingface/tokenizers` 0.2.0 is pure JavaScript; Argon2 and pdf-parse/@napi-rs/canvas have native components. Linux x64/arm64 parser/Next variants exist in locks and Argon2 bundles Linux prebuilds; this is metadata inspection, not runtime evidence.
+- Client `SCOPE_STANDALONE=true` is set only during Docker build. Inspection of installed Next 16.5.1 showed a warning for native next start with globally enabled standalone, so the packaging switch preserves existing native startup. No UI, hooks, transports or backend behavior changed.
+- Context7 served current Next docs because exact 16.5.1 was unavailable; installed Next implementation confirmed standalone HOSTNAME/PORT and asset handling. Official Compose merge documentation confirmed explicit port-reset behavior; Context7 Compose results alone were insufficient for reset details. No Docker CLI was invoked for documentation lookup.
+- Build contexts use allowlists and explicit COPY sources; private .env files, host node_modules/dist/.next/cache/evidence and PDF/TXT documents cannot be copied through broad context instructions. Next may copy its local public-only private env into ignored host standalone output; neither that output nor host env enters the Docker build context.
+- Startup still verifies indexes/vector compatibility/tokenizer, reconciles interrupted ingestion and handles bounded shutdown. DB/vector setup remains operator-invoked and additive; no auto migration, drop/sync/recreate/re-embedding.
+- Infrastructure may be recreated by future Compose when removing development publications, retaining volumes. Actual mounts/data preservation and resolved port removal must be established in 03B; static YAML does not prove them.
+
+### Actual Local Checks
+
+| Command / Check                                  | Result         | Boundary                                                                                                                             |
+| ------------------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Initial git status/branch/HEAD/log               | PASS           | Clean plan-01 at reviewed HEAD                                                                                                       |
+| npm --prefix server run tokenizer:setup          | PASS           | Downloaded only approved public asset, verified checksum; no documents/provider calls                                                |
+| npm --prefix server run typecheck                | PASS           | After correcting new fixture return annotation                                                                                       |
+| npm --prefix server test                         | PASS           | 396 tests / 23 files; final standalone suite 112.79 s                                                                                |
+| npm --prefix server run build                    | PASS           | Existing tsc/tsc-alias pipeline, including operator commands                                                                         |
+| npm --prefix server run test:import              | PASS           | Compiled app pure import; 252 relative emitted imports resolve                                                                       |
+| npm --prefix server run test:import:source       | PASS           | Reviewed execution after known sandbox tsx userInfo ENOMEM failure; no socket/listener/database activity                             |
+| Compiled loadDocumentLibraries/token count smoke | PASS           | Host Node, actual parser/splitter and checksum-verified offline tokenizer; no datastore/provider                                     |
+| npm --prefix server run format:check             | PASS           | Existing server formatter scope                                                                                                      |
+| npm --prefix client run build                    | PASS           | Native production Next 16.5.1; existing five routes                                                                                  |
+| npm --prefix client run typecheck                | PASS           | Route type generation and strict TypeScript                                                                                          |
+| npm --prefix client test                         | PASS           | 180 tests / 9 files, 64.17 s                                                                                                         |
+| npm --prefix client run format:check             | PASS           | Existing client formatter scope                                                                                                      |
+| SCOPE_STANDALONE=true npm run build (client)     | PASS           | Host-only production packaging output; generated server.js/traced modules/static assets and bind contract inspected                  |
+| Static environment/lock/native metadata checks   | PASS           | Both v3 lock dependency declarations match; synthetic production HTTP/HTTPS/CORS contract tests                                      |
+| Static Dockerfile/Compose inspection             | PASS           | Explicit image names/bases, context allowlists, non-root, dependency order, persistent mounts and both !reset declarations inspected |
+| README/Compose/client config formatting          | PASS           | Installed Prettier parser checks; YAML syntax only, not Compose resolution                                                           |
+| Documentation/preservation/final diff checks     | Recorded below | Final reconciliation closure                                                                                                         |
+
+### Preserved Failures And Corrections
+
+- **Genuine agent mistake:** started the full parser-dependent suite before checking that the public tokenizer cache existed in this fresh checkout. Initial result was 363 PASS / 33 FAIL across 23 files (99.41 s), with ENOENT and cascading extraction/lifecycle failures. Inspected the missing exact cache path, ran the approved checksum-verifying public setup, then reran the unchanged production extraction/lifecycle code: all 396 passed. No test timeout/behavior was weakened.
+- First new environment test inferred only explicit secret fields after spreading dotenv's indexed result; tsc rejected MONGODB_URI access. Added a NodeJS.ProcessEnv return annotation; typecheck passed.
+- `npm --prefix server exec -- prettier ... --write` was rejected by npm 12 flag parsing. Used the installed formatter executable directly for changed files, then ran normal format:check successfully.
+- One README-generation command had a template quoting SyntaxError before writing any file. Reissued it using a literal PowerShell here-string; no partial documentation or secret output was produced.
+- Source import encountered the already-recorded Windows sandbox `uv_os_get_passwd` ENOMEM in tsx before Scope loaded. The reviewed identical command passed; no product workaround was added.
+
+### Stage 03A Acceptance And Deferred Runtime Ledger
+
+| Criterion                   | Local Result           | Remaining Runtime Boundary                                                                    |
+| --------------------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
+| R01 Server Packaging        | PASS                   | Actual Linux build/native loads, image contents and signals in 03B                            |
+| R02 Client Packaging        | PASS                   | Actual Linux image/static assets/browser workflow in 03B                                      |
+| R03 Compose Implementation  | PASS, static only      | Actual Compose resolution, identity, port publication and readiness in 03B                    |
+| R04 Environment Contracts   | PASS, synthetic/static | Operator prepares packaged private environment; real target/origin/cookie verification in 03B |
+| R05 Prerequisite Procedures | PASS, prepared only    | Real additive DB/BM25 setup and Linux tokenizer validation in 03B                             |
+| R06 Startup Documentation   | PASS, prepared only    | Execute documented bootstrap/restart/persistence in 03B                                       |
+| Local Verification          | PASS                   | No Docker/packaged runtime claim                                                              |
+| Stage 03B Proposal And STOP | PASS                   | Explicit owner review/approval required                                                       |
+
+- Stage 03A local acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN for its authorized implementation/local/preparation criteria. Docker-dependent verification remains explicitly NOT RUN outside these local criteria.
+- Retain amendment A01–A17 PASS from independently verified prior stages, with fresh local regressions. A18 remains DEFERRED (not skipped, executed or failed). A19–A22 and all-stage A23 remain NOT RUN for their complete packaged boundaries; local contributions above do not promote them.
+- Independent PLAN: P01–P07 and A04.01–A04.05 retain PASS; A04.06–A04.09/P08–P09 remain NOT RUN for full packaged/evidence boundaries. PLAN 01 is not verified.
+- Stage 03A, Amendment 04 and PLAN 01: IMPLEMENTED, UNVERIFIED; mandatory product/configuration implementation exists, but required Docker acceptance is outstanding. Stage 03B: NOT YET BUILT. Stage 02B: DEFERRED.
+- README did not exist at handover, despite earlier evidence describing README reconciliation. Created it now; preserved the earlier record and disclosed the discrepancy rather than rewriting history.
+- RAG skill reviewed; deliberate no-op because tokenizer/index/retrieval/generation/provenance technical contracts did not change. Its earlier stage-status summary is superseded by current root/PLAN stage policy; no protected skill write required.
+
+### Stage 03B Proposal And Required Review
+
+- Complete runtime plan and ceilings are in the new MANUAL section. Inspect actual Docker resources/context/effective configuration and protected data/private-file baseline; confirm final targets and fixture ownership/privacy before action.
+- Build/start final application images/containers with existing stores, execute approved additive host setup, verify Linux native/tokenizer/readiness, then run representative packaged browser/HTTP/provider checks and restart persistence. Adapt/reuse repeatable Playwright journeys without starting the native harness backend. Prefer Playwright MCP where available.
+- Proposed cumulative ceilings: USD 1, 80 paid HTTP dispatches including retries/counts, 12 generations, 12 ingested chunks, 100000 counted input and 25000 output/thinking tokens. Reserve worst-case operations, retain cumulative reservations after interruptions, stop at first ceiling. Reconfirm pricing/privacy; no invoice promise.
+- Ledger exact synthetic owners/files/revisions; verify foreign-resource isolation, deletion/point absence, unrelated-data preservation and approved additive-index differences. Retain final images/containers running after successful acceptance; no teardown or redundant deployment. Reconcile A19–A23 and independent PLAN ledgers, then STOP.
+- No blocker remains for 03A. Real packaged environment preparation and every Docker/Linux/provider acceptance check are future 03B prerequisites, not executed evidence. Accepted extraction, finite-context, external-processing/billing and cancellation limitations remain unchanged.
+- Docker operations performed: NONE. Live datastore/provider operations: NONE. Public tokenizer HTTPS acquisition only. Git mutations: NONE. Stage 02B/PLAN 02 work: NONE.
+- Next authorized action: NONE — STOP. Stage 03A finished; awaiting owner review and explicit Stage 03B approval.
+
+### Final Preservation And Documentation Closure
+
+- Final branch/HEAD remained `plan-01` / `909560f27403fa7f827395aff07454c34d718cb0`. Working tree contains 14 modified and 13 new files, all within Stage 03A; no pre-existing user changes were present.
+- Private `.env`, `server/.env`, `client/.env` and both npm lockfile SHA-256 digests matched the captured baseline. Both original additive setup bodies matched their compiled source locations byte-for-byte after newline normalization. No staged files or Git mutations.
+- Reviewed nine relevant documents, 61 relative links/anchors and 139 fenced blocks: no missing targets/anchors, unclosed fences, replacement characters, trailing whitespace or missing final newlines. New sections/current tables were formatted without historical sweeps. Client AGENTS Section 5 remained unchanged.
+- Scanned 225 candidate changed/new source and server/client build files against actual private secret values without printing them: no matches. Build contexts were inspected separately; host generated artifacts/private env are excluded.
+- Final `git diff --check` passed. Git autocrlf notices were informational, not whitespace failures. Actual Docker Compose config validation, image builds/native Linux execution, real setup, browser/provider checks and restart/cleanup acceptance remain NOT RUN.
+
+| Created Files (13)                                                                | Purpose                                                     |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| README.md                                                                         | Evaluator prerequisites, startup, architecture and limits   |
+| server/Dockerfile; server/.dockerignore                                           | Server packaging and allowlisted context                    |
+| client/Dockerfile; client/.dockerignore; client/public/.gitkeep                   | Standalone packaging and valid empty public asset directory |
+| compose.prod.yml                                                                  | Final application services and production overrides         |
+| server/src/commands/setupDatabase.ts; server/src/commands/setupVector.ts          | Compilable unchanged additive setup bodies                  |
+| server/src/commands/waitForDependencies.ts; server/scripts/waitForDependencies.ts | Bounded readiness command and native wrapper                |
+| server/tests/operatorCommands.test.ts; server/tests/packagedEnvironment.test.ts   | Ten deterministic operator/environment regressions          |
+
+| Modified Files (14)                                                       | Purpose                                                                     |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| .env.example; server/.env.example                                         | Safe usable defaults and packaged configuration guidance                    |
+| compose.yml                                                               | MongoDB replica-set health check only                                       |
+| client/next.config.ts                                                     | Docker-only standalone output switch                                        |
+| server/package.json                                                       | deps:ready script; dependency declarations unchanged                        |
+| server/scripts/setupDatabase.ts; server/scripts/setupVector.ts            | Thin wrappers around the same compilable implementation                     |
+| AGENTS.md; server/AGENTS.md; client/AGENTS.md                             | Current policy/status and packaging boundaries                              |
+| prompts/PLAN_01/PLAN_01.md                                                | Current status and approved 03A/03B/02B supersessions                       |
+| prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md | Requirements/gates, local contributions and outstanding packaged acceptance |
+| prompts/PLAN_01/CONTEXT.md; prompts/PLAN_01/MANUAL.md                     | Actual evidence/failures and repeatable startup/03B proposal                |
+
+- **Stage 03A — FINISHED.** Stage 03A/A04/PLAN 01: IMPLEMENTED, UNVERIFIED. Local acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN within authorized local criteria; all Docker acceptance remains NOT RUN. Stage 03B: NOT YET BUILT. Stage 02B: DEFERRED.
+- Docker operations: NONE. Live datastore/provider operations: NONE. Git mutations: NONE. Next authorized action: NONE — STOP.
+- I have finished Stage 03A and am awaiting owner review and explicit approval to begin Stage 03B.
+
+## 2026-12-13 — Stage 03A Dockerfile Style And Single-File Compose Revision
+
+### Owner Decisions And Implemented Changes
+
+- Owner approved the reviewed follow-up plan: use the supplied sectional-banner cosmetic style across all Dockerfiles and consolidate deployment into one compose.yml. Keep datastore host ports exclusively on 127.0.0.1, explicitly superseding the earlier packaged no-host-publication requirement.
+- Both Dockerfiles now use equal-sign sectional banners with centered uppercase labels, blank logical groups and one ENV assignment per line. Root AGENTS owns this convention for all current/future Dockerfiles; scoped instructions reference it. Build stage order and normalized executable instructions are unchanged.
+- Moved final server/client definitions into compose.yml and removed compose.prod.yml. Existing datastore services, image versions, mounts, network and all named volumes are unchanged. Application settings, image names, health checks, dependency order and signal handling are retained.
+- The server env_file entry now uses path plus required: false, permitting infrastructure-only commands before server/.env.packaged exists. It does not relax the existing server validator: starting the server without complete injected settings still fails closed. Compose configuration/runtime evaluation remains unexecuted.
+- Full startup is docker compose up --build. Root infra:up and infra:stop scripts target only mongodb qdrant; native development does not implicitly start packaged applications. The existing explicit host readiness/additive setup workflow remains unchanged.
+- README.md was present at initial inspection but disappeared before its documentation edit; no issued command removed it. Owner explicitly selected Preserve its removal. It was not recreated. Current startup links now point to MANUAL, which carries complete prerequisites, environment values, full/infrastructure commands, persistence and shutdown guidance. Previous README evidence remains historical.
+- Updated current root/scoped instructions, PLAN/A04 requirements and MANUAL. Prior CONTEXT records of two-file Compose/port resets are retained as superseded history. No product/API/RAG/tokenizer/model/limit change and no private environment change.
+
+### Verification And Boundary
+
+- Captured pre-edit Dockerfile/Compose contents and preservation hashes. Comparison passed for normalized Dockerfile instructions (ENV grouping normalized), both datastore service definitions, application definitions except the approved optional env-file mapping, and unchanged network/volume definitions.
+- Existing private .env/server/.env/client/.env and both application lockfile SHA-256 digests matched the captured pre-edit baseline.
+- Formatting, YAML syntax, documentation/link consistency and final diff checks are recorded at closure below. No deterministic suite/build rerun was required: executable Dockerfile instructions and application behavior are unchanged. Prior 396 server/180 client PASS evidence is retained, not newly claimed.
+- One documentation update script stopped when README disappeared; earlier intended instruction/specification edits had completed. Preserved the deletion after owner confirmation and completed remaining MANUAL changes independently. No unrelated work was overwritten.
+- Stage 03A/A04/PLAN remain IMPLEMENTED, UNVERIFIED; Stage 03B is NOT YET BUILT and requires explicit approval. Stage 02B remains DEFERRED. No Docker/Compose command (including config), datastore/provider operation or Git mutation occurred.
+- Next authorized action after this revision: NONE — STOP; await owner review and explicit Stage 03B GO.
+
+- Follow-up owner question requested configurable application ports without editing Dockerfiles. Added optional SCOPE_SERVER_PORT/SCOPE_CLIENT_PORT host mappings (8080/3000 defaults), safe example settings and public API/CORS guidance. Container listen ports/health checks remain fixed under Compose; standalone Docker ENV values remain overridable. This is a configuration-only change, with no Docker execution.
+
+### Revision Closure
+
+- PASS: normalized Dockerfile instruction parity; datastore and application/default-setting parity except approved optional env-file/host-port configuration; custom/default host-port expansion; infrastructure-only script targets; private environment/lockfile hash preservation.
+- PASS: installed Prettier checks for compose.yml/package.json, YAML parsing, formatting of new/revised Markdown sections and current command tables, and git diff --check. Reviewed eight relevant documents, 60 relative links/anchors and 135 fenced blocks with no broken targets/anchors, fence or text-hygiene failures.
+- Actual Docker Compose resolution, Dockerfile builds and runtime port/CORS checks remain NOT RUN for separately approved Stage 03B. Full regression suites/builds were deliberately not repeated for this configuration/comment-only revision; prior execution evidence remains historical.
+- Final branch/HEAD: plan-01 / 909560f27403fa7f827395aff07454c34d718cb0. Working tree has 15 modified and 11 new files across the retained Stage 03A work; no staged changes. The untracked override was removed by this revision; README removal was separately confirmed by the owner and preserved.
+- Stage 03A revision: FINISHED; local static checks PASS. Stage 03A/A04/PLAN 01 remain IMPLEMENTED, UNVERIFIED. Stage 03B: NOT YET BUILT. Stage 02B: DEFERRED. Docker, live datastore/provider operations and Git mutations: NONE.
+- Next authorized action: NONE — STOP. Awaiting owner review and explicit Stage 03B approval.
+
+## 2026-12-13 — Server Environment Template And Layout Correction
+
+### Owner Instruction And Implementation
+
+- Owner identified that Stage 03A replaced the original neatly sectioned server example with a different structure and populated example values. That was an agent mistake; restored the original HEAD template exactly instead of introducing a new cosmetic arrangement.
+- server/.env.example now contains all 29 original variables with empty values and the original SERVER/CORS/SECRETS/MONGODB/QDRANT/GEMINI banners and blank-line groups. Moved setup guidance to MANUAL and recorded the convention in server AGENTS.
+- Owner explicitly authorized formatting server/.env with its values. Reordered existing raw assignments into the same original template layout and compared parsed values before writing; every value was preserved. No secret, model, limit, origin or address was changed or regenerated. The ignored private file is not included in versioned changes or evidence.
+- The setup helper now supplies approved native defaults and independent generated secrets by variable name, preserving blank examples and the existing no-overwrite guard. Fresh GEMINI_API_KEY remains blank for explicit owner provisioning; no provider call or validation relaxation.
+- Updated environment-contract tests to use explicit synthetic configuration, check the blank template, and exercise fresh setup/no-overwrite behavior in temporary synthetic directories. Root/client environments/examples and lockfiles are outside this correction and unchanged.
+- Preserved all earlier Stage 03A changes and historical evidence. No Docker, datastore/provider, Stage 02B/03B/PLAN 02 or Git mutation is authorized by this correction. Stage 03B remains separately gated.
+
+### Verification
+
+- Final focused checks and private-value preservation results are recorded below; no live setup was executed against the actual checkout.
+
+- PASS: focused environment/setup regression, 14 tests across 3 files in 12.49 seconds; ran npm --prefix server test -- environmentSetup.test.ts packagedEnvironment.test.ts environment.test.ts. Fresh-file tests executed the helper only inside temporary synthetic checkouts; real setup:env was not run.
+- PASS: npm --prefix server run typecheck and npm --prefix server run format:check. Existing application code and Dockerfiles did not change; full application suites/builds were not repeated for this correction.
+- PASS: original HEAD server template restored exactly; all example values blank; private/template layout identical; all 29 private values retained according to a canonical parsed-value digest. Root/client private environments and both lockfile hashes were unchanged. git check-ignore confirms server/.env remains ignored.
+- PASS: formatting and git diff --check after documentation closure. Current branch remains plan-01; no staging/commit/branch mutation. No secrets or connection values were printed. All earlier verification history remains retained.
+- Correction FINISHED. Stage 03A/A04/PLAN 01 remain IMPLEMENTED, UNVERIFIED; Stage 03B NOT YET BUILT; Stage 02B DEFERRED. Docker and live datastore/provider operations: NONE. Next authorized action: NONE — STOP; await explicit Stage 03B approval.
+
+## 2026-12-13 — All Environment Examples And Private Layout Reconciliation
+
+### Owner Instruction And Implementation
+
+- Owner expanded the approved formatting correction to every .env.example and existing matching private file. Repository discovery found root, server and client examples and all three private counterparts.
+- Restored root's original DOCKER ENV/MONGODB/QDRANT section banners and blank-line groups, then added a matching APPLICATIONS section for the three newer settings. Added a CLIENT banner to the client template; its original committed example contained only a valued API URL and no banner. The already-restored server template is unchanged.
+- All examples now contain empty assignments only. Root/client private files use matching layouts. Existing raw assignments and parsed values were preserved; no private value was displayed. The only additions to the existing root private file are the absent SCOPE_SERVER_PORT/SCOPE_CLIENT_PORT/NEXT_PUBLIC_API_URL settings at their approved default values. Existing server/client values and all credentials are unchanged.
+- Generalized setup across per-file value maps instead of placeholder substitution. Fresh root/client/server files retain defaults independently of blank templates. Shared MongoDB password, independent token/cookie secrets, blank Gemini key and no-overwrite behavior are preserved. All templates are rendered/validated before writes, preventing partial creation for an unsupported template variable.
+- Extended existing temporary-fixture setup tests across all templates, generated layouts, shared/default values and unknown-key refusal, while retaining existing overwrite guard tests. No real setup invocation or service/provider access.
+- Root AGENTS now owns the repository-wide environment template/private-layout convention; scoped instructions reference it. MANUAL records the current all-file behavior; prior server-only scope/evidence is retained as history.
+- README removal and existing Stage 03A work are preserved. No Docker/Compose command, live datastore/provider operation, Stage 02B/03B/PLAN 02 work or Git mutation is authorized by this correction.
+
+### Verification
+
+- Actual focused tests, type/format checks and private-value fingerprint results are recorded below after execution. Examples are not populated from any private configuration.
+
+- PASS: 17 focused environment/setup tests across 3 files in 16.39 seconds, using npm --prefix server test -- environmentSetup.test.ts packagedEnvironment.test.ts environment.test.ts. Includes generation/layout checks for all blank templates, existing-file refusal and unknown-variable rejection before writes.
+- PASS: npm --prefix server run typecheck and npm --prefix server run format:check. Full application builds/suites were not repeated for this environment/template correction; no runtime application source changed.
+- PASS: all example assignments empty (root 8, server 29, client 1); matching private layouts; fingerprints confirm every pre-existing private value unchanged. Only the three approved missing root application defaults were added. Server template and both lockfile hashes matched the pre-edit baseline. All three private files remain Git-ignored.
+- PASS: formatting of new evidence/manual sections, five-document/31-relative-link review and git diff --check. No private values were printed, staged or committed. Branch/HEAD remain plan-01 / 909560f27403fa7f827395aff07454c34d718cb0.
+- Correction FINISHED. Stage 03A/A04/PLAN 01 remain IMPLEMENTED, UNVERIFIED; Stage 03B NOT YET BUILT; Stage 02B DEFERRED. Docker and live datastore/provider operations: NONE. Git mutations: NONE. Next authorized action: NONE — STOP; awaiting explicit Stage 03B approval.
+
+## 2026-12-13 — Amendment 04 Stage 03B Final-Container Acceptance
+
+### Authorization And Preflight
+
+- Owner explicitly approved Stage 03B, reviewed the execution plan, confirmed that final server/client containers would be used with existing MongoDB/Qdrant, and instructed implementation. Existing paid Gemini account/key and disabled data sharing were reconfirmed unchanged. The approved cumulative ceilings were USD 1, 80 dispatches, 12 generations, 12 chunks, 100000 input and 25000 output/thinking tokens; first ceiling wins.
+- Branch/HEAD remained plan-01 / 909560f27403fa7f827395aff07454c34d718cb0. Recent commits were 909560f (functional client), 8ef6b81 (client foundation), 391986a (verified ingestion/hybrid Ask). Preserved all 16 modified and 12 untracked Stage 03A files present at entry. No Git staging, commit, push, branch or merge operation occurred.
+- Re-read applicable AGENTS, RAG skill, PLAN/A04 and current CONTEXT/MANUAL; inspected Dockerfiles/ignore files, manifests/lockfiles, setup/startup/reconciliation, environment validation and browser workflows. No package installation/version/lockfile or production business-logic change was needed in Stage 03B.
+- Docker desktop-linux, Engine 29.10.1, Compose 5.8.1. Existing scope-mongodb-1 and scope-qdrant-1 were stopped; network scope ID 912343e8e86686938fa84d3757285cef16d7b18a2c68b522a6bc7971c61ab05c and all four named volumes were present. Host application ports were unoccupied before startup.
+- Native/packaged targets retained database scope and Qdrant collection scope, not the example document_chunks name. Packaged configuration was created as a separate ignored server/.env.packaged with the original section layout, copied server-only settings and only production/HOST/PORT, internal Mongo/Qdrant DNS, exact localhost browser origin and HTTP cookie settings changed. Original .env/server/.env/client/.env values/files were not modified.
+- Read-only preflight found one unrelated existing user/session, no unrelated files and no null-project processing/recoveryRequired records. Startup reconciliation therefore had no unrelated work to perform. Preserved original canonical hashes/indexes and every existing Qdrant collection/point/config definition, plus private-file fingerprints. Exact records/contents/credentials were not printed.
+
+### Implementation And Deployment
+
+- Added host-only server/scripts/acceptancePackagedStage03.mjs: explicit opt-in preparation/checkpoint/reservation/baseline/persistence/cleanup; no app import, listener, native backend, proxy or production instrumentation. It uses the configured real targets with exact synthetic ownership, rejects duplicate paid-operation labels and refuses an existing ledger. Existing packaged settings are validated without overwrite when a future approved campaign prepares them.
+- Added client/browser/packaged.spec.ts by adapting the existing native login/upload/incremental stream observers, replacing its native control-server assumptions with the host coordinator. Explicit initial/boundary/restart/cleanup modes and one worker prevent default tests from writing stores or spending quota. The historical native harness was not run.
+- Started existing datastores with docker start; npm --prefix server run deps:ready passed. Explicit npm --prefix server run db:setup and vector:setup passed additively; files collection/model indexes were initialized alongside existing users/sessions. No drop/sync/reset/recreation/re-embedding was performed.
+- Sanitized docker compose config --format json passed with all four expected services/images, exact origin/public API URL, internal service DNS and loopback bindings at 3000/8080/27017/6333. No private resolved values were printed. Existing Mongo replica-set/768-dimensional Gemini cosine/Qdrant keyword/native BM25 compatibility passed setup/startup checks.
+- docker compose build server client passed. Both images used pinned Node 24.24.0 Bookworm build and slim runtime bases; runtime user node. Server npm ci, tsc/tsc-alias, production dependency installation and public checksum tokenizer acquisition passed; client npm ci/Next 16.5.1 standalone build passed. No temporary application/acceptance containers were created.
+- docker compose up -d --no-build --wait --wait-timeout 180 passed. Compose recreated MongoDB to apply the new readiness healthcheck; its image and exact three existing mounts were retained. Qdrant retained its original container and volume. Final application services were created once and used directly for every packaged live test.
+- Verified actual Linux/amd64 Node v24.24.0, UID 1000, native Argon2 hash/verify, native canvas, parser/splitter imports, checksum tokenizer loading with fetch forbidden, absence of private env/source/test files and tsx from the final server runtime. TypeScript remains an installed Qdrant peer dependency under npm ci --omit=dev; no manual lock/dependency pruning was introduced.
+- Actual final-server compiled readiness and side-effect-free dist/app.js import passed, with connection/listener/provider boundaries forbidden in the import probe. Final commands were plain node dist/server.js and node server.js. Health reported healthy with both datastores connected.
+- Scanned 20 packaged client static assets and both image metadata objects for known private server values: PASS. Allowlisted build contexts/instructions exclude private env files, credentials and user documents. These checks do not claim an exhaustive audit of every upstream dependency layer.
+
+### Browser, Live Provider And Persistence Evidence
+
+| Check / Command                                             | Actual Result                                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Playwright MCP synthetic registration                       | 201; real workspace; HttpOnly/Strict/non-Secure HTTP cookie; empty localStorage                |
+| Existing controlled.spec.ts against final client            | 15 PASS in 18.9s; controlled SSE/fault/lifecycle/cancellation/cache/keyboard/narrow viewport   |
+| Packaged initial mode                                       | 1 PASS in 52.3s; cleanup mode intentionally skipped                                            |
+| Corrected boundary mode                                     | 1 PASS in 11.7s; other two modes intentionally skipped                                         |
+| Packaged restart mode                                       | 1 PASS in 14.8s; other two modes intentionally skipped                                         |
+| Packaged cleanup mode                                       | 1 PASS in 13.3s; other two modes intentionally skipped                                         |
+| Exact owned persistence hashes before/after full stop/start | PASS: 2 users, 4 sessions, 4 file records, 4 vector points                                     |
+| Final ledger cleanup/preservation                           | PASS; zero campaign users/sessions/files/points; unrelated data/config/private hashes retained |
+
+- Campaign mxkv53v9 used a synthetic two-page handbook PDF (two chunks, physical pages 1/2), agreement TXT (one chunk, null pages), conflicting foreign-owner TXT (one chunk), and one malformed valid-signature PDF (failed record, zero embeddings). Offline qualification used existing parser/chunker/tokenizer; qualified generation framing bounds were 4700/4607/4559 bytes including conservative headroom.
+- Three actual generations: PDF incident hotline 428 with trusted physical page 2; TXT termination notice 30 days with explicit unsupported CEO gap and null-page citation; unsupported renewal-price abstention after restart with zero citations. Observed question-to-terminal UI times were 2917/3948/2901 ms. Incremental provisional text was observed before completion. The conflicting owner-B document (hotline 999) was indexed before owner-A retrieval; two-owner resource/Ask API and browser routes rejected access.
+- Real register/login/restoration/logout, CORS and mutation Origin, private cache/account switch/revoked session, uploads processing-to-ready, metadata identity/revision/exact vectors, direct routes/reload/history without replay, file deletion/empty owned workspaces and failed-file 409 Ask rejection passed. Actual malformed PDF upload returned 422 and persisted failed state. Invalid UTF-8 returned 422 before canonical creation.
+- Controlled tests cover EOF/malformed/error/foreign citations, delayed Stop/navigation/logout/account changes, processing/failed/deleting UI gating, safe Markdown, keyboard and narrow viewport. They are browser/loopback fixtures, not live provider or destructive datastore fault injections. Prior historical full semantic/injection evaluation remains retained, not rerun; no retrieval/generation contract changed.
+- Playwright MCP established interactive registration/cookie/storage evidence. A later attempt to reuse its old session reached login/401 and timed out; a fresh MCP login/reload succeeded. That probe sampled document visibility before the async list settled and returned false, so it is not evidence of file disappearance or file-list acceptance. The repeatable packaged test awaited exact file headings/metadata and live Ask after restart and passed. No page/hydration exceptions occurred in the repeatable live workflows. Initial anonymous refresh 401 and missing favicon 404 were observed and are not hydration errors; favicon polish remains outside scope.
+- docker compose stop retained the same four container IDs. Server exit 0; client/Qdrant 143; MongoDB 137 with OOMKilled=false. docker compose start --wait --wait-timeout 180 restored readiness and exact owned hashes before browser actions resumed. No data-loss or all-infrastructure-graceful-exit claim is made.
+- The documented docker compose up --build -d --wait --wait-timeout 180 passed a cached repeat after cleanup, preserving all container IDs. Build attestations refreshed image-index IDs; docker image inspect --platform linux/amd64 confirmed the exact original tested platform manifests remained unchanged. Final images/containers are retained running.
+
+### Cumulative Provider Reservations
+
+| Measure                             | Approved Ceiling | Conservative Reserved Upper Bound |
+| ----------------------------------- | ---------------- | --------------------------------- |
+| Estimated USD                       | 1                | 0.1768896                         |
+| Dispatches including counts/retries | 80               | 37                                |
+| Generations / ingested chunks       | 12 / 12          | 3 / 4                             |
+| Input tokens                        | 100000           | 94144                             |
+| Output plus thinking                | 25000            | 24576                             |
+
+- Checked current official [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before live calls: Gemini 3.8 Flash introductory USD 0.75/3.75 per million input/output through December 31, 2026. Reservations use USD 0.90 per million input plus full output/thinking; count calls and retries are conservatively charged. Tiny qualified evidence/questions and at most three context counts per Ask bound this schedule.
+- No in-container dispatch observer was added. These are conservative operation reservations, not observed exact request/token counts or audited billed usage; unknown usage is never refunded. All three observed generations completed. The fourth-generation reservation was rejected on countedInput before dispatch; ledger bytes were unchanged. No provider usage occurred during cleanup or controlled tests.
+
+### Failures, Corrections And Limits
+
+- Initial root npm run check passed server tests/build/import but stopped at formatting because the newly written coordinator was still being formatted. Corrected only the new files and reran the aggregate; final results are recorded below. No production code or limits were weakened.
+- npm --prefix client run test:browser -- ... --output=... failed with npm EUNKNOWNCONFIG argument forwarding before tests ran. Used the installed Playwright CLI directly thereafter; no package change.
+- Initial Linux probe incorrectly assumed no TypeScript package under omit=dev. npm explain established the locked Qdrant peer; corrected the assertion while retaining absence of tsx/private/source/test assets. The corrected native/tokenizer probe passed.
+- Initial preservation comparisons failed on JSON-omitted undefined fields, then on expected live index point-cardinality changes. Unrelated record/vector hashes matched. Canonicalized persisted JSON shape and compared stable index definitions while retaining all config/record/vector checks; corrected preservation passed before restart and after cleanup.
+- First optional failure-boundary test incorrectly expected invalid UTF-8 to create failed canonical state. Source inspection confirmed pre-canonical validation; switched to a valid-signature malformed PDF reaching extraction. Corrected actual 422/failed/409 lifecycle passed; the original failure is retained.
+- MCP VM dynamic import was unavailable; loaded ignored, synthetic-only interaction snippets through the supported file mechanism. No secrets from original env files were placed in snippets. The expired/invalid old MCP-session probe and early visibility sample are documented above instead of being promoted to successful acceptance.
+- Initial image identity comparison tried to inspect the replaced pre-rebuild index digest and found no local index. Platform-specific inspection instead confirmed identical tested platform manifests; this was metadata/attestation reconciliation, not a runtime-image change.
+- Existing Mongoose new-option deprecation warning remains; no production persistence refactor was introduced. Native PDF extraction limits, activation semantics, prompt-injection residual risk, local Atlas availability and cross-store limits remain accepted. HTTPS/TLS, custom host ports at runtime, other Linux architectures and fresh empty-volume execution were NOT RUN. No existing volume was destroyed to create another environment.
+- README removal is owner-approved and preserved. The current evaluator quickstart and acceptance reproduction are in MANUAL; this supersedes README delivery wording for PLAN A04.09/P09 and amendment A23. Stage 02B remains DEFERRED, not skipped or executed.
+
+### Final Verification Commands And Outcomes
+
+| Actual Command / Probe                                                | Final Outcome                                                                                                                                                                    |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm run check                                                         | PASS end-to-end after formatting correction: server typecheck, 404 tests/24 files, build, compiled import, format; client production build, typecheck, 180 tests/9 files, format |
+| npm --prefix server run test:import:source                            | PASS under tsx; no connection/listener activity; 252 emitted relative imports resolved                                                                                           |
+| Actual Linux compiled import/readiness/native/tokenizer probes        | PASS in final scope-server-1, Node 24.24.0/UID 1000                                                                                                                              |
+| docker compose config --format json (sanitized checks)                | PASS: four services, tags, DNS, exact origin/public URL and four loopback publications                                                                                           |
+| npm --prefix server run deps:ready / db:setup / vector:setup          | PASS against the approved existing targets; explicit additive setup only                                                                                                         |
+| docker compose build server client                                    | PASS final production images; public pinned tokenizer checksum acquisition                                                                                                       |
+| docker compose up -d --no-build --wait --wait-timeout 180             | PASS final service startup; Mongo healthcheck recreation retained mounts                                                                                                         |
+| docker compose stop / start --wait --wait-timeout 180                 | PASS same container identities/readiness; exact records/vectors persisted                                                                                                        |
+| docker compose up --build -d --wait --wait-timeout 180                | PASS cached combined startup; identical tested platform manifests retained                                                                                                       |
+| Installed Playwright CLI: controlled/initial/boundary/restart/cleanup | PASS 15 controlled + 4 mode-specific live/boundary/cleanup tests; mode skips are intentional                                                                                     |
+| Provider over-budget reservation rejection                            | PASS before dispatch; unchanged ledger bytes                                                                                                                                     |
+| Private values in 20 client assets/image metadata                     | PASS known-private-value exclusion; no private files in final runtime                                                                                                            |
+| Coordinator preservation / cleanup                                    | PASS original private files, unrelated canonical rows/points and stable indexes/configs; exact synthetic resources absent                                                        |
+
+- Final successful aggregate server tests: 404/24 files in 120.55s; client 180/9 files in 58.02s. Earlier individual suites also passed; aggregate success supersedes the initial concurrent-format failure without erasing it.
+- Final documentation/link/format/diff and Git/resource checks are recorded at closure below. No Linux ARM, HTTPS/TLS, alternate-port runtime, new empty-volume deployment, historical full semantic rerun or live fault campaign is claimed.
+
+### Final Resource Identities
+
+| Resource                           | Retained Identity                                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Server container                   | 9ae6313bc326f6614feba742333c2c56d24d7e3ec33c9fb5cf6cc21b1150bea6                                                                                                                     |
+| Client container                   | a92996dec8860adc5e10b581d3e5b5a8da24b2d5f065c2b555140fd1efa35257                                                                                                                     |
+| MongoDB container                  | f6c9d9451251dc24e694d0aeb9cd1eab4968ab78542327fa5191ce920ddb982b; original 8222a833f377e7f057f555c665f1f5a3dfde8adc0f9336e595a8f2c6a3ae389b recreated only to apply readiness config |
+| Qdrant container                   | 604e490e70ba9539b32d9981945fd35fa8a6e390ba874ecb3acfb17b0ac44e90 unchanged                                                                                                           |
+| Network scope                      | 912343e8e86686938fa84d3757285cef16d7b18a2c68b522a6bc7971c61ab05c unchanged                                                                                                           |
+| Persistent volumes                 | scope_mongodb_data, scope_mongodb_search, scope_mongodb_config, scope_qdrant_data; exact original destinations retained                                                              |
+| Latest server image index          | sha256:3b21d721547261b52a40732ebaa5565f53016e253b836055baba0b87b44ee152                                                                                                              |
+| Latest client image index          | sha256:335fe0240251ff38e1478ad56e657397a9087db7e373a54ff53c7945374b43c4                                                                                                              |
+| Tested server Linux/amd64 manifest | sha256:6c044ff04a1092b6f61bdbb792cda9b3685d32aeab2bcf0c1fb7a2269d48478e; unchanged after cached build                                                                                |
+| Tested client Linux/amd64 manifest | sha256:812c4b14e798ddcc726fac6e253a727974983001fda53968b1dbf97b27c23006; unchanged after cached build                                                                                |
+
+### Independent Final Acceptance Ledger
+
+| Acceptance         | Result        | Evidence                                                                                               |
+| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------ |
+| Amendment A01–A17  | PASS retained | Prior verified native/foundation scope and applicable current regressions                              |
+| Amendment A18      | DEFERRED      | Optional Stage 02B remains for owner decision after 03B                                                |
+| Amendment A19      | PASS          | Real final Linux Node 24 images, native/runtime/tokenizer/secret-exclusion and Compose checks          |
+| Amendment A20      | PASS          | Additive initialization, readiness, internal DNS/ports/origin/cookie/volume and exact restart evidence |
+| Amendment A21      | PASS          | Final-container browser/API/stores/live Gemini PDF/TXT, citations, partial/abstention, deletion/logout |
+| Amendment A22      | PASS          | Isolation/security/stream negatives, regressions, exact ledger cleanup and unrelated preservation      |
+| Amendment A23      | PASS          | Actual evidence/failures, current evaluator MANUAL and stage STOP; owner-removed README superseded     |
+| PLAN A04.01–A04.05 | PASS retained | Native functional acceptance plus current regressions                                                  |
+| PLAN A04.06        | PASS          | Final images/resolved Compose/setup/runtime                                                            |
+| PLAN A04.07        | PASS          | Actual packaged browser/HTTP/stores/provider workflow                                                  |
+| PLAN A04.08        | PASS          | Prior regressions and exact cleanup/preservation                                                       |
+| PLAN A04.09        | PASS          | Accurate CONTEXT/current MANUAL and accepted owner README removal                                      |
+| PLAN P01–P07       | PASS retained | Independent A01–A03 and A04 native/foundation evidence                                                 |
+| PLAN P08 / P09     | PASS          | Packaged acceptance/regressions and reconciled evidence/reproduction                                   |
+
+- Stage 03B and mandatory Stage 03: FINISHED / IMPLEMENTED & VERIFIED. Amendment 04 and PLAN 01: IMPLEMENTED & VERIFIED for mandatory scope. Optional Stage 02B: DEFERRED, not executed or skipped. PLAN 02: NOT YET BUILT and unauthorized.
+- Final verified images and all four services are retained running. Docker/live datastore/provider operations occurred only under explicit Stage 03B approval. No temporary application deployment/acceptance containers, destructive data/volume operation, original private-env modification, Git mutation, Stage 02B or PLAN 02 work occurred.
+- Next authorized action: NONE — STOP; await owner review. Final documentation/diff/resource closure follows below.
+
+### Closure
+
+- PASS: final client typecheck after the bounded-question assertion, server/client formatting, git diff --check, 8-document/67-relative-link review and 280 balanced code-fence markers. Formatted revised sections while preserving historical evidence sections.
+- PASS: all 38 example assignments remain empty (root 8/server 29/client 1); each original private file and the packaged server file retains matching section layout. Original private-file fingerprints and both lockfiles remained unchanged. README remains absent by owner instruction.
+- PASS: final docker compose config --quiet and resource check; client/server/MongoDB healthy, Qdrant running and API transport/index readiness verified. The final preservation check after cached rebuild still reported cleanup=true and unchanged unrelated data/private fingerprints.
+- Branch/HEAD remain plan-01 / 909560f27403fa7f827395aff07454c34d718cb0. Final working tree: 17 modified and 14 untracked files, including retained Stage 03A work, two new opt-in packaged acceptance files and documentation reconciliation. Nothing staged; no commits/pushes/branch changes/merges.
+- Stage 03B: FINISHED / IMPLEMENTED & VERIFIED. Stage 03 and mandatory Amendment 04/PLAN 01 acceptance: IMPLEMENTED & VERIFIED. Stage 02B: DEFERRED. PLAN 02: NOT YET BUILT / unauthorized. Docker and bounded live datastore/provider operations were explicitly approved and executed; Git mutations: NONE.
+- Next authorized action: NONE — STOP. Final images and containers retained running for owner review. No automatic Stage 02B, PLAN 02 or Git work follows this closure.

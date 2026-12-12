@@ -1,11 +1,18 @@
 # Scope — Server Engineering Standards
 
+## Current Packaging Policy — 2026-12-13
+
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. Stop for review; no further stage or Git action is authorized.
+- Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
+- Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
+- Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.
+
 - Scoped engineering instructions for `server/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own canonical application state, authentication, file lifecycle and the authorized RAG integration boundary.
-- Current state: Amendment 01 foundation/auth is `IMPLEMENTED & VERIFIED` under approved server-only Stage 02 acceptance; client runtime checks are excluded. PLAN 01 remains incomplete.
+- Amendment 01 foundation/auth retains `IMPLEMENTED & VERIFIED` under its historical server-only boundary. A04 later verified mandatory client/packaged boundaries; A04 and PLAN 01 are now IMPLEMENTED & VERIFIED.
 - Amendment 02 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02 acceptance. Real ingestion, lifecycle faults, restart persistence, cleanup and preservation passed under the accepted extraction limitations and activation rule.
-- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Native dense/BM25 fusion resolved M03; unchanged semantic cases, authorized ranking, live generation, native SSE/cancellation, restart and cleanup passed. See PLAN 01 CONTEXT/MANUAL for historical failures, independent ledgers and limitations. A04 Stages 01/02 foundation and native browser acceptance passed with existing backend contracts; the isolated campaign harness adds no production behavior. Stage 03 final-container acceptance remains pending and separately gated.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Native dense/BM25 fusion resolved M03; unchanged semantic cases, authorized ranking, live generation, native SSE/cancellation, restart and cleanup passed. See PLAN 01 CONTEXT/MANUAL for historical failures, independent ledgers and limitations. A04 Stages 01/02 foundation and native browser acceptance passed with existing backend contracts; the isolated campaign harness adds no production behavior. Stage 03B final-container acceptance subsequently passed under explicit owner approval; see the current packaging policy and PLAN 01 evidence.
 - Local commands: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:import`, `npm run format:check`. See PLAN 01 MANUAL for configuration and runtime limitations.
 
 ---
@@ -57,10 +64,10 @@
 
 ### PLAN Roadmap
 
-| PLAN    | Server Destination                              | Initial Status  |
-| ------- | ----------------------------------------------- | --------------- |
-| PLAN 01 | Authenticated Single-File RAG                   | `NOT YET BUILT` |
-| PLAN 02 | Projects, Project Ask, Replacement & Submission | `NOT YET BUILT` |
+| PLAN    | Server Destination                              | Initial Status           |
+| ------- | ----------------------------------------------- | ------------------------ |
+| PLAN 01 | Authenticated Single-File RAG                   | `IMPLEMENTED & VERIFIED` |
+| PLAN 02 | Projects, Project Ask, Replacement & Submission | `NOT YET BUILT`          |
 
 ### PLAN 01 Integration Gates
 
@@ -1744,7 +1751,8 @@ Do not:
 - Introduce settings when their subsystem is implemented; validate required settings before use.
 - Keep expiry units in seconds, timeouts in milliseconds and size limits in MiB.
 - Keep Top-K values server-owned constants; no public override.
-- Commit only safe `.env.example` placeholders; never log full environment values or connection strings.
+- Follow the [root environment conventions](../AGENTS.md#environment-file-conventions). Preserve the owner-approved banner sections, blank lines and variable order in server environment files. Every `server/.env.example` assignment is value-free (`VARIABLE=`); defaults and generated secrets belong in the explicit setup helper, never in the example.
+- When aligning `server/.env`, preserve every existing parsed value and do not regenerate secrets. Never log environment values or connection strings.
 
 ### Development & Packaging
 
@@ -1758,7 +1766,7 @@ Do not:
 
 - Use `mongodb/mongodb-atlas-local:8.0` with its data/search/config volumes and readiness check.
 - Verify local replica-set connectivity; use `directConnection=true` where appropriate for the single-node topology.
-- Publish store ports only to loopback in development; isolate them in packaged deployment.
+- Publish datastore ports only on 127.0.0.1 for both native development and packaged execution, per the owner-approved single-file Compose policy.
 - Keep local/packaged logic identical; select addresses and paths through environment configuration.
 - Initialize dependencies and verify required model indexes with read-only `Model.diffIndexes()` before accepting requests.
   - Run `npm run db:setup` explicitly to create model-owned collections/indexes; normal startup never writes index metadata.
@@ -2167,17 +2175,17 @@ flowchart TD
 
 ## 13. Commands, Tooling & MCP Usage
 
-| Purpose                  | Command / Tool                                                           |
-| ------------------------ | ------------------------------------------------------------------------ |
-| Dependencies             | `npm ci` in `server/` after lockfile exists                              |
-| Native Development       | `npm run dev` in `server/`                                               |
-| Unit / Integration       | Actual Vitest / Supertest package scripts                                |
-| Static Checks            | Actual typecheck, format and build scripts                               |
-| Infrastructure           | Root `docker compose up -d`, approved execution                          |
-| Packaged Acceptance      | Root `docker compose -f compose.yml -f compose.prod.yml up --build`, A04 |
-| Version-Specific Docs    | Context7, if available and needed                                        |
-| Cross-Boundary Diagnosis | Playwright / Chrome DevTools only when HTTP evidence is insufficient     |
-| Reference Source         | GitHub read-only inspection                                              |
+| Purpose                  | Command / Tool                                                       |
+| ------------------------ | -------------------------------------------------------------------- |
+| Dependencies             | `npm ci` in `server/` after lockfile exists                          |
+| Native Development       | `npm run dev` in `server/`                                           |
+| Unit / Integration       | Actual Vitest / Supertest package scripts                            |
+| Static Checks            | Actual typecheck, format and build scripts                           |
+| Infrastructure           | Root `docker compose up -d`, approved execution                      |
+| Packaged Acceptance      | Root `docker compose up --build`, A04                                |
+| Version-Specific Docs    | Context7, if available and needed                                    |
+| Cross-Boundary Diagnosis | Playwright / Chrome DevTools only when HTTP evidence is insufficient |
+| Reference Source         | GitHub read-only inspection                                          |
 
 - Inspect actual scripts and MANUAL; planned commands are not verified evidence.
 - Prefer focused server checks before browser tooling for backend-only tasks.

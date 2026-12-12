@@ -1,12 +1,22 @@
 # Scope — Repository Engineering Standards
 
+## Current Stage 03 Policy — 2026-12-13
+
+- Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
+- Stage 03A was limited to packaging/local checks; its Docker/live-operation prohibition was preserved. The owner subsequently explicitly approved Stage 03B and its bounded final-container runtime plan.
+- Stage 03B is FINISHED / IMPLEMENTED & VERIFIED for final Linux Node 24 images, packaged browser/live-provider workflows, restart persistence, regressions and ledgered cleanup. A04 and PLAN 01 mandatory acceptance passed; see [CONTEXT](prompts/PLAN_01/CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance).
+- Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
+- Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
+- No Git mutations, Stage 02B or PLAN 02 work is authorized. Each substage ends at its mandatory STOP.
+- Final images/containers remain running; no temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
+
 - Repository-wide engineering instructions for `scope/`.
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
-- Current state: Amendment 01 is `IMPLEMENTED & VERIFIED` for the approved server-only acceptance scope; client runtime checks were explicitly excluded by the user. PLAN 01 is not complete.
+- Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
 - Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
 - Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
-- Amendment 04 Stages 01 and 02 are `IMPLEMENTED & VERIFIED` for client foundation and the functional native-browser MVP. Native production Next.js, real stores/provider, controlled faults, regression and ledgered cleanup passed. Optional 02B awaits owner choice; mandatory Stage 03 packaging is unimplemented. A04 and PLAN 01 remain `NOT YET BUILT` overall. STOP; see PLAN 01 CONTEXT/MANUAL.
+- Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 is not authorized.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -122,10 +132,10 @@ flowchart TD
 
 ### PLAN Roadmap
 
-| PLAN      | Schedule | Destination                    | Status          |
-| --------- | -------- | ------------------------------ | --------------- |
-| `PLAN_01` | Day 01   | Authenticated Single-File RAG  | `NOT YET BUILT` |
-| `PLAN_02` | Day 02   | Project-Based RAG & Submission | `NOT YET BUILT` |
+| PLAN      | Schedule | Destination                    | Status                   |
+| --------- | -------- | ------------------------------ | ------------------------ |
+| `PLAN_01` | Day 01   | Authenticated Single-File RAG  | `IMPLEMENTED & VERIFIED` |
+| `PLAN_02` | Day 02   | Project-Based RAG & Submission | `NOT YET BUILT`          |
 
 ### Active PLAN
 
@@ -278,7 +288,7 @@ flowchart LR
     subgraph LOCAL["Native Local Processes"]
         C["Next.js :3000"] --> E["Express :8080"]
     end
-    subgraph INFRA["Infrastructure-Only Docker Compose"]
+    subgraph INFRA["Infrastructure Services From One Compose File"]
         M[("MongoDB Atlas Local :27017")]
         Q[("Qdrant :6333")]
     end
@@ -297,8 +307,9 @@ flowchart LR
 
 ### Environment Contracts
 
-- `compose.yml` starts only MongoDB Atlas Local and Qdrant during development.
-- Introduce `compose.prod.yml` and application Dockerfiles in A04.
+- One `compose.yml` defines all four services. Native development starts only MongoDB/Qdrant with `docker compose up -d mongodb qdrant`; full packaged startup is `docker compose up --build`.
+- Do not introduce separate production/override Compose files. Keep existing Scope resources and loopback-only datastore publications in the single file.
+- Application host ports are optional SCOPE_SERVER_PORT/SCOPE_CLIENT_PORT values (8080/3000 defaults); keep public API build URL and exact browser Origin consistent with selected host ports.
 - Use separate Scope data/volumes; never reuse Lightning or other project data.
 - Preserve Atlas Local data, search and config volumes; verify replica-set readiness.
 - Configure addresses, origins and secrets through validated environment variables.
@@ -320,7 +331,6 @@ scope/
 ├── package.json
 ├── .gitignore
 ├── compose.yml
-├── compose.prod.yml                 # A04
 ├── .agents/
 │   └── skills/rag/SKILL.md
 ├── server/
@@ -367,7 +377,7 @@ scope/
 | `server/src/`                    | MVC, models, functional services and integrations     |
 | `client/src/`                    | Routes, components, hooks, state and API consumption  |
 | `server/tests/`, `client/tests/` | Relevant automated verification                       |
-| `compose*.yml`                   | Infrastructure and application runtime configuration  |
+| `compose.yml`                    | Infrastructure and application runtime configuration  |
 
 ---
 
@@ -447,6 +457,20 @@ flowchart TD
   - Approved technical contracts remain authoritative over illustrative examples.
 
 ---
+
+### Environment File Conventions
+
+- All .env.example files contain section banners, intentional blank-line groups and empty VARIABLE= assignments only; do not put defaults, placeholders or credentials in them.
+- Preserve established section labels and variable order. New groups use the same centered uppercase bracketed banners and equal-sign borders; new single-purpose files receive an appropriate section label.
+- Corresponding private .env files mirror template structure when present. Preserve existing values exactly; never regenerate credentials as a formatting operation, and never print or stage private values.
+- Keep fresh-install defaults and generated secrets in the explicit setup helper. It must refuse existing destinations and leave provider-key provisioning explicit; runtime validation remains authoritative.
+
+### Dockerfile Cosmetic Conventions
+
+- Apply these conventions to all current and future Dockerfiles; preserve approved instructions, build stages and behavior during cosmetic edits.
+- Use three-line sectional banners with equal-sign borders and centered uppercase bracketed labels, following the owner-supplied style. Use labels appropriate to each stage, such as DOCKERFILE, INSTALL, BUILD, TOKENIZER, ENVIRONMENT and SERVE.
+- Keep the Docker syntax directive first when present. Leave one blank line before/after banners and between logical instruction groups; group related COPY instructions together.
+- Put each ENV assignment on its own line. Retain readable multiline continuation indentation for long shell commands; do not change commands merely to decorate them.
 
 ## 7. Cross-Boundary Technical Contracts
 
@@ -685,11 +709,11 @@ flowchart TD
 | Stage 02 | Separately approved real infrastructure, native HTTP, provider and browser checks as required | Record outcomes and assess acceptance |
 
 - A01–A03: Local applications with actual Docker-hosted MongoDB/Qdrant are authoritative for scoped integration acceptance.
-- A04 exception: Stage 01 foundation/deterministic checks → STOP; separately approved Stage 02 functional MVP/native browser → STOP; optional 02B by owner decision; separately approved Stage 03 final containers/packaged acceptance → STOP. See the [approved amendment](prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md).
+- A04 exception: Stage 01 foundation/deterministic checks → STOP; separately approved Stage 02 functional MVP/native browser → STOP; optional 02B by owner decision; Stage 03A packaging/local checks → STOP; separately approved Stage 03B Docker/final-container acceptance → STOP. See the [approved amendment](prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md).
 - A04 Stage 03 uses the final application containers and approved existing Scope services with ledgered fixtures/preservation checks; no redundant temporary deployment or automatic teardown.
 - No per-AMENDMENT application image rebuilds during A01–A03.
 - Approval for a stage authorizes its specified checks; do not seek repeat approval for routine steps already covered.
-- Use isolated fixtures and datastore volumes for live checks; preserve development/user data.
+- A04 Stage 03B reuses existing Scope volumes with ledgered synthetic fixtures; preserve development/user data. Other live stages follow their approved isolation boundaries.
 - Docker changes, live database mutations, paid provider calls and destructive cleanup require applicable approval.
 
 ### Evidence Rules
@@ -763,10 +787,10 @@ flowchart TD
 | Purpose               | Command / Location                                                   |
 | --------------------- | -------------------------------------------------------------------- |
 | Install Dependencies  | `npm ci` from each application after lockfiles exist                 |
-| Start Infrastructure  | `docker compose up -d` from root (approved execution)                |
+| Start Infrastructure  | `docker compose up -d mongodb qdrant` from root (approved execution) |
 | Local Server          | `npm run dev` in `server/`                                           |
 | Local Client          | `npm run dev` in `client/`                                           |
-| Packaged Startup      | `docker compose -f compose.yml -f compose.prod.yml up --build` (A04) |
+| Packaged Startup      | `docker compose up --build` (A04)                                    |
 | Static / Test / Build | Actual package scripts and scoped instructions                       |
 | Reproduction          | Current PLAN's MANUAL once available                                 |
 
