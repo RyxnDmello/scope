@@ -1,5 +1,5 @@
-import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import Markdown from "react-markdown";
 
 import type { AskResult } from "@validators/rag.validator";
 
@@ -16,13 +16,16 @@ export default function AnswerMarkdown({
 }: AnswerMarkdownProps) {
   const sources = new Set(citations.map((citation) => citation.sourceId));
 
-  const rendered = text.replace(/\[(S[1-8])\]/g, (marker, sourceId: string) => {
-    if (!sources.has(sourceId)) {
-      return marker;
-    }
+  const rendered = text.replace(
+    /\[(S(?:[1-9]|1[0-2]))\]/g,
+    (marker, sourceId: string) => {
+      if (!sources.has(sourceId)) {
+        return marker;
+      }
 
-    return "[" + sourceId + "](#" + sourcePrefix + "-" + sourceId + ")";
-  });
+      return "[" + sourceId + "](#" + sourcePrefix + "-" + sourceId + ")";
+    },
+  );
 
   const inspectSource = (sourceId: string) => {
     const element = document.getElementById(sourcePrefix + "-" + sourceId);

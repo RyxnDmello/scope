@@ -6,14 +6,15 @@ import { FileText, RefreshCw } from "lucide-react";
 
 import useWorkspace from "@hooks/files/useWorkspace";
 
+import { formatFileSize, formatFileDate } from "@utils/file";
+
 import FileStatus from "./FileStatus";
 import FileActions from "./FileActions";
 import UploadDialog from "./UploadDialog";
 
-import { formatFileSize, formatFileDate } from "@utils/file";
-
 export default function FileWorkspace() {
   const heading = useRef<HTMLHeadingElement>(null);
+
   const {
     page,
     error,
@@ -31,13 +32,13 @@ export default function FileWorkspace() {
     <>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1
+          <h2
             ref={heading}
             tabIndex={-1}
             className="text-2xl font-semibold tracking-tight"
           >
-            Your documents
-          </h1>
+            Standalone files
+          </h2>
 
           <p className="mt-2 text-sm text-muted-foreground">
             Private files. Answers grounded in their sources.

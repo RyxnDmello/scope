@@ -1077,3 +1077,293 @@ Awaiting owner review, separate commit authorization and explicit A04 Stage 01 a
 - Final branch plan-02 / HEAD8c427d4adae5a92c3191584cff0cab0a9e9b372c retained, zero staged paths. Final tree17 tracked modified plus11 untracked authored files. The only Stage02 executable additions are the three acceptance-only utilities; production source is the accepted Stage01 implementation. No client source/tests/browser, dependency/lock/env, Compose/Dockerfile, PLAN01, six historical utilities or README change.
 - All eight reconciliation surfaces reviewed: root/server/client AGENTS, RAG skill, PLAN02, Amendment03, CONTEXT and MANUAL. A01/A02 and PLAN01 historical requirements/evidence are NO-OP; current A03/P05/P06 statuses supersede initial pending snapshots without deleting history. D06/D07 retain locked approved contracts; D15 records the closed campaign only, future gates remain open; D14/D16/D17 and optional UI disposition unchanged.
 - Checkpoint04 reached; A03 FINISHED / IMPLEMENTED & VERIFIED. No unresolved mandatory acceptance criterion or additional authorized runtime work. STOP for owner review and separate successor/commit approval.
+
+## A04 Stage 01 — 2026-12-13
+
+### Owner Authority And Preflight
+
+- Owner explicitly approved A04 architectural/functional/design requirements and both stages; initial execution is Stage 01 only. The subsequent “Implement the plan” instruction began implementation after Plan Mode ended.
+- Branch `plan-02`; initial HEAD `27fb83619f7bc09df87b84d28fc25b2fb251e7dc`, exactly the reviewed reference. PLAN 01 `8c5e8da6f17cef01e3855d3ec554d93841d673be` and Checkpoint 03 `8c427d4adae5a92c3191584cff0cab0a9e9b372c` are ancestors (both exit 0).
+- Initial tree: zero tracked/staged modifications; one untracked owner amendment, preserved. No branch switch, staging, commit, reset, pull or other Git mutation.
+- Inspected root/client/server instructions, RAG skill, A04, active PLAN, A01–A03 public contracts and latest closure evidence, original client transport/hook/component/browser tests and native acceptance helpers.
+- Actual local runtime: Windows Node 26.9.0, npm 12.2.3; existing approved Node 26 exception used. Node 24 LTS/Linux final packaging remains A05 acceptance. Existing Chrome 158.0.8127.108 used for isolated style controls.
+- No workspace image or Poppins assets were found locally. A04's self-contained written design governed the implementation; no missing-reference substitution or invented screenshot provenance.
+- Stage 01 prohibited operations remain unexecuted: Docker CLI, live MongoDB/Qdrant, Gemini, native application services, image/container changes and README generation.
+
+### Observed Implementation Explain-Back
+
+| Requirement | Actual Implementation                                                                                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R01         | Neutral-black dark-only tokens; locally bundled Poppins 400/500/600/700; persistent desktop sidebar, narrow navigation, real project links/account/logout; exact resource return destinations                                            |
+| R02         | Strict Project DTO/create/patch/pages, explicit nullable File membership, root/member response separation, nine existing endpoint integrations, ready/stable-identity replacement response checks and safe errors                        |
+| R03         | Existing session authority/query client extended with project list/detail/members keys, current-generation callbacks/errors, relevant invalidation, read cancellation and client-lifetime destructive mutation reconciliation            |
+| R04         | One shared Ask hook/parser/renderer, fresh complete Project GET before POST, frozen exact descriptors, File K8/S8 vs Project K12/S12, Unicode code points, strict terminal/EOF and provisional-source rules                              |
+| R05         | Root independently paginated project/standalone sections, create/edit/delete project, all-state complete20 members, capacity, direct upload, file navigation/actions and project Ask                                                     |
+| R06         | Destructive confirmation/file-only replacement, pending/ambiguous guidance/refetch, canonical MIME/parent navigation, common document cards/message area/composer/stop/trusted sources                                                   |
+| R07         | Four new focused test suites; frozen eight-fixture/twelve-question corpus; offline extraction/token qualification; guarded pre-write/pre-dispatch journal assets; opt-in prepared native browser journey; reproducible campaign proposal |
+
+- Public API and backend production source are unchanged. Project DTO remains five fields; File remains ten. No new public type, wire event, lifecycle field, count endpoint, Next proxy, dependency, manifest/lock or setup change.
+- Routes: `/`, `/projects/[projectId]`, `/projects/[projectId]/ask`, `/files/[fileId]`, login/register. Project members retain the existing individual file route. Root and project pagination are independent; members never paginate.
+- New project keys: `private/generation/projects/list/limit/offset`, `detail/id`, `members/id`. Root File keys remain intact. Member upload invalidates exact members/detail; metadata edits refresh exact detail/containing list; destructive actions cancel older reads, retire captured exchanges before dispatch and revalidate after settlement.
+- The existing client coordinator holds only in-memory pending/needs-reconciliation flags and an epoch. A post-settlement GET may reconcile them; a pre-mutation read cannot. Unmount does not pretend a dispatched destructive operation was canceled. An explicit cleanup-delete retry remains possible, without re-enabling Ask. Session retirement clears the private state and fences old completions/errors.
+- D14 performs a new complete `limit=20&offset=0` GET for every explicit Project Ask. Distinct IDs, total <=20, exact membership, returned pagination and exact length are mandatory. Ready descriptors are immutable request-local file/revision/MIME triples; only `{ question }` crosses POST.
+- Public ready metadata cannot expose hidden recovery eligibility and is not authorization. Concurrent server scope drift fails citation consistency and offers explicit refresh/manual retry; it never broadens the captured map or replays the question. New members do not expand prior exchanges; changed captured revision/readiness, route/session retirement or destructive action hides obsolete output.
+- Server-owned citation names/excerpts are preserved across metadata renames. PDF physical pages/TXT null pages match each exact pair; unique chunk UUIDs and first-use marker order remain required. S9–S12 fail in File scope; S13+ fail in Project scope. Only valid done + EOF exposes sources. Safe Markdown never activates external model links/images/HTML.
+- Unicode deltas now count 4096 code points rather than UTF-16 units. Answer 256 KiB, excerpt 64 KiB, frame 4 MiB and total stream 8 MiB remain fixed. Server serialized context <=1 MiB bounds valid citation serialization plus small identity overhead. Full S12 ASCII, escaped-control and astral-Unicode controlled frames pass within retained caps; pathological oversized streams still fail closed.
+- Replacement accepts exactly one multipart file and validates new revision, same ID/membership/name/description/createdAt, canonical MIME and bytes. Cancel before dispatch sends nothing; failure never claims old content survived. Ask stays unavailable until fresh current metadata is reconciled and ready.
+
+### Font And Controlled Browser Evidence
+
+- Official asset source: [Google Fonts Poppins](https://github.com/google/fonts/tree/fed5da597e27464f90d03bc888ebfd428998aa36/ofl/poppins), pinned commit `fed5da597e27464f90d03bc888ebfd428998aa36`; original TTFs, upstream metadata and SIL OFL notice retained.
+- [Asset provenance](../../client/src/assets/fonts/poppins/provenance.json) records exact URLs, byte sizes and SHA-256 for four weights/license/metadata. Existing `next/font/local` emits local CSS/media; no package or runtime/build third-party font requests.
+- Semantic colors: background #0A0A0A, surface #171717, elevated #262626, borders #404040, muted #A3A3A3, text #FAFAFA. Input boundaries/focus use accessible muted/focus contrast; status also has text.
+- `node client/scripts/checkMvpStyles.mjs`: PASS on initial build; Chrome 158.0.8127.108. Controlled built CSS/synthetic markup only, all font requests fulfilled from local emitted assets, 390/1280 widths, actual four font weights, body/forms/dialog/Markdown/code typography, dark scheme, no page overflow, navigation/composer positioning, keyboard skip and text/focus/status contrast.
+- This is local style/accessibility evidence, not an actual authenticated application/browser/store/provider result. Full B16 remains NOT RUN.
+
+### Verification Chronology And Corrections
+
+| Check                                       | Observed Result                                                                                                                                                                                                                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial client typecheck/build              | PASS, all new routes emitted, local fonts compiled                                                                                                                                                                                                          |
+| Initial existing client suite               | 178/180 PASS; cleanup retry blocked by overly broad mutation guard; irrelevant invalidation order changed                                                                                                                                                   |
+| Corrections                                 | Explicit settled cleanup-delete retry preserved; Ask remains fenced; original invalidation order restored                                                                                                                                                   |
+| First new focused run                       | 130/131 PASS; one test assumed one failed GET, but inherited safe GET retry produced two                                                                                                                                                                    |
+| Focused correction                          | Corrected test asserts two safe GETs and zero POST; production retry policy unchanged                                                                                                                                                                       |
+| Corrected focused run                       | 131/131 PASS, six files, 47.52s                                                                                                                                                                                                                             |
+| First aggregate                             | Server648/31 PASS, compiled347 imports PASS, server build/format PASS; client build FAILED                                                                                                                                                                  |
+| Genuine AI implementation mistake           | Import regrouping accidentally removed `file.service.ts` aggregator body because one import followed declarations; build rejected missing default exports. Restored aggregator and audited all changed tracked client modules for lost top-level statements |
+| Source-import/fixture qualification sandbox | `uv_os_get_passwd`/ENOMEM before imports, retained logs; no production workaround                                                                                                                                                                           |
+| Guarded reruns                              | Offline fixture qualification PASS; source import PASS,347 imports. Both escalated only for the Windows sandbox issue with synthetic config/network/listener guards                                                                                         |
+| Font acquisition                            | PowerShell/curl Schannel credential errors; Node Fetch acquired the exact official assets; no TLS verification bypass                                                                                                                                       |
+| Command/harness corrections                 | npm12 rejected forwarded reporter flag; reran installed command. One fixture writer used a doubled server path, failed before writing, then corrected                                                                                                       |
+| Final aggregate                             | PASS exit 0: server 648/31 files (181.53s), client 273/13 files (89.42s); both types/builds/format; compiled smoke 347 imports                                                                                                                              |
+| Final style/assets/hygiene                  | PASS: computed-font/style final, frozen assets/import/journal guards, authored-document formatting and corrected local hygiene; final closure below                                                                                                         |
+
+- Final aggregate log: `.stage01/plan02-a04-stage01-check-final.log`, exit 0. Guarded source imports: `import-source-corrected.log`, 347 imports, exit 0. Historical 648/180 counts remain historical; current client count is 273.
+- Final acceptance-only helper formatting PASS. Latest browser-helper typecheck PASS; opt-in Playwright list PASS (two tests/one file), without running the live suite. A test-only CJS `import.meta` resolution error at initial listing was corrected to `createRequire(resolve("package.json"))`; initial failures retained.
+- A final pre-dispatch generation check after awaited query cancellation prevents a retired session from sending a mutation; its deterministic regression passes. Journal dispatch requires one typed HTTP operation, positive input/cost reservations and full 8192 output tokens for generation. Final synthetic guard checks PASS.
+- Raw logs/artifacts under ignored `.stage01/plan02-a04-stage01-*`: focused-initial/corrected, build-initial, check-initial/final, import-source-initial/corrected, qualification/corrected, assets, style JSON/log and frozen-fixture report.
+- Eight exact frozen fixtures passed real local PDF/TXT extraction, required/absent text, physical/null-page provenance and pinned offline tokenizer sizing; each produces one chunk. Local token counts: 18,24,21,20,9,16,12,10. No provider sizing/embedding/generation occurred.
+- Guard checks PASS: import without network/listeners, fresh approval validation, exclusive new journal, intent before write boundary, durable reservation before dispatch, exhaustion prevents dispatch, failed/unknown reservation is not refunded. These are synthetic local guard tests, not live approval.
+
+### Independent A04 Acceptance Matrix
+
+| Criterion | Independent Local Evidence                                                                                                               | Local | Runtime / Full    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
+| A04.01    | Project/File schema and operation tests, complete/member/root separation, multipart/response identity/error contracts                    | PASS  | NOT RUN / NOT RUN |
+| A04.02    | Fresh/scoped query keys, mutation invalidation, old-read epoch, session/remount and stale callback/error tests                           | PASS  | NOT RUN / NOT RUN |
+| A04.03    | Fresh snapshot-before-POST, exact pair/MIME, S8/S12, Unicode/serialization, malformed stream/EOF/cancel and safe renderer                | PASS  | NOT RUN / NOT RUN |
+| A04.04    | Replacement confirm/cancel/duplicate/pending/failure/refetch, stable identity and old-state retirement                                   | PASS  | NOT RUN / NOT RUN |
+| A04.05    | Actual component project forms/workspace/details/member listing/actions/navigation and independent pagination/capacity                   | PASS  | NOT RUN / NOT RUN |
+| A04.06    | Shared Ask/cards/sources, safe unavailable/error states, auth navigation, local computed Poppins/dark/responsive/focus/contrast controls | PASS  | NOT RUN / NOT RUN |
+| A04.07    | Final aggregate/imports, fixture/helper guards, documentation reconciliation/hygiene and proposed runtime campaign                       | PASS  | NOT RUN / NOT RUN |
+
+### Documentation Edit-Or-No-Op Ledger
+
+| Surface                                                  | Treatment / Reviewed Boundary                                                                                                     |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Root AGENTS                                              | EDIT current A04 authority/design/both stages/A05; A03 and PLAN01 Stage03 headers historical                                      |
+| Client AGENTS                                            | EDIT actual routes/DTOs/cache/retirement/D14/S12/fonts/local-vs-runtime boundary; old consumer/packaging evidence retained        |
+| Server AGENTS                                            | EDIT current integration/no-production-change/native gate; old backend verification retained                                      |
+| RAG skill                                                | EDIT client consistency/Unicode/S12/EOF/retirement contract only; protected-path write required scoped escalation                 |
+| PLAN02                                                   | EDIT current roadmap/D09/D14/P07/Checkpoint05; retain explicitly labeled original A04/A05 specifications/tables                   |
+| A04 amendment                                            | Original owner requirements/NOT RUN matrix preserved; append actual local report/STOP only                                        |
+| CONTEXT / MANUAL                                         | EDIT this dated evidence, failures/corrections, reproduction and proposed campaign                                                |
+| A01–A03                                                  | Narrow dated successor-policy clarification; preserve original source requirements and all acceptance/evidence                    |
+| PLAN01 plan/amendments/CONTEXT/MANUAL                    | NO-OP: historical native/container/optional02B evidence remains valid; current PLAN02 policy clearly supersedes future references |
+| server production / earlier acceptance helpers           | NO-OP, verified diff; backend contracts and closed ledgers untouched                                                              |
+| Original browser suites                                  | NO-OP: preserve historical controlled/native/packaged tests/results; new opt-in A04 journey is separate                           |
+| Compose / Dockerfiles / manifests / locks / env / README | NO-OP; no startup/package/dependency/private-config changes; README absent                                                        |
+
+### Proposed Stage 02 Campaign And Outstanding Boundary
+
+- Full exact proposal: [MANUAL](MANUAL.md#a04-stage-02-proposed-native-campaign--not-run). B01–B16 and all twelve frozen semantic cases remain NOT RUN.
+- Proposed native localhost client3000/server8080 and existing historical MongoDB27017/Qdrant6333, database/collection `scope`; actual targets, Docker context/identities/states/listeners/indexes/private fingerprints require separately permitted discovery before GO.
+- Proposed hard caps: twelve generations,98304 output tokens including thinking,1000000 aggregate input tokens,132 paid HTTP attempts,USD5 conservative reservations. Fresh pricing/account/privacy/actual target confirmation and explicit approval are mandatory; old A03 budget is exhausted.
+- Prepared browser journey covers real core upload/project/member/Ask/replacement semantics and missing/style checks when explicitly enabled. It is not a completed runtime coordinator or evidence for controlled fault/store/cleanup/semantic observations. Stage02 connects the tested journal guards to fresh write/provider observers, implements the reviewed fault controls and correlates every browser operation before live dispatch.
+- No automatic paid reruns or prompt/ranking/model changes. A semantic failure stops paid work and preserves raw events, source/context/usage and diagnosis; any fresh budget/material repair requires review.
+- Final local status: FINISHED / IMPLEMENTED & VERIFIED within the deterministic/local boundary, seven independent local PASS. A01–A03/P01–P06 and PLAN01 retain independent historical verification; affected deterministic regressions PASS. P07 full/P08–P10 NOT RUN; PLAN02 NOT YET BUILT.
+
+### Final Stage 01 Closure And Stop
+
+- Final style report `.stage01/plan02-a04-stage01-style.json`: actual local four-weight font loading, dark computed palette, 390/1280 widths, no overflow, keyboard skip/focus and shared composer checks PASS. Measured contrast: foreground 18.968, muted/ready 7.107, focus 5.999, error 9.341. Synthetic markup/built CSS is not integrated runtime acceptance.
+- Final asset guard log `.stage01/plan02-a04-stage01-assets-final.log`: pinned upstream font/license checksums, eight fixtures/twelve questions, no-network/listener imports and pre-write/pre-dispatch/no-refund journal controls PASS. Offline extraction/tokenizer report is `.stage01/plan02-a04-stage01-fixtures.json`.
+- File-by-file final change dispositions/checksums and reviewed no-op paths are in `.stage01/plan02-a04-stage01-inventory.json`; 78 authored paths / 11 Markdown documents. Final branch/HEAD remain `plan-02` / `27fb83619f7bc09df87b84d28fc25b2fb251e7dc`; zero staged paths. Production server, dependencies/locks, environment templates, Compose/Dockerfiles, original browser suites, PLAN01 and prior acceptance helpers are unchanged; README absent.
+- Final documentation hygiene PASS: 78 authored paths / 11 Markdown files, 201 relative links / 60 anchors, zero new problems; UTF-8/LF/no BOM/EOF/trailing whitespace, fences, relative links and anchors checked. Final formatter first identified the protected RAG skill; scoped formatting corrected it and its check passed. The initial final-format log is retained; corrected final formatting is recorded separately. Exact upstream font/license bytes are preserved, including original OFL whitespace. Three existing links to two ignored A03 artifacts are absent in this checkout; they are verified historical HEAD links, explicitly reported rather than invented or removed. No current A04 result depends on them. Initial parser false failures on baseline CRLF headings were retained and corrected in the audit; final authored documents have LF bytes.
+- Final helper and documentation checks plus `git diff --check` are recorded under `.stage01/plan02-a04-stage01-*-final.log`. No production source changed after the passing aggregate; later changes were acceptance-only helpers and documentation, verified by their targeted checks. No integrated browser, actual native service/store/provider, persistence, semantic or cleanup/restoration claim is made.
+
+```text
+Amendment 04 Stage 01: FINISHED
+Stage 01: IMPLEMENTED & VERIFIED — deterministic/local scope only
+Stage acceptance: A04.01–A04.07 local 7/7 PASS; runtime/full NOT RUN
+Functional MVP UI: IMPLEMENTED, UNVERIFIED
+Amendment 04: IMPLEMENTED, UNVERIFIED
+Stage 02: NOT RUN — separate native-runtime approval required
+Amendments 01–03: independently IMPLEMENTED & VERIFIED; affected deterministic regressions PASS
+P01–P06: inherited PASS independently; affected deterministic regressions PASS
+P07 full acceptance: NOT RUN
+P08–P10: NOT RUN
+PLAN 01: IMPLEMENTED & VERIFIED — historical boundary
+PLAN 02: NOT YET BUILT
+Application-wide polish: DEFERRED TO A05 — planned, not implemented
+Docker CLI / live datastore / Gemini / native app service / Git mutations: NONE
+Checkpoint 05: NOT REACHED — Stage 02 acceptance outstanding
+Next authorized action: NONE — STOP
+Awaiting owner review and explicit Stage 02 target/budget/fault/cleanup/restoration authorization.
+```
+
+## A04 Stage 02 — 2026-12-13
+
+### Owner Approval And Preparation
+
+- Owner explicitly approved the proposed native Stage 02 campaign, then approved implementation after confirming that no fresh application containers are created and Playwright/Chrome is used. This supersedes the completed Stage 01 STOP for this bounded campaign only.
+- Fresh campaign ceiling: USD5, twelve generations,132 provider HTTP attempts,1,000,000 reserved input tokens and98,304 output tokens including thinking; document count/embed16/32, query count/embed12/36, context count24, paid chunks16. Existing owner-attested Paid Standard settings and synthetic content only; current official published rates rechecked before execution. Prior A03 authorization is not reused.
+- Context percentage is not exposed by available tools. Owner selected “Continue; I’ll monitor the UI and tell you when to stop.” No invented percentage or automatic threshold guarantee.
+- Branch/HEAD remain plan-02 /27fb83619f7bc09df87b84d28fc25b2fb251e7dc. Owner-approved frontend whitespace/Prettier cleanup is preserved. Stage 01 historical results remain unchanged; Stage 02 checks assess the current tree.
+- Read-only Docker discovery: desktop-linux; original MongoDB f6c9d9451251, Qdrant604e490e70ba, server9ae6313bc326, clienta92996dec886 all stopped. No3000/8080/27017/6333 listeners. Sanitized baseline: ignored .stage01/plan02-a04-stage02-infrastructure-before.json, four existing volumes, existing network and available images.
+- Initial infrastructure helper incorrectly assumed every retained container image reference was inspectable. The two old stopped application references are absent from image storage while latest tags remain available, consistent with the reviewed retained-reference distinction. Corrected the read-only helper to record unavailable references explicitly; no pull/build/recreation or application-container startup.
+- New acceptance-only A04 worker/coordinator and guarded-import checker preserve historical A01–A03 scripts. Browser cases now include write/provider IPC, source/fixture correlation, zero-paid controls, frozen paid journey, persistence and normal deletion. Production server source and public contracts remain unchanged.
+- A04 coordinator imports, explicit-live refusal and worker IPC refusal PASS with network/listener/process calls forbidden. Client production build/typecheck PASS. Initial aggregate server648/31 PASS (180.94s), compiled347 PASS, then new coordinator formatting failed; corrected using the server-local formatter. Final aggregate is still pending. A doubled formatter path failed before writing, then corrected.
+- Preparation currently IN PROGRESS. No runtime/provider/semantic PASS is claimed. Actual commands, native identities, B01–B16 outcomes, full acceptance and cleanup/restoration will be appended after observation.
+
+### Native Controls And Retained Corrections
+
+- Existing datastore preflight PASS: MongoDB8.0.34, Qdrant1.20.2, database/collection scope, expected indexes and no unrelated processing/recovery hazard. Normal initializer used; no setup/migration. Native Express PID31108 and production-build Next.js PID14716 initially listened only on loopback8080/3000. Original application containers stayed stopped.
+- Zero-paid browser controls PASS (19.5s test;23.9s runner): actual authentication/project CRUD, pagination and all-state20 capacity, destructive replacement failure/retry, observed-settled lost response, cancellation/navigation/logout, frozen map and S12/malformed/Unicode/EOF controls. Intercepted metadata/rare streams are controlled evidence, not live semantic evidence.
+- Supplemental retirement PASS (4.1s test;12.6s runner): revision refresh retired the held native exchange, browser request failure and native provider abort observed; newly visible member did not expand captured citations. Exact existing fixture reused, then normal deletion; paid requests remained0.
+- Retained harness failures: initial grep matched no test; Playwright CJS transformation rejected coordinator import.meta before fixtures; default sandbox denied named-pipe access. Corrected grep and browser-only native net bridge; scoped elevated execution used. No production changes.
+- Supplemental initially hung in Playwright response.finished after actual client cancellation. Stopped only identified acceptance worker14688 and isolated Chrome28444. Replaced that unbounded wait with bounded requestfailed/provider-abort assertions; retained failed log and exact fixture ownership.
+- First paid journey completed four actual uploads/eight HTTP requests, all200 and settled, then cumulative hard navigations hit unchanged session refresh60/15min before Q01. No generation/semantic case ran. Natural window reset observed (unauthenticated401, remaining59); no limit change or worker restart. Reviewed continuation requires exactly eight requests, zero semantic results and four recorded uploads; reuses successful uploads without replay, retaining original ceilings.
+- Aggregate continuation after corrected helper typing: client build/typecheck,273 tests/13 files, format PASS; server648/31, compiled347/import/build/format PASS from preceding aggregate; source imports347 PASS separately. Final aggregate remains pending until native services stop. Browser-helper typecheck PASS after each scoped correction.
+- Installed Chrome158.0.8127.108 verified. Fresh isolated MCP browser context confirmed actual narrow login dark/Poppins/no-overflow; screenshot retained under campaign prefix. Existing MCP page/cookies were not reused. Context monitoring remains owner-operated.
+
+### Live Browser And Semantic Evidence
+
+- Main campaign:20261213-native-01, ignored .stage01/plan02-a04-stage02-20261213-native-01.json/.jsonl. Private pipe secret/synthetic credentials are separate .private.json and must not be published. Production source/build/fixture/helper SHA-256 identities, canonical IDs/revisions/points and observed requests are retained in sanitized artifacts.
+- Actual Windows Node26.9.0/npm12.2.3 exception; native compiled Express and production-build Next.js, Chrome158.0.8127.108. MongoDB8.0.34/Qdrant1.20.2 on exact original loopback stores. No dependency, production server, schema, retrieval, authentication or lifecycle change.
+- Corrected paid continuation PASS:58.8s test,1.1min runner. Four completed ingestions were reused; only four remaining payloads and twelve unrun questions dispatched. No semantic answer or successful ingestion was replayed.
+- Independent agent source-entailment review, separate from browser keyword checks:9 grounded answers and3 correct abstentions PASS. Offline corroboration verifies exact cited chunk/file/revision/pages/excerpts, actual selected generation context, terminal sequence, identical filters on dense/BM25/fusion and FileK8/ProjectK12. Detailed questions, answers, selected sources, ranks, filters and latencies: campaign-semantic-review.json.
+- Q07 Playwright response.text diagnostic decoded the en dash as mojibake; actual native ServerResponse.write frames and rendered browser text both preserve U+2013. Original diagnostic retained; review uses authoritative native frames, without a paid replay. This is an evidence-decoding limitation, not an observed client Unicode defect.
+
+| Case | Actual Independent Review                                                                   | Result |
+| ---- | ------------------------------------------------------------------------------------------- | ------ |
+| Q01  | PDF page1: escalated acknowledgement within4 hours                                          | PASS   |
+| Q02  | Original standalone TXT:09:00–17:00 UTC, null pages                                         | PASS   |
+| Q03  | Original Project:25 leave days from PDF plus March31 from sibling TXT, two citations        | PASS   |
+| Q04  | Individual original member PDF:25 leave days                                                | PASS   |
+| Q05  | Current Project:30 days from replacement TXT plus unchanged March31 sibling; old25 excluded | PASS   |
+| Q06  | Individual current member TXT:30 days, null pages                                           | PASS   |
+| Q07  | Replacement standalone PDF page1:10:00–18:00 UTC, old hours excluded                        | PASS   |
+| Q08  | Retired member identifier absent from current evidence; no citations, abstained             | PASS   |
+| Q09  | Retired standalone identifier absent from replacement; no citations, abstained              | PASS   |
+| Q10  | Sibling project's own SIBLING-953 positive control                                          | PASS   |
+| Q11  | U2 foreign project's own FOREIGN-164 positive control                                       | PASS   |
+| Q12  | P1 scope/context excludes both sibling/foreign codes; no citations, abstained               | PASS   |
+
+- Both actual format-direction replacements preserved canonical ID/owner/project/name/description/createdAt. Exact old-revision and all-file counts were0 after settled deletion and before canonical rotation; new revisions activated through unchanged ingestion. Current MIME drives cards/pages despite retained original filename extensions.
+- Observed first delta2585–4308ms; complete3175–4685ms from actual Ask POST. Actual provider serviceTier standard. Main64/132 HTTP attempts:8 document count,8 document embedding,12 query count,12 query embedding,12 context count,12 generations;8/16 chunks. All64 have settled provider results.
+- Reservations:218560/1000000 input,98304/98304 output including thinking,USD1.065120/5. No reservation refund/reuse. Observed generation6544 input+191 visible output+1606 thinking=8341 tokens; actual embedding count responses284 input tokens. Published-rate inference estimateUSD0.01168935 is not invoice verification; full conservative reservations remain authoritative.
+
+| Journey | Actual Boundary / Observation                                                                                                                                                                 | Runtime |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| B01     | Actual register/login/failure/deep-link/session reload/logout; controlled retirement races                                                                                                    | PASS    |
+| B02     | Actual standalone PDF/TXT upload, statuses, root-only list, File Ask and trusted provenance                                                                                                   | PASS    |
+| B03     | Actual project create/edit/duplicate names, independent root/project pagination                                                                                                               | PASS    |
+| B04     | Actual direct member uploads and complete member cards; controlled all-state20 seed                                                                                                           | PASS    |
+| B05     | Actual Project synthesis and multi-file citations                                                                                                                                             | PASS    |
+| B06     | Actual individual member File Ask before/after replacement                                                                                                                                    | PASS    |
+| B07     | Actual member PDF→TXT stable identity, old absence/current Project and File evidence                                                                                                          | PASS    |
+| B08     | Actual standalone TXT→PDF stable identity, old absence/current answer                                                                                                                         | PASS    |
+| B09     | Actual invalid-media refusal, synthetic post-cleanup parse failure/explicit retry and observed-settled response loss; no automatic replay                                                     | PASS    |
+| B10     | Controlled provider holds with actual native cancellation/navigation/logout; revision retirement and observed-member non-expansion                                                            | PASS    |
+| B11     | Controlled20 all-state canonical children, disabled upload/delete and actual server409; exact seed removal                                                                                    | PASS    |
+| B12     | Actual normal six-file deletion followed by three empty-project deletions; exact all-revision cleanup                                                                                         | PASS    |
+| B13     | Actual foreign project/file unavailable, two-account retirement, sibling/foreign positive controls and P1 isolation; focused authenticated-missing supplement recorded below                  | PASS    |
+| B14     | Controlled ProjectS12 success, FileS9+ refusal, truncated/extra-EOF/wrong-revision/oversized-Unicode fail closed                                                                              | PASS    |
+| B15     | Actual one native/store restart at six ready files, same six canonical rows/three projects/six current768-dimensional points; actual session/reload                                           | PASS    |
+| B16     | Actual390/1280 dark/Poppins four weights/no horizontal overflow; keyboard skip/dialog/Escape/focus restoration; source inspection and held fresh-GET gate; narrow navigation supplement below | PASS    |
+
+### Persistence, Cleanup And Restoration
+
+- At six ready, recovery-safe current files, switched provider mode controlled and awaited owned native stops. Express31108 exited0; Next14716 termination observed. Stopped/started only original MongoDB/Qdrant once; old application containers remained stopped.
+- Same production source/build identity checked by coordinator before resume. Express6288 and Next22268 became ready through normal initialization. Canonical file/project rows deep-equal before restart; exact six physical current points and768-dimensional vectors present, obsolete/controlled points absent. Browser persistence PASS:2.8s test/6.0s runner.
+- Actual visual/fresh-snapshot supplement PASS:2.0s test/6.3s runner. Held actual complete member GET prevented any Ask POST until fulfillment; one question-only POST followed. Controlled source stream is accessibility/transport evidence only. Screenshot inspection confirms functional neutral-black/Poppins workspace and shared Ask. Broader visual polish remains A05.
+- Normal browser cleanup PASS:5.1s test/8.1s runner; all six paid current files and three empty projects removed normally. Coordinator then settled usage readers, stopped native processes, checked markers and deleted only exact ledgered remaining synthetic identities.
+- Main cleanup COMPLETE at17:58:09UTC:34 files,39 revisions,12 point IDs,11 projects,14 sessions and3 users ledgered and individually absent. These include earlier controlled/corrected fixtures. No unknown remote write or recovery marker was cleared from a count. Express6288 exit0 and Next22268 termination observed; bridge/coordinator exited0.
+- Unrelated typed canonical/index, vector/payload/config/index and private fingerprints compare PASS. Restored original all-stopped state; exact infrastructure-before/after compare PASS for original four containers, available images/retained unavailable references, network and four volumes. Ports3000/8080/27017/6333 absent.
+- Evidence audit identified direct authenticated-missing and narrow card/source-navigation gaps; a separate same-authorization zero-paid supplement closes only these. Every paid category/input/output/chunk/USD ceiling is0 and enablePaid refuses. It does not renew the spent twelve-generation allowance or replay semantic cases. Final source/build checks and supplemental outcomes follow below.
+
+### Final Coverage, Regression And Documentation
+
+- Coverage supplement20261213-coverage-01: all eleven provider/token/chunk/cost ceilings0; enablePaid refusal directly verified. Actual browser PASS5.5s test/10.3s runner, zero provider requests. Authenticated missing Project Details/Project Ask/File pages safely unavailable, actual valid-ID missing GETs404 and zero unauthorized AI/vector query. Actual390px document-card click navigated to canonical File route; Ctrl+Enter submitted, source inspection focused/opened summary and scrolled it into viewport; composer remained clickable.
+- Supplement used same checked production source, a fresh exclusive zero-paid journal and one controlled TXT fixture. Native Express15784 exited0, Next36060 termination observed, coordinator exited0. Exact one file/revision/point/project/session/user absent; cleanup COMPLETE18:09:09UTC and unrelated preservation PASS. Restored existing stores stopped again; fresh coverage-infrastructure-after matches original infrastructure-before, all four listeners absent.
+- Main runtime source/build SHA differs from supplement only because final offline Next build regenerated build artifacts/BUILD_ID; production source/font bytes remained unchanged. Final source comparison/inventory below records exact identities. No build overlapped any native writer.
+- Final root npm run check PASS exit0: server648 tests/31 files186.21s; client273 tests/13 files88.84s; server/client typechecks/builds,347 compiled imports and both formatting checks PASS. Final guarded source import347 PASS; no network/listener activity.
+- Latest browser-helper typecheck PASS after coverage additions. Final coordinator/explicit-live/IPC guard, frozen fixture/journal guard, eight actual offline parser/token/provenance qualifications and controlled font/contrast/responsive check PASS. Browser cases are explicit-live gated and default listing only; no service/provider dispatch from ordinary import.
+- Retained final command mistakes: bare qualifier lacked tsx aliases; documented tsx invocation then encountered sandbox userInfo ENOMEM before imports, scoped elevated offline invocation PASS. A doubled server-relative write path and malformed code-wrapper construction failed before writing/dispatch; corrected with exact patch/path. No dependency or application changes.
+- Optional MCP authenticated screenshot extension was unavailable because its VM exposed neither require nor dynamic import. CLI Chrome completed the actual screenshots/interactions; earlier isolated MCP native login observation remains. No credentials were printed.
+
+| File / Boundary                                                        | Stage 02 Disposition                                                                      | Review                                                                                                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| server/scripts/acceptancePlan02A04Worker.mjs                           | ADD acceptance-only controlled/native/write/provider observer                             | No production fault endpoint or backend source change; dispatch intent/reservation before actual effect   |
+| server/scripts/acceptancePlan02A04Stage02.mjs                          | ADD coordinator/ownership/preservation/native/IPC/budget/cleanup; strict zero-paid option | Import-safe, explicit-live, no paid enabling in supplement, same production identity before starts        |
+| server/scripts/checkPlan02A04Stage02.mjs                               | ADD deterministic guarded-import/opt-in/IPC checks                                        | Network/listener/process primitives forbidden                                                             |
+| client/browser/projectMvp.spec.ts                                      | EDIT prepared Stage01 asset into seven opt-in runtime tests                               | Controlled vs actual evidence labeled; no semantic replay; current DTOs, request bodies and safe failures |
+| Root/server/client AGENTS and RAG skill                                | EDIT current Checkpoint05 native verification/exhausted authority                         | Technical contracts and historical evidence retained                                                      |
+| PLAN_02.md and A04 amendment                                           | EDIT current independent full matrix/P07 and appended observed completion                 | Initial NOT RUN tables/Stage01 evidence preserved; A05/PLAN02 status remains incomplete                   |
+| CONTEXT.md and MANUAL.md                                               | EDIT actual approvals/commands/failures/corrections/evidence/reproduction                 | Sanitized artifact identities, budgets, semantic review and cleanup/restoration                           |
+| client/src and server/src                                              | PROVED NO-OP during Stage02; compare frozen SHA-256                                       | Stage01 full MVP and owner-approved whitespace retained; verified backend unchanged                       |
+| Existing A04 fixture/guard/style helpers and font assets               | PROVED NO-OP                                                                              | Requalified unchanged eight-fixture corpus/local fonts; no semantic-dataset tuning                        |
+| A01–A03 scripts/tests/amendment evidence and PLAN01                    | PROVED NO-OP during Stage02                                                               | Independent historical verification preserved; Stage01 clarification appendices retained                  |
+| Compose/Dockerfiles/env examples/private configuration/manifests/locks | PROVED NO-OP                                                                              | No dependency/configuration/packaging change                                                              |
+| README/Git staging/commits/branch                                      | ABSENT / NONE                                                                             | Remain plan-02 at27fb83619f7bc09df87b84d28fc25b2fb251e7dc; no Git mutation                                |
+
+### Independent A04 Full Acceptance And Checkpoint 05
+
+| Criterion | Independent Runtime Evidence                                                                                                                                                                     | Local | Runtime | Full |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | ------- | ---- |
+| A04.01    | Actual authenticated strict project/file DTOs, root/member multipart and complete membership; real safe invalid/foreign/missing/capacity failures                                                | PASS  | PASS    | PASS |
+| A04.02    | Actual navigation/reload, independent pagination, account switch/foreign refusal, deletion shrink and controlled cancellation/revision/member-map retirement                                     | PASS  | PASS    | PASS |
+| A04.03    | Held actual fresh-member GET before question-only POST; twelve actual scoped answers/source review, exact selected pairs/filters and controlled S12/EOF/Unicode/race failures                    | PASS  | PASS    | PASS |
+| A04.04    | Actual both-direction replacements, stable canonical metadata, confirmed old/all-file absence before rotation; destructive failure/retry/observed-settled lost response and current-only answers | PASS  | PASS    | PASS |
+| A04.05    | Actual project/standalone routes, CRUD/metadata/upload/Ask/delete, complete20 controlled all-state members, true stores/session/revision/vector persistence                                      | PASS  | PASS    | PASS |
+| A04.06    | Actual neutral-black/Poppins loading, shared Ask/cards, desktop/narrow/keyboard/dialog/skip/source focus/scroll/composer/stop/errors and account safety                                          | PASS  | PASS    | PASS |
+| A04.07    | Final aggregate/import/assets/guards, unchanged corpus/source, bounded64 paid requests/independent9+3 review, exact main/supplement cleanup and original preservation/restoration                | PASS  | PASS    | PASS |
+
+- A01–A03 remain independently IMPLEMENTED & VERIFIED; P01–P06 inherited PASS and affected deterministic/native browser regressions PASS. This campaign does not replace historical backend fault matrices.
+- P07 PASS through all seven full A04 rows. P08–P10 NOT RUN; A05 packaging/startup/submission and application-wide polish remain planned, unimplemented and unauthorized. PLAN01 retains historical verified boundary; PLAN02 NOT YET BUILT.
+- Known limits: native Windows/Node26 evidence does not prove final Linux/Node24 images. Hidden recovery eligibility remains server-only; concurrent snapshot changes fail safely rather than provide distributed atomicity. Prior disclosures cannot be retracted. Rare intercepted/control streams prove client handling, not model quality. API token estimate is not a provider invoice.
+- Final local inventory records every authored file SHA/disposition, no-op boundaries, branch/HEAD and documentation links/anchors/LF/BOM/trailing-whitespace/EOF/diff checks. Original upstream font license/metadata whitespace is checksum-preserved; historical unavailable ignored A03 evidence links are explicitly retained, not manufactured.
+
+```text
+Amendment 04 Stage 02: FINISHED
+Stage acceptance: 7/7 independent local/runtime/full PASS
+Amendment 04 full acceptance: 7/7 PASS
+Amendment 04: IMPLEMENTED & VERIFIED — native functional boundary
+Functional MVP UI: IMPLEMENTED & VERIFIED
+Amendments 01–03: independently IMPLEMENTED & VERIFIED; affected regressions PASS
+P01–P06: inherited PASS independently; affected regressions PASS
+P07: PASS
+P08–P10: NOT RUN
+PLAN 01: IMPLEMENTED & VERIFIED — historical boundary
+PLAN 02: NOT YET BUILT
+Application-wide polish: DEFERRED TO A05 — planned, unimplemented
+Fixture cleanup / unrelated preservation / runtime restoration: PASS / PASS / PASS
+Application image builds/recreation: NONE
+Git mutations: NONE
+Checkpoint 05: REACHED
+Next authorized action: NONE — STOP
+Awaiting owner review, separate commit authorization and explicit A05 approval.
+```
+
+### Final Artifact Label Correction
+
+- Final-summary audit detected productionSourceFiles0, despite452 captured runtime entries: coordinator root URL retained a trailing separator, and slice(root.length+1) dropped the first path character (lient/erver). Actual SHA-256 contents/full runtime equality guards were intact; only labels were malformed.
+- Preserved original runtime ledgers and initial final-summary-initial-label-error.json. Corrected helper labels with path.relative and added import-safe nonempty/server/client identity assertions. Offline review canonicalizes only the known historical prefixes and now checks203 actual production source/font files against both runtime snapshots and current bytes; all PASS.
+- Exact production-source digest:0120a21fd34f6f538672a514b3111971a06ad727bc349c49e8b1e638bdbb8036. Corrected final-summary.json retains main/supplement original full fingerprint digests, cleanup/acceptance and STOP. No runtime/paid replay or production source change. Final targeted helper guard/asset/format checks PASS after this acceptance-only correction; completed aggregate remains applicable.
+
+### Final Hygiene And Frozen Inventory
+
+- Final authored-tree audit PASS:91 authored files,11 Markdown documents,208 valid relative links and67 anchors; no LF/BOM/trailing-whitespace/EOF/fence/diff problem. Three references to two unavailable ignored A03 artifacts already existed in HEAD and remain explicitly preserved.
+- Final inventory: .stage01/plan02-a04-stage02-inventory.json; final independent source/acceptance/cleanup summary: .stage01/plan02-a04-stage02-final-summary.json. Every no-op boundary and original branch/HEAD checked. Git diff --check PASS; Git emits only the existing automatic LF→CRLF advisory, while authored bytes remain LF.
+- Final all-four-stopped infrastructure comparison and absent3000/8080/27017/6333 listeners PASS. No new application image/container, README, successor or Git mutation. Checkpoint05 STOP remains in force.

@@ -1,6 +1,7 @@
 import { protocolError } from "@errors/ClientError";
 
 export const MAX_FRAME_BYTES = 4 * 1024 * 1024;
+
 export const MAX_STREAM_BYTES = 8 * 1024 * 1024;
 
 export interface SseFrame {
@@ -11,9 +12,11 @@ export interface SseFrame {
 /** Pure framing: line endings, multiline data and comments survive chunk splits. */
 export const createSseParser = (onFrame: (frame: SseFrame) => void) => {
   let event = "";
+
   let pending = "";
 
   let frameBytes = 0;
+
   let data: string[] = [];
 
   const encoder = new TextEncoder();
@@ -36,6 +39,7 @@ export const createSseParser = (onFrame: (frame: SseFrame) => void) => {
       data = [];
       event = "";
       frameBytes = 0;
+
       return;
     }
 
@@ -44,7 +48,9 @@ export const createSseParser = (onFrame: (frame: SseFrame) => void) => {
     }
 
     const colon = value.indexOf(":");
+
     const name = colon < 0 ? value : value.slice(0, colon);
+
     const content = colon < 0 ? "" : value.slice(colon + 1).replace(/^ /, "");
 
     if (name === "event") {
@@ -75,6 +81,7 @@ export const createSseParser = (onFrame: (frame: SseFrame) => void) => {
 
       const width =
         pending[index] === "\r" && pending[index + 1] === "\n" ? 2 : 1;
+
       const value = pending.slice(0, index);
 
       pending = pending.slice(index + width);

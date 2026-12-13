@@ -438,3 +438,185 @@ git diff --check
 - Retained evidence prefix .stage01/plan02-a03-stage02-: main20261213 ledger, infrastructure-before/after, source-identity initial/final/continuation, semantic-review and retained initial summary, check/import/helper/prepaid/continuation logs, failed controls and corrected reruns, paid and paid-remaining logs. No credentials/tokens/private source text are printed.
 - Final checks: full aggregate648 server/180 client PASS,347 compiled/source imports PASS; final acceptance-helper syntax/guard/format and eight-document link/LF/diff reconciliation recorded in CONTEXT. No duplicate full suite after acceptance-only observer/doc edits because production source/build stayed byte-identical.
 - A03 independently IMPLEMENTED & VERIFIED, Checkpoint 04 reached. A01/A02 and PLAN 01 retain verification; PLAN 02 remains NOT YET BUILT. Optional UI refinement DEFERRED. STOP: owner review, separate Git commit permission and explicit A04 Stage 01 authorization required; no successor/README/application images are authorized.
+
+## A04 Stage 01 Local Reproduction
+
+### Boundary And Prerequisites
+
+- A04 [approved specification](AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) owns both stages. Stage 01 implements the complete functional UI; these commands do not authorize any native application service, Docker CLI, live datastore/provider or Git mutation.
+- Use existing installed dependencies, qualified tokenizer and local Poppins assets. No install/upgrade/setup command is required. Actual host: Windows Node26.9.0/npm12.2.3 under the existing exception; final Linux Node24 compatibility remains A05.
+- Root workspace `/`; project detail `/projects/:id`; Project Ask `/projects/:id/ask`; individual File Details/Ask `/files/:id`. Login/register retain safe exact return destinations.
+- Desktop sidebar has real recent-project links and complete-list access. Root sections paginate independently; project members load in one complete20 GET. Member states count toward capacity, including unavailable records.
+- Replacement permanently deletes old content before new indexing. Confirm explicitly; cancellation before dispatch does nothing. A dispatched request may continue across navigation. Refresh metadata after failure/ambiguity; never assume rollback or automatically replay.
+- Public-ready metadata does not expose recovery eligibility. Each explicit Project Ask freshly obtains complete members, freezes exact descriptors, then sends question-only JSON. A mismatch produces incomplete output and manual refresh/retry guidance.
+- Questions are independent/page-local; no chat/cache persistence. Source names/excerpts remain server-owned. PDF uses physical pages; TXT uses null-page provenance; only validated EOF-complete answers expose trusted sources.
+
+### Deterministic Commands
+
+Run from the repository root with no application services:
+
+```powershell
+npm run check
+npm --prefix server run test:import:source
+node client/node_modules/vitest/vitest.mjs run tests/projectContracts.test.ts tests/projectRag.test.ts tests/projectHooks.test.tsx tests/projectComponents.test.tsx tests/components.test.tsx tests/hooks.test.tsx --root client
+node server/scripts/checkPlan02A04Assets.mjs
+node client/scripts/checkMvpStyles.mjs
+git diff --check
+```
+
+Run offline extraction from `server/`:
+
+```powershell
+node --import tsx scripts/qualifyPlan02A04.mjs
+```
+
+- Root check covers server/client types/tests/builds/format and compiled imports. Source imports and qualification block network/listeners and use synthetic configuration. On the documented Windows `tsx` `uv_os_get_passwd`/ENOMEM failure before imports, preserve the failure and use the same guarded command with applicable sandbox escalation; do not change production code.
+- The isolated style command launches installed Chrome through existing Playwright, serves font requests from emitted local files through interception and uses synthetic markup with actual built CSS. It starts no application or HTTP service. It checks all four weights, auth/form/dialog/Markdown typography, dark tokens,390/1280 widths, overflow, keyboard skip and contrast. Full app accessibility remains Stage02.
+- [Poppins provenance](../../client/src/assets/fonts/poppins/provenance.json) pins Google Fonts commit `fed5da597e27464f90d03bc888ebfd428998aa36`, URLs/checksums/weights. [OFL notice](../../client/src/assets/fonts/poppins/OFL.txt) travels with unmodified TTFs and upstream metadata. Root uses `next/font/local`; no remote/build font download.
+- Observed Stage 01 closure: root aggregate PASS (648 server / 273 client tests), 347 compiled and 347 guarded source imports PASS; fixture/asset/style/helper/documentation checks PASS. Seven local criteria PASS; all runtime/full rows NOT RUN. Reproduction commands do not grant runtime permission.
+- Four new suites cover T01–T10 with real client services/hooks/components over synthetic transport. T11 includes inherited suites and aggregate/import/fixture/helper/docs checks. Failed/corrected results and final matrix are in [CONTEXT](CONTEXT.md#a04-stage-01--2026-12-13).
+- Prepared `client/browser/projectMvp.spec.ts` requires fresh `SCOPE_PLAN02_A04_LIVE=approved`, reviewed campaign JSON, source/fixture/budget approval and active write/provider observers. Do not enable it during Stage01. Original browser suites are unchanged historical assets, not new A04 evidence.
+
+### Frozen Corpus And Semantic Review
+
+- Version `plan02-a04-v1`: [definitions/questions](../../server/scripts/acceptancePlan02A04Fixtures.mjs); original synthetic PDF author reused without editing prior datasets. Offline report: ignored `.stage01/plan02-a04-stage01-fixtures.json`.
+- Exact bytes/text/formats/checksums derive from the versioned definitions. Eight one-chunk documents: standalone support PDF; standalone support TXT; its replacement PDF; project leave PDF; sibling expiry TXT; leave replacement TXT; sibling-project code TXT; foreign-owner code TXT.
+- Required exact facts:4-hour acknowledgement;09:00–17:00 UTC →10:00–18:00 UTC;25 →30 annual leave days; unchanged March31 expiry; old-only ROOT-OLD-731 and LEAVE-OLD-842; excluded positive controls SIBLING-953 and FOREIGN-164.
+- Twelve frozen questions Q01–Q12 cover actual PDF/TXT provenance, pre/post synthesis, individual member support, both replacement format directions, old-only abstention, sibling/foreign positive controls and exclusion. Review all required factual supports, entailment, partial/abstention, isolation and terminal state independently. Valid source membership alone is not grounding.
+
+## A04 Stage 02 Proposed Native Campaign — NOT RUN
+
+- Historical Stage01 proposal retained below; actual separately approved execution and closure are recorded in [Actual Native Reproduction](#a04-stage-02-actual-native-reproduction) and [Checkpoint05 Closure](#a04-checkpoint-05-actual-closure).
+
+### Consolidated Approval Gate
+
+| Boundary              | Exact Proposed Operation / Required Confirmation                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source                | Remain plan-02 at reviewed HEAD plus reviewed Stage01 working tree; hash final source/build/assets and freeze before launch                                                                                 |
+| Client/server         | Native production-build Next.js on localhost3000; compiled Express on localhost8080; normal initialization, one writable server; origin/API/cookie agreement                                                |
+| Browser               | Installed Chrome158.0.8127.108 through Playwright1.66.0; isolated synthetic accounts/contexts; verify actual version at preflight                                                                           |
+| Existing stores       | Historical scope-mongodb-1 at127.0.0.1:27017/database scope and scope-qdrant-1 at127.0.0.1:6333/collection scope; actual context/identity/state/index verification still required                           |
+| Transitions           | If actual stores are stopped, start only those existing store containers under approved context; old app containers stay stopped; no Compose up/build/pull/recreate/new resources                           |
+| Provider              | Existing approved Gemini models, Paid Standard/private-data-appropriate settings reconfirmed; synthetic content only; current prices/account/privacy attested before dispatch                               |
+| Controlled boundaries | Reviewed synthetic fixture writes and acceptance-only observers; no production fault endpoint; real normal happy paths, controlled rare faults/capacity/races/high-source cases labeled separately          |
+| Closure               | Await browser/HTTP/provider/usage readers and every owned process; exact fixture teardown; compare unrelated/config/infrastructure digests; restore observed original disposition, historically all stopped |
+
+- No Docker/live discovery has been done in Stage01. A read-only preflight, if needed to establish actual targets for final approval, requires its own explicit scope. Do not present historical names/identities as current observations.
+- Before writes capture unrelated typed canonical rows/indexes, Qdrant points/vectors/payload/config/index digests, private-file fingerprints without values, container/image/network/four-volume identities and listeners/writers.
+- Stop on unknown/conflicting target, private-data exposure, unrelated processing/quarantine, stale source/build identity, missing index or ownership ambiguity. Any additive setup needs separate exact permission.
+- Fresh path family: `.stage01/plan02-a04-stage02-<approved-run>.jsonl` for append-only approval/intents/reservations/events; separate sanitized semantic/browser/preservation reports with the same run prefix. Refuse existing journals and historical ledgers.
+- [Journal guard](../../server/scripts/acceptancePlan02A04Guard.mjs) is locally tested. Stage02 must attach it to actual user/session/project/file/revision/point write intents and provider dispatch observers before any browser write; a browser JSON “observersReady” flag alone does not establish observer safety.
+- Freeze campaign credentials for synthetic accounts in ignored private artifacts; do not print tokens/passwords. Correlate browser requests, canonical observations and provider reservations by case/fixture IDs. No global fixture deletion.
+
+### Proposed Hard Ceilings
+
+| Resource                            | Hard Maximum      |
+| ----------------------------------- | ----------------- |
+| Document count / embedding attempts | 16 /32            |
+| Query count / embedding attempts    | 12 /36            |
+| Context count / generation attempts | 24 /12            |
+| Aggregate provider HTTP attempts    | 132               |
+| Distinct extracted document chunks  | 16                |
+| Aggregate reserved input tokens     | 1,000,000         |
+| Reserved output including thinking  | 98,304 (=12×8192) |
+| Conservative reserved cost          | USD5.00           |
+
+- Nominal corpus has eight one-chunk ingestion/replacement payloads,12 queries,12 context counts and12 generations. Extra ceiling headroom covers bounded counting and embedding attempts/fault controls, not extra semantic answers or automatic replay.
+- HTTP ceiling equals component maxima16+32+12+36+24+12. Reserve all actual attempts/input/output/thinking/cost durably before dispatch; failed/unknown attempts keep their reservation. Query/document embeddings retain existing at-most-two transient retries; generation/count do not automatically retry.
+- Reconfirm current official model prices and actual service tier before GO; conservatively price count inputs and reserve complete configured generation output including thinking. If actual prices/token counts exceed any proposed ceiling, revise the proposal before approval/dispatch. USD5 is a fresh proposal, not reuse of exhausted A03 permission or invoice verification.
+- App budgets remain upload/replacement310000ms and Ask125000ms. Project pre-snapshot uses inherited GET budget. Review browser per-operation timeouts against these known bounds and actual preflight; do not extend application deadlines or hide a timeout.
+- A genuine semantic failure stops paid work. Retain raw sanitized SSE, actual pairs/ranks/hits/selected context/citations and first-delta/complete latency, dispatch/reservation/usage, diagnosis and all failures. No ranking/prompt/model tuning or successful-case replay. New paid work after failure requires appropriate fresh approval.
+
+### Proposed Journey Order And Evidence Boundaries
+
+| Cases        | Required Campaign Evidence                                                                                                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B01/B13      | Register/login/refresh/deep link/logout/failure visibility; two real synthetic accounts; foreign/missing project/file rejection, session/cache retirement and zero unauthorized dispatch                                                                                 |
+| B02/B03      | Actual standalone PDF/TXT upload and metadata; project create/edit/duplicate names; independent pagination and root/member isolation                                                                                                                                     |
+| B04/B11      | Real direct member uploads and complete list; settled synthetic raw records exercise all-state20/capacity without20 paid uploads; stale nonempty delete rejected with unchanged children                                                                                 |
+| B05/B06      | Q01–Q04 through actual browser/API/stores/provider; PDF physical/TXT null provenance; Project synthesis and individual one-file support                                                                                                                                  |
+| B07/B08      | Same canonical identities, both format-direction replacements, exact old-point absence and guarded revisions; Q05–Q09 current facts/old-only abstention; no obsolete local sources                                                                                       |
+| B09          | Pre-destructive invalid-media controls; one approved synthetic post-cleanup parse failure and explicit eligible retry; one observed-settled response-loss control reconciled by GET, never repeat a successful replacement                                               |
+| B10/B14      | Controlled native/stream failures, cancel/navigation/account/remount races, captured-member mutation, non-expansion, high S9–S12 Project/File rejection, malformed/Unicode/EOF; zero-paid provider controls where necessary, no semantic-quality claim from interception |
+| B13 semantic | Q10 sibling and Q11 foreign positive controls, then Q12 P1 exclusion; evaluate actual retrieval pairs/context and abstention                                                                                                                                             |
+| B15          | Approved native app/store restart once at bounded ready fixture state; same canonical membership/revision/index persistence and session/data reload; no unrelated recovery mutation                                                                                      |
+| B12          | Normal browser file deletion then empty project deletion; correct parent/root navigation, list shrink, all-revision vector absence                                                                                                                                       |
+| B16          | Actual desktop/narrow app across auth/workspace/actions/Ask, keyboard/focus/scroll/composer/stop/sources, dark/Poppins local loading and safe errors                                                                                                                     |
+
+- Normal paid paths must be actual end-to-end. Controlled interception is limited to rare UI/transport/capacity/fault/race/high-source behavior; it cannot prove real authentication, mutation, write settlement, retrieval or grounding.
+- Freeze exact controls and coordinator/source hashes at the Stage02 review. Use named bounded event waits, no fixed sleeps or unsafe delayed unknown writes. The prepared browser spec is a core journey asset; remaining coordinator/observer/control wiring must be reviewed before GO, not treated as already executed.
+- Persistence controls occur before teardown, when all fixture operations are settled. Native restart must not run unrelated recovery without review.
+
+### Exact Cleanup, Preservation And Stop
+
+1. Await every campaign-owned browser/native request, provider call, usage reader and write observer; preserve ownership of unresolved writes. Zero count cannot clear a recovery marker or prove a remote write settled.
+2. Prefer normal authenticated browser/API file deletion. For approved settled synthetic fault fixtures, use exact ledgered all-revision file scopes and point UUIDs, confirm absence, then exact canonical files. Delete only empty owned projects, then exact sessions/users.
+3. Compare baseline unrelated typed canonical/index and vector/config/index digests, private fingerprints and infrastructure identities. No broad owner-unqualified cleanup, reset, collection drop, volume/network change, new app image/container or historical ledger replay.
+4. Stop only campaign-owned native/browser processes and verify exits/listener closure. Restore observed original existing-store states; do not start outdated app containers to claim restoration. Report blockers honestly.
+5. Final relevant local/import/helper/docs checks, independent seven-row runtime/full matrix and P07. A04 may become IMPLEMENTED & VERIFIED only with all mandatory PASS, exact cleanup/preservation/restoration and reproducible evidence.
+6. STOP at Checkpoint05. PLAN02 remains NOT YET BUILT until A05. Separate commit/A05/image/container/README authorization remains required.
+
+### A04 Stage 02 Approved Execution Assets
+
+- Retained preparation checkpoint; actual completed results supersede its pending states in the reproduction/closure sections below.
+
+- Owner separately approved this native campaign after Stage 01 review; the proposal above remains its boundary. Fresh context monitoring is owner-operated because no chat-percentage API is exposed.
+- Use new A04 utilities only; preserve closed A01–A03 scripts/ledgers. The coordinator creates a fresh exclusive JSONL journal, sanitized JSON state and separate ignored private credentials/pipe secret. IPC acknowledgement follows durable write intent/provider reservation.
+- Local preparation: server-local Prettier for server helpers; client-local Prettier for browser helpers; root aggregate, guarded imports, source imports and opt-in browser listing. No paid work follows a failed mandatory local gate.
+- Actual source/build/fixture/helper identity is frozen before native startup. Register synthetic accounts through actual UI; browser controls use a secret-authenticated run-specific Windows named pipe, with no production control endpoint or extra TCP listener.
+- Existing datastore identities/current all-stopped state were reinspected. Start only existing stores, preserve stopped old application containers and their unresolved historical image references plus available latest tags. No setup/migration/image pull/build/recreation.
+- Runtime commands and final observed outcomes are appended at closure. Until then B01–B16, paid semantics, persistence and full acceptance remain NOT RUN.
+
+### A04 Stage 02 Actual Native Reproduction
+
+- Main campaign20261213-native-01 completed its paid journey and exact cleanup. Original Stage01 proposal/NOT RUN declarations above remain historical. Reproduction requires new explicit runtime approval and a new exclusive run ID; do not reuse the closed journal, pipe or exhausted twelve-generation allowance.
+- Native workflow: finish local builds/checks before service startup; hash/freeze production source/build/corpus, inspect actual Docker context/IDs/disposition, preserve unrelated/private/infrastructure fingerprints, start only existing datastores, verify expected indexes/replica and no unrelated recovery hazard. No setup/migration was needed.
+- Root coordinator invocation (separate process; ignored output log; authorized runtime only):
+
+```powershell
+$env:SCOPE_PLAN02_A04_LIVE='approved'
+node server/scripts/acceptancePlan02A04Stage02.mjs --live --run=<fresh-approved-id>
+```
+
+- Wait for READY. The coordinator creates .stage01/plan02-a04-stage02-<id>.json/.jsonl and separate .private.json; keep credentials/pipe secret private. Native compiled Express8080 and production Next3000 use normal initialization, one writer and exact localhost browser Origin. No application container is started.
+- Client directory, in separate bounded invocations:
+
+```powershell
+$env:SCOPE_PLAN02_A04_LIVE='approved'
+$env:SCOPE_PLAN02_A04_CAMPAIGN='.stage01/plan02-a04-stage02-<id>.json'
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'controls:' --workers=1 --retries=0
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'retirement-control:' --workers=1 --retries=0
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'paid:' --workers=1 --retries=0
+```
+
+- Supply fresh run-specific --output/log paths. Actual corrected main run used all three controls/retirement/paid invocations, plus visual, persistence and cleanup. Private named-pipe access/browser process startup needed scoped elevation; ordinary sandbox EPERM is not an application failure.
+- Main-only scoped corrections are guarded: RESUME_RETIREMENT=approved reuses exact controlled fixture; RESUME_PAID=approved requires exactly8 completed paid requests, zero semantic results and the four recorded original uploads. Full variable names are SCOPE_PLAN02_A04_RESUME_RETIREMENT / SCOPE_PLAN02_A04_RESUME_PAID. These are not generic paid retries or authority to replay a failed semantic case.
+- Excessive hard navigation across serial tests hit unchanged refresh60/15min. Actual window reset naturally; observe Retry-After/rate headers and wait, do not weaken limits or restart a worker to evade them. Actual four ingestions were retained; no generation had started.
+- From root, use exported bridgeRequest(privatePath, operation, data), without printing private contents. Actual bridge operations: configure controlled mode, status/events, record sanitized evidence, restartNative, resumeNative and finish. These are secret IPC only, not production HTTP endpoints.
+- At settled ready fixtures, record canonical state, configure live:false, call restartNative (stops both apps); stop/start exact original MongoDB/Qdrant containers once; call resumeNative and await readiness. Recheck same canonical identities/revisions/membership and physical current vectors before continuing.
+- Client persistence/visual/normal teardown:
+
+```powershell
+$env:SCOPE_PLAN02_A04_PHASE='persistence'
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'persistence:' --workers=1 --retries=0
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'visual:' --workers=1 --retries=0
+$env:SCOPE_PLAN02_A04_PHASE='cleanup'
+node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'cleanup-browser:' --workers=1 --retries=0
+```
+
+- Independent source review inspects actual native SSE frames, rendered output, server-derived pairs, ranked hits and exact selected generation context. Browser keyword/terminal checks alone do not establish semantic acceptance. Main report records9 grounded/3 abstained, actual64 paid requests,USD1.065120 reservation and observed API usage; it does not verify a provider invoice.
+- Q07 diagnostic response.text has browser-tool decoding mojibake while native frames/rendered output retain U+2013. Preserve the original diagnostic and use native frames for review. No successful answer replay.
+- Before closure wait all browsers/HTTP/providers/usage readers. Call finish; coordinator stops owned apps, checks actual settled results/no unknown markers, removes exact points/all revisions/files/empty projects/sessions/users and compares preservation. Restore original datastore states, verify all native exits/ports and unchanged infrastructure. Never erase unrelated rows or repair hidden markers to force cleanup.
+- Coverage-only supplements use --zero-paid on a fresh run ID under the same bounded A04 authorization; every provider ceiling is0 and enablePaid refuses. Run only --grep 'coverage-supplement:', then finish/exact cleanup/restoration. This is not a new paid budget.
+- Final offline checks: root npm run check, server npm run test:import:source, node scripts/checkPlan02A04Stage02.mjs, node scripts/checkPlan02A04Assets.mjs, node --import tsx scripts/qualifyPlan02A04.mjs, client node scripts/checkMvpStyles.mjs and browser --list. Qualification requires tsx aliases; sandbox userInfo ENOMEM needs scoped elevated offline execution, not a dependency change.
+- Actual sanitized artifacts use .stage01/plan02-a04-stage02- prefix: main state/JSONL/semantic-review, infrastructure-before/after, datastore-preflight, retained failed/corrected browser logs, visual screenshots, source-import/final-check/qualification logs and final inventory. Files are ignored local evidence, not a credential-bearing submission.
+
+### A04 Checkpoint 05 Actual Closure
+
+- Stages01/02 FINISHED; A04.01–A04.07 each local/runtime/full PASS. Functional MVP UI and A04 IMPLEMENTED & VERIFIED; P07 PASS. A01–A03/P01–P06 independent verification retained and affected regressions PASS. P08–P10 NOT RUN, PLAN02 NOT YET BUILT; A05 polish/final acceptance remains unimplemented.
+- Actual complete evidence: [CONTEXT](CONTEXT.md#a04-stage-02--2026-12-13). Main64 paid requests/twelve generations, independent9 grounded/3 abstained,USD1.065120 conservative reservation; zero-paid supplement0 requests. API usage estimate is not invoice verification.
+- Main and supplement exact cleanup/preservation/restoration PASS. All original containers stopped; all owned native/browser requests settled, processes exited and Scope listeners absent. Original images/containers/network/four volumes/private configuration unchanged. No application image build/recreation, README, A05 or Git mutation.
+- Final aggregate exit0:648 server/273 client tests, both builds/types/format,347 compiled imports;347 guarded source imports, latest browser typecheck, offline qualification/assets/style and helper guards PASS. Final targeted helper guard/format followed the path-label correction; production source is unchanged.
+- Historical runtime fingerprint path labels lost their first character due trailing-root slicing. Full byte fingerprints were still captured/checked. Corrected coordinator uses path.relative; for retained main/supplement ledgers only, canonicalize lient→client and erver→server before filename filtering, require a nonempty set and compare all203 source/font hashes. Original ledgers and erroneous initial final summary remain preserved; corrected final-summary/inventory are authoritative. No paid replay.
+- Exact branch/HEAD remain plan-02 /27fb83619f7bc09df87b84d28fc25b2fb251e7dc. Native Windows/Node26 does not establish final Linux/Node24 packaging; hidden recovery, concurrent snapshots and irretractable prior disclosures retain their documented limits.
+- Checkpoint05 REACHED. Next authorized action NONE — STOP for owner review, separate commit permission and explicit A05 approval. Closed journals/budgets are not continuing runtime authority.

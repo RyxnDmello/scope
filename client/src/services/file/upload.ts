@@ -3,7 +3,6 @@ import {
   uploadSchema,
   type UploadInput,
 } from "@validators/file.validator";
-
 import { validateInput } from "@validators/response.validator";
 
 import type { ApiRequest } from "@type/http";
@@ -16,6 +15,7 @@ const upload = (
   signal?: AbortSignal,
 ) => {
   const data = validateInput(uploadSchema, input);
+
   const form = new FormData();
 
   form.append("file", data.file);
@@ -35,7 +35,7 @@ const upload = (
     signal,
     body: form,
     timeoutMs: 310000,
-    parse: parseFile(undefined, true),
+    parse: parseFile(undefined, true, null),
   });
 };
 

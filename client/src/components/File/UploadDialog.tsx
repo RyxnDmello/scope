@@ -13,12 +13,21 @@ import {
   DialogDescription,
 } from "@components/ui/dialog";
 
-export default function UploadDialog() {
+interface UploadDialogProps {
+  projectId?: string;
+  disabled?: boolean;
+}
+
+export default function UploadDialog({
+  projectId,
+  disabled = false,
+}: UploadDialogProps) {
   const close = () => setOpen(false);
+
   const [isOpen, setOpen] = useState(false);
 
   const { register, submitUpload, selectFile, errors, error, isPending } =
-    useUpload(close);
+    useUpload(close, projectId);
 
   const changeOpen = (open: boolean) => {
     if (!isPending) {
@@ -29,7 +38,7 @@ export default function UploadDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <button className="button">
+        <button className="button" disabled={disabled}>
           <Upload aria-hidden="true" className="size-4" />
           Upload
         </button>
@@ -39,13 +48,16 @@ export default function UploadDialog() {
         <DialogTitle>Upload a document</DialogTitle>
 
         <DialogDescription>
-          Add a private document to your workspace.
+          {projectId
+            ? "Add a document directly to this project. Membership cannot be changed."
+            : "Add a private document to your workspace."}
         </DialogDescription>
 
         <form onSubmit={submitUpload} className="space-y-5" noValidate>
           <fieldset disabled={isPending} className="space-y-5">
             <div>
               <label htmlFor="upload-file">Document</label>
+
               <input
                 id="upload-file"
                 type="file"

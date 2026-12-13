@@ -14,16 +14,21 @@ import useAuthStore from "./useAuthStore";
 
 export default function useAuth() {
   const busy = useRef(false);
+
   const mounted = useRef(true);
 
   const [isPending, setPending] = useState(false);
+
   const [error, setError] = useState<ClientError | null>(null);
 
   const client = useClient();
+
   const { request } = useFetch();
 
   const user = useAuthStore((state) => state.user);
+
   const status = useAuthStore((state) => state.status);
+
   const restorationError = useAuthStore((state) => state.error);
 
   const login = async (input: LoginInput) => {
@@ -109,6 +114,7 @@ export default function useAuth() {
 
   const getCurrentUser = (signal?: AbortSignal) =>
     authService.auth(request, signal);
+
   const restore = () => client.restore(true);
 
   useEffect(() => {

@@ -21,13 +21,16 @@ interface FileDetailsProps {
 
 export default function FileDetails({ fileId }: FileDetailsProps) {
   const { file, error, isPending, isFetching, refetch } = useFile(fileId);
+
   const router = useRouter();
 
   const refresh = () => {
     void refetch();
   };
 
-  const returnToWorkspace = () => router.replace("/");
+  const parent = file?.projectId ? "/projects/" + file.projectId : "/";
+
+  const returnToWorkspace = () => router.replace(parent);
 
   if (!inputIdSchema.safeParse(fileId).success) {
     return (
@@ -78,11 +81,12 @@ export default function FileDetails({ fileId }: FileDetailsProps) {
   return (
     <>
       <Link
-        href="/"
+        href={parent}
         className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Back to documents
+
+        {file.projectId ? "Back to project" : "Back to documents"}
       </Link>
 
       <div className="flex items-start justify-between gap-4">

@@ -1,16 +1,18 @@
 "use client";
 
-import { useId } from "react";
 import { Send, Square } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
 
-import useAsk from "@hooks/rag/useAsk";
+import useAsk, { type ProjectAskTarget } from "@hooks/rag/useAsk";
 
 import type { FileDto } from "@validators/file.validator";
 
+import DocumentCards from "./DocumentCards";
 import AnswerMarkdown from "./AnswerMarkdown";
 
 interface AskPanelProps {
-  file: FileDto;
+  file?: FileDto;
+  project?: ProjectAskTarget;
 }
 
 const EXCHANGE_LABELS = {
@@ -21,19 +23,42 @@ const EXCHANGE_LABELS = {
   streaming: "Answering — provisional",
 };
 
-export default function AskPanel({ file }: AskPanelProps) {
-  const { register, submitAsk, errors, exchanges, isPending, stop, ask } =
-    useAsk(file);
+export default function AskPanel({ file, project }: AskPanelProps) {
+  const {
+    register,
+    submitAsk,
+    errors,
+    exchanges,
+    isPending,
+    stop,
+    ask,
+    unavailable,
+  } = useAsk(project ?? file);
+
+  const files = project?.files ?? (file ? [file] : []);
+
+  const end = useRef<HTMLDivElement>(null);
+
+  const follow = useRef(true);
+
+  useEffect(() => {
+    if (follow.current) {
+      end.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [exchanges]);
 
   const panelId = useId();
 
-  if (file.status !== "ready") {
+  if (unavailable) {
     return (
-      <section className="mt-10 rounded-lg border border-border p-6">
+      <section className="mt-8 rounded-lg border border-border p-6">
+        <DocumentCards files={files} />
+
         <h2 className="text-lg font-medium">Ask is unavailable</h2>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          Only ready documents can answer questions. Refresh metadata to check
+          Only ready documents can answer questions. Replacement or uncertain
+          outcomes require fresh metadata before Ask. Refresh metadata to check
           processing, or delete a failed document. Pending cleanup can be
           retried with Delete.
         </p>
@@ -43,11 +68,19 @@ export default function AskPanel({ file }: AskPanelProps) {
 
   return (
     <section
-      className="mt-10 border-t border-border pt-8"
+      className="ask-panel mt-8 border-t border-border pt-6"
       aria-labelledby="ask-title"
     >
+      <DocumentCards files={files} />
+
+      <p className="my-3 text-xs text-muted-foreground">
+        {files.filter((item) => item.status === "ready").length} ready ·{" "}
+        {files.filter((item) => item.status !== "ready").length} unavailable.
+        Public readiness does not guarantee retrieval eligibility.
+      </p>
+
       <h2 id="ask-title" className="text-xl font-semibold">
-        Ask this document
+        {project ? "Ask this project" : "Ask this document"}
       </h2>
 
       <p className="mt-2 text-sm text-muted-foreground">
@@ -55,19 +88,30 @@ export default function AskPanel({ file }: AskPanelProps) {
         page visit. Check source excerpts before relying on an answer.
       </p>
 
-      <div className="my-8 space-y-8" aria-label="Question exchanges">
+      <div
+        className="ask-exchanges my-6 space-y-8"
+        aria-label="Question exchanges"
+        onScroll={(event) => {
+          const element = event.currentTarget;
+
+          follow.current =
+            element.scrollHeight - element.scrollTop - element.clientHeight <
+            80;
+        }}
+      >
         {exchanges.map((exchange) => {
           const sourcePrefix = panelId + "-" + exchange.id;
+
           const isComplete =
             exchange.status === "answered" || exchange.status === "abstained";
 
           return (
             <article
               key={exchange.id}
-              className="space-y-4 rounded-lg border border-border p-4 sm:p-6"
+              className="mx-auto max-w-3xl space-y-4 p-2 sm:p-4"
               aria-label={"Question: " + exchange.question}
             >
-              <h3 className="wrap-break-word font-medium">
+              <h3 className="ml-auto w-fit max-w-full whitespace-pre-wrap wrap-break-word rounded-2xl bg-muted px-5 py-3 font-medium">
                 {exchange.question}
               </h3>
 
@@ -110,6 +154,7 @@ export default function AskPanel({ file }: AskPanelProps) {
               {isComplete && exchange.citations.length > 0 && (
                 <div className="space-y-2" aria-label="Sources">
                   <h4 className="text-sm font-medium">Sources</h4>
+
                   {exchange.citations.map((citation) => (
                     <details
                       key={citation.sourceId}
@@ -118,6 +163,12 @@ export default function AskPanel({ file }: AskPanelProps) {
                     >
                       <summary className="cursor-pointer wrap-break-word text-sm font-medium">
                         [{citation.sourceId}] {citation.fileName}
+                        {citation.pageStart === null && (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            · TXT source
+                          </span>
+                        )}
                         {citation.pageStart !== null && (
                           <span className="font-normal text-muted-foreground">
                             {" "}
@@ -142,10 +193,13 @@ export default function AskPanel({ file }: AskPanelProps) {
             </article>
           );
         })}
+
+        <div ref={end} />
       </div>
+
       <form
         onSubmit={submitAsk}
-        className="rounded-lg border border-border p-4 sm:p-5"
+        className="ask-composer mx-auto w-full max-w-3xl rounded-2xl border border-border bg-muted p-4 sm:p-5"
         noValidate
       >
         <label htmlFor="question">Your question</label>
@@ -156,12 +210,20 @@ export default function AskPanel({ file }: AskPanelProps) {
           placeholder="What would you like to know?"
           {...register("question")}
           disabled={isPending}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
           aria-invalid={!!errors.question}
           aria-describedby="question-help question-error"
         />
 
         <p id="question-help" className="mt-2 text-xs text-muted-foreground">
-          Up to 2000 characters. No previous questions are sent.
+          Up to 2000 characters. Ctrl/⌘ + Enter to send. Each question is
+          independent. Refresh metadata and manually retry after a source
+          mismatch.
         </p>
 
         <p
@@ -182,7 +244,8 @@ export default function AskPanel({ file }: AskPanelProps) {
 
           <button className="button" disabled={isPending}>
             <Send aria-hidden="true" className="size-4" />
-            Ask document
+
+            {project ? "Ask project" : "Ask document"}
           </button>
         </div>
       </form>

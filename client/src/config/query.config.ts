@@ -23,3 +23,15 @@ export const fileKeys = {
   detail: (generation: number, fileId: string) =>
     ["private", generation, "files", "detail", fileId] as const,
 };
+
+export const projectKeys = {
+  scope: (generation: number) => ["private", generation, "projects"] as const,
+  lists: (generation: number) =>
+    ["private", generation, "projects", "list"] as const,
+  list: (generation: number, limit: number, offset: number) =>
+    ["private", generation, "projects", "list", limit, offset] as const,
+  detail: (generation: number, id: string) =>
+    ["private", generation, "projects", "detail", id] as const,
+  members: (generation: number, id: string) =>
+    ["private", generation, "projects", "members", id] as const,
+};

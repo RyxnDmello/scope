@@ -453,3 +453,9 @@ The implementation must be understandable, reproducible and narrowly defensible.
 - Final A01 acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN. Amendment 01: IMPLEMENTED & VERIFIED. P01/P02: PASS. This result is independent of A02's semantic success.
 - Exact commands, failed harness attempts and corrected reruns, separate matrices, budget, fixture counts and remaining limitations are in [CONTEXT](../CONTEXT.md#combined-a01a02-stage-02--2026-12-13); procedures are in [MANUAL](../MANUAL.md#combined-stage-02-native-runtime-reproduction).
 - Combined Stage 02 FINISHED at Checkpoint 03. PLAN 02 remains NOT YET BUILT; A03 remains NOT YET BUILT. Existing resources/configuration preserved, fixtures absent, all original containers restored stopped. Git mutations/application image rebuilds: NONE. Next authorized action: NONE — STOP; await separate commit and A03 authorization.
+
+### A04 Successor Clarification — 2026-12-13
+
+- Owner-approved [A04 — Frontend Integration & MVP Completion](04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) supersedes this amendment's earlier future foundation-only/A05 frontend timing.
+- A04 Stage01 delivers complete functional MVP plus deterministic checks; separately approved A04 Stage02 owns native functional acceptance/P07/Checkpoint05. A05 owns planned application-wide polish, comprehensive final packaged acceptance/startup/submission and README last.
+- Original requirements, stage authorizations, closed campaigns, failures and verification results above remain historical evidence; this clarification grants no runtime/Git/A05 permission.

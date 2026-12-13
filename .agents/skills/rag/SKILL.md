@@ -5,13 +5,23 @@ description: "Use for Scope RAG work: PDF/TXT parsing, chunking, embeddings, Qdr
 
 # Scope — RAG Engineering Standards
 
+## Current PLAN 02 A04 Client Consistency Boundary — 2026-12-13
+
+- Owner-approved A04 delivers complete functional MVP in local Stage 01 and separately approved native Stage 02. Stages 01/02 FINISHED; functional MVP UI and A04 IMPLEMENTED & VERIFIED for all mandatory native acceptance. Actual File/Project answers, source-entailment review, frozen exact-pair isolation, replacement old exclusion, controlled stream/retirement, persistence and cleanup/preservation/restoration PASS. P07 PASS, P08–P10 NOT RUN; PLAN 02 NOT YET BUILT. Checkpoint 05 reached; STOP for separate owner review/commit/A05 approval. Runtime authority is exhausted. Historical A03 and PLAN 01 evidence remains preserved.
+- Fresh complete bounded Project metadata precedes each question-only Ask POST. Frozen exact file/revision/MIME descriptors validate cited provenance only; MongoDB/Express owns authorization, readiness, recovery eligibility and actual retrieval scope.
+- File citations/markers remain S1–S8; Project citations/markers may reach S12. One shared parser/renderer validates first-use markers, unique point IDs, exact pairs, PDF physical pages/TXT null pages, strict terminal sequence and EOF.
+- Unicode delta validation counts code points. Answer/excerpt/frame/stream byte caps remain unchanged; serialized server context is capped at 1 MiB before generation. Hostile or oversized streams fail closed.
+- Safe Markdown, cancellation, route/session and observed revision/readiness retirement prevent obsolete trusted output. Replacement/deletion retires captured File/Project exchanges before dispatch; uncertain mutation state requires fresh reconciliation. Prior disclosures cannot be retracted outside this client.
+- No server model/ranking/chunk/index/prompt/SSE/citation DTO change; File K8/MEDIUM and Project K12/HIGH retain verified behavior. No Stage 01 datastore/provider/Docker/native-service/Git operation.
+- A05 owns application-wide polish and comprehensive PLAN 01 + PLAN 02 final-container acceptance. [A04](../../../prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) owns the new seven-row acceptance crosswalk and STOP gates.
+
 - **Role:** Standing technical contract for Scope's shared RAG pipeline.
 - **PLAN 01 Historical Status:** A02 and A03 retain independently verified native server evidence, including the approved dense/BM25 follow-up and historical failures. A04 and PLAN 01 mandatory acceptance are IMPLEMENTED & VERIFIED after separately approved Stage 03B final Linux Node 24 containers, actual PDF/TXT/provider/browser/citations/abstention, persistence and ledgered cleanup. Optional Stage 02B remains DEFERRED pending the owner's post-03B decision. This is status reconciliation only; RAG mechanics and accepted limitations are unchanged. See current PLAN CONTEXT/MANUAL.
 - **Authority:** [Root AGENTS](../../../AGENTS.md) · [Server AGENTS](../../../server/AGENTS.md) · [Client AGENTS](../../../client/AGENTS.md).
 - **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); A01/A02/A03 are independently verified at Checkpoint 04; the separately approved A03 native runtime campaign is closed.
 - **Evidence:** [PLAN 02 CONTEXT](../../../prompts/PLAN_02/CONTEXT.md) and [MANUAL](../../../prompts/PLAN_02/MANUAL.md).
 
-## Current PLAN 02 A03 Native Checkpoint 04
+## Historical PLAN 02 A03 Native Checkpoint 04
 
 - A03 Stage 01/02 FINISHED / IMPLEMENTED & VERIFIED, eight full acceptance PASS. Native real-store/provider evidence preserves exact delete-first revision lifecycle, frozen paired File/Project scopes, existing models/ranking/context/citations/SSE and timestamp-fenced shared ingestion. No production behavior changed during Stage 02.
 - Q13 before/after/synthesis/old-only abstention, Q14 physical old-point positive control and pre-ranking exclusion, Q15 destructive failure/sibling answer/retry and Q16 five native recheck boundaries/fixed sibling snapshot PASS. Seven unchanged paid regressions passed; independent answer/source review confirms fourteen grounded answers and two correct abstentions, without paid-answer replay.

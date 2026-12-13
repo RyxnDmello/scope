@@ -7,7 +7,6 @@ import {
   type Citation,
   type AskResult,
 } from "@validators/rag.validator";
-
 import { errorSchema } from "@validators/response.validator";
 
 import { abortable } from "@utils/cancellation";
@@ -22,13 +21,24 @@ const validateCompletion = (result: AskResult, scope: AskScope) => {
 
   const markers: string[] = [];
 
+  const project = scope.kind === "project";
+
+  const descriptors = project ? scope.files : [scope];
+
+  const maximum = project ? 12 : 8;
+
+  if (result.citations.length > maximum) {
+    throw protocolError();
+  }
+
   for (const match of result.text.matchAll(
     /\[\s*[sS](?=[\d\s+\-\]])[^\]]*(?:\]|$)/g,
   )) {
     const marker = match[0];
 
     if (
-      !/^\[S[1-8]\]$/.test(marker) ||
+      !/^\[S(?:[1-9]|1[0-2])\]$/.test(marker) ||
+      Number(marker.slice(2, -1)) > maximum ||
       result.text[match.index - 1] === "[" ||
       result.text[match.index + marker.length] === "]"
     ) {
@@ -61,14 +71,20 @@ const validateCompletion = (result: AskResult, scope: AskScope) => {
   const chunks = new Set<string>();
 
   result.citations.forEach((citation, index) => {
+    const descriptor = descriptors.find(
+      (file) =>
+        file.fileId === citation.fileId &&
+        file.revisionId === citation.revisionId,
+    );
+
     if (
       !citationSchema.safeParse(citation).success ||
       citation.sourceId !== markers[index] ||
-      citation.fileId !== scope.fileId ||
-      citation.revisionId !== scope.revisionId ||
+      !descriptor ||
       chunks.has(citation.chunkId) ||
-      (scope.mimeType === "text/plain" && citation.pageStart !== null) ||
-      (scope.mimeType === "application/pdf" && citation.pageStart === null)
+      (descriptor?.mimeType === "text/plain" && citation.pageStart !== null) ||
+      (descriptor?.mimeType === "application/pdf" &&
+        citation.pageStart === null)
     ) {
       throw protocolError();
     }
@@ -93,14 +109,19 @@ const consume = async (
   }
 
   let text = "";
+
   let citations: Citation[] | undefined;
+
   let status: AskResult["status"] | undefined;
 
   let totalBytes = 0;
+
   let answerBytes = 0;
+
   let terminalTimer: ReturnType<typeof setTimeout> | undefined;
 
   const terminal = new AbortController();
+
   const readSignal = AbortSignal.any([signal, terminal.signal]);
 
   const decoder = new TextDecoder("utf-8", {
@@ -108,6 +129,7 @@ const consume = async (
   });
 
   const encoder = new TextEncoder();
+
   const reader = response.body.getReader();
 
   const parser = createSseParser((frame) => {
@@ -150,6 +172,7 @@ const consume = async (
       }
 
       citations = parsed.data.citations;
+
       return;
     }
 
@@ -162,6 +185,7 @@ const consume = async (
 
       status = parsed.data.status;
       terminalTimer = setTimeout(() => terminal.abort(), 1000);
+
       return;
     }
 
@@ -222,7 +246,6 @@ const consume = async (
     throw protocolError();
   } finally {
     clearTimeout(terminalTimer);
-
     void reader.cancel().catch(() => {});
     reader.releaseLock();
   }

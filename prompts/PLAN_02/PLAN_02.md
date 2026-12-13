@@ -1,25 +1,35 @@
 # PLAN_02 — Project-Based RAG & Final Submission
 
-| Field               | PLAN Contract                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| Project             | Scope                                                                                                   |
-| Schedule            | Day 02 of the 48-hour assessment                                                                        |
-| Status              | `NOT YET BUILT`                                                                                         |
-| Prerequisite        | PLAN 01 `IMPLEMENTED & VERIFIED` for all mandatory acceptance                                           |
-| Branch              | `plan-02`, based on synchronized `master` after the PLAN 01 merge                                       |
-| Baseline Reference  | `plan-01` commit `8c5e8da6f17cef01e3855d3ec554d93841d673be`                                             |
-| Canonical Authority | MongoDB owner, project membership, readiness, recovery state and active content revision                |
-| Retrieval Authority | Server-derived exact file/revision pairs; Qdrant native dense/BM25 fusion; trusted provenance           |
-| Execution Gate      | Separately approved AMENDMENT/stage, STOP at each checkpoint; explicit approval before live/Docker work |
-| Amendments          | 5; combined A01/A02 Stage 02; A03 complete; A04 foundation only; A05 final MVP, acceptance and delivery |
-| Successor           | Final assessment submission; future features outside this PLAN                                          |
+| Field               | PLAN Contract                                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Project             | Scope                                                                                                                             |
+| Schedule            | Day 02 of the 48-hour assessment                                                                                                  |
+| Status              | `NOT YET BUILT`                                                                                                                   |
+| Prerequisite        | PLAN 01 `IMPLEMENTED & VERIFIED` for all mandatory acceptance                                                                     |
+| Branch              | `plan-02`, based on synchronized `master` after the PLAN 01 merge                                                                 |
+| Baseline Reference  | `plan-01` commit `8c5e8da6f17cef01e3855d3ec554d93841d673be`                                                                       |
+| Canonical Authority | MongoDB owner, project membership, readiness, recovery state and active content revision                                          |
+| Retrieval Authority | Server-derived exact file/revision pairs; Qdrant native dense/BM25 fusion; trusted provenance                                     |
+| Execution Gate      | Separately approved AMENDMENT/stage, STOP at each checkpoint; explicit approval before live/Docker work                           |
+| Amendments          | 5; combined A01/A02 Stage 02; A03 complete; A04 complete functional MVP/native acceptance; A05 polish/final acceptance/submission |
+| Successor           | Final assessment submission; future features outside this PLAN                                                                    |
 
 - This PLAN defines the approved destination, boundaries and acceptance criteria. It is not an implementation prompt or permission to execute every stage.
 - Read applicable AGENTS, the RAG skill for retrieval/lifecycle work, and the current AMENDMENT before implementation.
 - Create focused AMENDMENT prompts individually after owner review. Record actual execution in this PLAN's `CONTEXT.md` and repeatable procedures in `MANUAL.md` as work proceeds.
 - Preserve PLAN 01's chronological evidence and verified scope. Current decisions in this PLAN supersede conflicting future-intent wording in older documents; reconcile standing instructions at the affected implementation stage, not by rewriting historical results.
 
-### Current A03 Checkpoint 04 — 2026-12-13
+### Current A04 Scope Supersession — 2026-12-13
+
+- Owner approved [A04 — Frontend Integration & MVP Completion](AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md). Both stages belong to A04; initial authorization covers Stage 01 only.
+- Stage 01 implements the complete functional MVP, including project/member CRUD/upload/navigation, shared File/Project Ask, destructive replacement, neutral-black dark-only/Poppins design and deterministic T01–T11.
+- Stage 02 separately verifies native production-build Next.js/compiled Express with existing Docker-hosted stores and approved synthetic provider/browser campaign B01–B16. Full A04.01–A04.07 and P07 require native acceptance, cleanup/preservation/restoration; STOP at Checkpoint 05.
+- A05 — UI Refinement, Final Acceptance & Submission owns planned mandatory application-wide polish, targeted native regression, packaging preparation/STOP, approved final app images/containers, comprehensive PLAN 01 + PLAN 02 acceptance, startup/submission and README last. Exact stages and budgets are specified separately.
+- Actual Stages 01/02: FINISHED. Seven independent A04 local/runtime/full acceptance PASS; functional MVP UI and A04 IMPLEMENTED & VERIFIED. P07 PASS; P08–P10 NOT RUN, PLAN 02 NOT YET BUILT. [Evidence](CONTEXT.md#a04-stage-02--2026-12-13), [reproduction](MANUAL.md#a04-stage-02-actual-native-reproduction). Exact cleanup/preservation/restoration PASS; Checkpoint 05 reached. STOP for owner review and separate commit/A05 approval; runtime authority exhausted.
+- D14 is LOCKED to fresh complete bounded metadata before each Project Ask and request-local exact file/revision/MIME consistency checking. No backend/protocol change.
+- Earlier A04/A05 initial specifications and NOT RUN tables below are explicitly historical planning baselines. Their foundation-only, optional-polish and A05-deferred P07 wording is superseded; historical implementation/verification evidence remains intact.
+
+### Historical A03 Checkpoint 04 — 2026-12-13
 
 - A03 Stage 01 and separately approved native Stage 02 are FINISHED / IMPLEMENTED & VERIFIED, eight full acceptance PASS. A01/A02 retain independent verification; P01–P06 PASS; P07–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 NOT YET BUILT. Initial roadmap/acceptance tables and prior checkpoints below are historical baselines.
 - [Actual A03 evidence](CONTEXT.md#a03-stage-02--2026-12-13): same canonical identity through delete-first TXT↔PDF replacement, confirmed exact cleanup/absence before rotation, real approved embeddings/ready activation, Q13–Q16, seven unchanged paid regressions, restart/quarantine/delayed-write/concurrency controls, exact cleanup and unrelated preservation. Retained failures were harness/verification mistakes, corrected without a production architecture change or paid-answer replay.
@@ -43,7 +53,7 @@
 - **Project Ask:** Ask across all owned, ready, recovery-safe member files using the shared RAG pipeline, global Top-K 12 and HIGH thinking level.
 - **Replacement:** Destructive delete-first content replacement for standalone and project files, with stable canonical identity, a new revision and no stale retrieval.
 - **Grounding:** Stream answers with server-owned citations, supported partial answers or explicit abstention; preserve the verified File Ask contract.
-- **Frontend:** Complete functional project and replacement MVP using the existing Next.js architecture and shared authenticated transport. Optional polish is deferred until the entire MVP works.
+- **Frontend:** A04 complete functional MVP using the approved neutral-black/Poppins design and existing client architecture; A05 application-wide polish is planned mandatory future work.
 - **Delivery:** Rebuild and recreate the final server/client application containers, test them directly, preserve infrastructure and data, verify reproducible startup and prepare assessment submission.
 - **Documentation:** Generate the final README only at the very end, after functionality and mandatory acceptance have been established.
 
@@ -53,7 +63,7 @@
 - PLAN 01 remains verified in its historical acceptance boundary. Any regression introduced by PLAN 02 blocks affected acceptance until resolved.
 - PLAN 02 requires independently evidenced project persistence, direct ingestion, project-scoped retrieval, replacement and deletion, functional browser integration, final packaged acceptance and submission readiness.
 - Local unit tests, mock-provider browser tests and static source review cannot establish real-store/provider/container acceptance.
-- Optional visual refinement is not a mandatory completion criterion. The owner must explicitly approve it or leave it deferred; do not mark unperformed refinement verified.
+- Application-wide visual refinement is planned mandatory A05 work under the owner-approved A04 supersession; A05 execution remains separately authorized. Preserve historical optional-polish dispositions as history.
 
 ### Assessment Alignment
 
@@ -95,7 +105,7 @@ Projects are Scope's chosen organizational MVP, not a claim that the brief presc
 - The previous staged-revision proposal in PLAN 01 and its RAG skill is superseded for PLAN 02 by **destructive replacement**. Delete old indexed content before embedding/indexing new content. No dual-active availability, rollback or version collection.
 - The earlier 50-file proposal is superseded by a hard maximum of **20 total canonical member files per project**.
 - Project deletion is empty-only, with no implicit move/detach or cascade. This records the accepted interpretation of the owner's deletion decision.
-- A04 Stage 01 is foundation only. Remaining functional frontend work moves to A05; no UI redesign during A01–A04.
+- A04 Stage 01 delivers the complete functional MVP and approved dark/Poppins design. A04 Stage 02 owns native functional acceptance; A05 owns application-wide polish and comprehensive final acceptance.
 - The previous PLAN 01 optional Stage 02B stays historically DEFERRED. Any approved final polish takes place only in PLAN 02 A05, without reopening the historical PLAN.
 - Preserve the owner-approved README removal until A05's last documentation stage.
 
@@ -566,7 +576,7 @@ data: {"status":"answered"}
 - Only enable Ask for eligible scope; server remains authoritative. Empty/failed-only projects display honest guidance. Do not show fake readiness, progress, document counts or successful mutations.
 - Replacement requires explicit destructive confirmation and PDF/TXT selection; explain temporary unavailability and no rollback. On failure or ambiguous completion, refetch canonical state. No optimistic ready status or automatic unsafe replay.
 
-### A04 Stage 01 — Foundation Only
+### Historical A04 Stage 01 — Foundation-Only Policy (Superseded)
 
 - Extend strict DTOs/validators, project services/hooks, project-specific TanStack Query keys, replacement service, shared request handling and scope-aware SSE/citation validation. Keep JSX/page-level product UI changes for A05.
 - Preserve service–hook–component responsibility, singular `@type/*`, scoped style conventions and memory-only Zustand authentication. Hooks directly invoke domain services through the existing shared native Fetch layer. No second HTTP client or state owner.
@@ -577,7 +587,7 @@ data: {"status":"answered"}
 - Maintain account/session-generation isolation of all project/file queries and pending actions. Cancel/retire streams on route/scope/session change and user Stop; suppress late callbacks. Clear affected chat state on replacement/revision change. Project Ask must retire or invalidate stale local exchanges appropriately when membership/revisions change; do not claim previous displayed answers can be retracted from another browser.
 - Preserve single-flight refresh, at most existing bounded eligible GET retry, no retry/replay for unsafe mutations or Ask, and explicit ambiguous-outcome recovery.
 
-### A05 Functional MVP & Optional Polish
+### Historical A05 Functional MVP & Optional Polish (Superseded)
 
 - Integrate root projects + standalone list, project CRUD/member workspace, dedicated Project Ask, and destructive replacement UI. Reuse existing domain components, accessible dialogs, loading/error/empty states, file cards/list and chat surfaces as appropriate.
 - Retain direct route loading, reload/session restoration, pagination, cancellation, focus and keyboard accessibility, responsive usability, safe citations and account isolation.
@@ -620,9 +630,11 @@ flowchart TD
     L --> C3["Checkpoint 03: independent verified acceptance"]
     C3 --> R["A03: replacement implementation + approved runtime"]
     R --> C4["Checkpoint 04: verified replacement"]
-    C4 --> F["A04 Stage 01: frontend foundation only"]
-    F --> C5["Checkpoint 05: STOP / review"]
-    C5 --> D["A05: complete MVP, native browser, optional polish"]
+    C4 --> F["A04 Stage 01: complete functional MVP / local checks"]
+    F --> G1["STOP: separate native runtime approval"]
+    G1 --> N["A04 Stage 02: native functional acceptance"]
+    N --> C5["Checkpoint 05: full A04 + P07 / STOP"]
+    C5 --> D["A05: application-wide polish + final acceptance"]
     D --> K["A05 04A: packaging preparation"]
     K --> G["STOP: explicit pre-Docker approval"]
     G --> H["A05 04B: rebuild final containers + acceptance"]
@@ -630,14 +642,14 @@ flowchart TD
     S --> E["A05 06: README at very end + closure"]
     E --> Z["Final checkpoint: PLAN 02 verified if all required evidence passes"]
     class P verified;
-    class A,B,L,R,F,D,K,H,S,E planned;
-    class C1,C2,C3,C4,C5,G,Z caution;
+    class A,B,L,R,F,N,D,K,H,S,E planned;
+    class C1,C2,C3,C4,G1,C5,G,Z caution;
     classDef verified fill:#303f35,stroke:#a6e3a1,color:#cdd6f4;
     classDef planned fill:#36354d,stroke:#b4befe,color:#cdd6f4;
     classDef caution fill:#38362e,stroke:#f9e2af,color:#cdd6f4;
 ```
 
-### Execution Ledger — Initial State
+### Execution Ledger — Historical Initial State (A04/A05 Superseded)
 
 | Step | Authorized Scope When Approved                          | Expected Checkpoint Status                          | Initial Evidence |
 | ---- | ------------------------------------------------------- | --------------------------------------------------- | ---------------- |
@@ -650,7 +662,7 @@ flowchart TD
 
 - A01 Stage 01 → Checkpoint 01 → A02 Stage 01 → Checkpoint 02 → separate prompt for combined A01/A02 Stage 02 → Checkpoint 03. No independent A01/A02 live campaign before the combined stage.
 - A03 covers all its stages within the amendment, including local implementation and separately approved actual acceptance. No next amendment until Checkpoint 04. Completion of A03 Stage 01 does not authorize live operations.
-- A04 Stage 01 implements only frontend foundation; its deterministic scope may be independently verified, but A04's complete integrated frontend objective remains `NOT YET BUILT` until mandatory functionality exists. A05 completes and verifies the inherited A04 integration criteria; do not mark A04 fully verified from foundation tests.
+- Current A04 sequence: complete functional Stage 01/local verification → STOP → separately approved native Stage 02 → Checkpoint 05 on seven full PASS/P07 → STOP. A05 polish/comprehensive final acceptance follows separate approval; no packaged claim from A04.
 - Checkpoints are review boundaries, not automatic commit authority. A separate instruction is required to stage/commit/push/merge or begin a successor. Preserve branch history and unrelated changes.
 - Every authorized stage ends with an explicit FINISHED or STOPPED — INCOMPLETE/BLOCKED declaration, exact scope status, actual verification results, outstanding work and next approval needed. No implicit progress to the next stage.
 
@@ -754,7 +766,26 @@ flowchart TD
 
 **Checkpoint 04:** A03 all mandatory stages FINISHED / `IMPLEMENTED & VERIFIED` only after actual acceptance; otherwise STOP with incomplete status. Await A04 Stage 01 approval.
 
-### AMENDMENT 04 — Frontend Integration & UI Refinement
+### AMENDMENT 04 — Frontend Integration & MVP Completion
+
+- Authoritative execution specification: [A04](AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md).
+- Stage 01: complete functional routes/UI and R01–R07, deterministic T01–T11, independent seven-row local matrix, explain-back, reproducible docs, frozen runtime fixtures/proposed campaign; STOP for owner review.
+- Stage 02: separately approved native B01–B16 and twelve frozen semantic cases, actual browser/API/store/provider evidence, exact cleanup/preservation/restoration; no app images/containers or Git. Checkpoint 05 only after full seven-row PASS and P07.
+- After local PASS: Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic boundary; Functional MVP UI and A04 IMPLEMENTED, UNVERIFIED; Stage 02/P07 full NOT RUN. PLAN 02 remains NOT YET BUILT.
+- A04.01 strict contracts; .02 cache/session/lifetime; .03 exact snapshots/stream/citations; .04 destructive replacement; .05 full functional UI; .06 design/accessibility/safe states; .07 regression/evidence/reproduction. All require their own local and runtime evidence.
+
+### AMENDMENT 05 — UI Refinement, Final Acceptance & Submission
+
+- Planned application-wide polish includes auth, workspace, project/file actions, shared Ask and responsive consistency. It is mandatory future work, not implemented by A04.
+- Sequence: polish, targeted native regression, packaging preparation and STOP, separately approved final server/client image build/recreation, comprehensive original PLAN 01 + full PLAN 02 final-container acceptance, startup/reproducibility/submission, README last.
+- Preserve existing infrastructure/private configuration/unrelated data; use the same final containers for delivery and acceptance. Clean evaluator environment and provider budgets require separate exact approval.
+- No A05 implementation authorization follows from A04.
+
+### Historical Initial A04/A05 Specifications — Superseded 2026-12-13
+
+The following original specifications and initial tables are retained as planning history only. The current scope and seven-row crosswalk above and the approved A04 amendment govern implementation and acceptance.
+
+#### Original AMENDMENT 04 — Frontend Integration & UI Refinement
 
 **Objective:** Prepare maintainable client integration for the verified new backend; A04 execution is limited to Stage 01 foundation. Functional presentation and any refinement are delivered under A05.
 
@@ -781,7 +812,7 @@ flowchart TD
 
 **Checkpoint 05:** A04 Stage 01 FINISHED / independently scoped local acceptance if passed. Full A04 remains `NOT YET BUILT` while mandatory product UI is absent; no packaged claim. Await A05 approval.
 
-### AMENDMENT 05 — Final Acceptance & Assessment Submission
+#### Original AMENDMENT 05 — Final Acceptance & Assessment Submission
 
 **Objective:** Seal the complete functional MVP, final deployment, reproducibility and submission. This is the consolidation amendment, not permission to introduce additional product scope.
 
@@ -888,18 +919,18 @@ Preserve PLAN 01's original 20-question evaluation corpus and recorded results w
 
 ### PLAN Acceptance Crosswalk
 
-| ID  | Mandatory Completion Criterion                                            | Required Amendment Evidence  | Initial |
-| --- | ------------------------------------------------------------------------- | ---------------------------- | ------- |
-| P01 | Private project CRUD, ownership, capacity and empty-only deletion         | A01.01–A01.03, A01.05–A01.06 | NOT RUN |
-| P02 | Direct member PDF/TXT ingestion, lifecycle/setup and preservation         | A01.04, A01.07–A01.08        | NOT RUN |
-| P03 | Shared project-scoped retrieval, individual File Ask and exact isolation  | A02.01–A02.04, A02.08        | NOT RUN |
-| P04 | Grounded project answers, multi-source citations, partial/abstention      | A02.05–A02.07                | NOT RUN |
-| P05 | Destructive replacement with stable identity and confirmed new revision   | A03.01–A03.03                | NOT RUN |
-| P06 | Stale exclusion, cleanup, recovery and concurrent lifecycle correctness   | A03.04–A03.08                | NOT RUN |
-| P07 | Functional frontend and full browser/security integration                 | A04.01–A04.07, A05.01–A05.03 | NOT RUN |
-| P08 | Final newly built/recreated application containers and runtime acceptance | A05.05–A05.08                | NOT RUN |
-| P09 | Reproducible evaluator startup and accurate final documentation           | A05.09, A05.11               | NOT RUN |
-| P10 | Final repository, AI setup, genuine correction evidence and demo          | A05.10                       | NOT RUN |
+| ID  | Mandatory Completion Criterion                                            | Required Amendment Evidence                                        | Initial |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------- |
+| P01 | Private project CRUD, ownership, capacity and empty-only deletion         | A01.01–A01.03, A01.05–A01.06                                       | NOT RUN |
+| P02 | Direct member PDF/TXT ingestion, lifecycle/setup and preservation         | A01.04, A01.07–A01.08                                              | NOT RUN |
+| P03 | Shared project-scoped retrieval, individual File Ask and exact isolation  | A02.01–A02.04, A02.08                                              | NOT RUN |
+| P04 | Grounded project answers, multi-source citations, partial/abstention      | A02.05–A02.07                                                      | NOT RUN |
+| P05 | Destructive replacement with stable identity and confirmed new revision   | A03.01–A03.03                                                      | NOT RUN |
+| P06 | Stale exclusion, cleanup, recovery and concurrent lifecycle correctness   | A03.04–A03.08                                                      | NOT RUN |
+| P07 | Functional frontend and full browser/security integration                 | A04.01–A04.07 native full PASS; A05 final packaged re-verification | NOT RUN |
+| P08 | Final newly built/recreated application containers and runtime acceptance | A05.05–A05.08                                                      | NOT RUN |
+| P09 | Reproducible evaluator startup and accurate final documentation           | A05.09, A05.11                                                     | NOT RUN |
+| P10 | Final repository, AI setup, genuine correction evidence and demo          | A05.10                                                             | NOT RUN |
 
 - A05.04 is optional and not a mandatory PLAN crosswalk row. Record owner decision and any actual polish verification separately.
 - All required criteria start NOT RUN. Historical PLAN 01 results are inherited evidence, not PLAN 02 passes. Resolve failed criteria or obtain explicit owner-approved scope revision before verified completion.
@@ -922,27 +953,27 @@ Preserve PLAN 01's original 20-question evaluation corpus and recorded results w
 
 ### Decision Ledger
 
-| ID  | Decision                               | State       | Selection / Treatment                                                                  |
-| --- | -------------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
-| D01 | Project deletion                       | LOCKED      | Empty-only; no cascade/detach (accepted interpretation)                                |
-| D02 | Individual member file                 | LOCKED      | Same individual operations; existing File Ask route                                    |
-| D03 | Project Ask eligibility                | LOCKED      | All owned, ready, recovery-safe members; empty scope conflict                          |
-| D04 | Project capacity                       | LOCKED      | 20 total canonical member files                                                        |
-| D05 | Content replacement                    | LOCKED      | Delete-first, re-ingest; no staged parallel content                                    |
-| D06 | Minimal recovery design                | LOCKED      | Reuse File status/revision/recovery; exact transition predicates in A03                |
-| D07 | Replacement metadata                   | LOCKED      | Preserve stable ID/owner/project/name/description; new revision/MIME/size              |
-| D08 | Browser routes                         | LOCKED      | Root workspace, existing File Ask, project page and dedicated Ask                      |
-| D09 | UI polish                              | LOCKED      | Deferred until full MVP, optional separate end-stage approval                          |
-| D10 | Final deployment                       | LOCKED      | New final server/client images and recreated containers; test directly                 |
-| D11 | README                                 | LOCKED      | A05 Stage 06 only, very end                                                            |
-| D12 | Stack, auth, models, chunking, ranking | LOCKED      | Preserve verified PLAN 01 baseline, K=8/12 and MEDIUM/HIGH                             |
-| D13 | Project name/list/index/API details    | PROVISIONAL | A01 R01 choices applied; Checkpoint 01 review pending, local/runtime evidence separate |
-| D14 | Client project citation snapshot       | PROVISIONAL | Bounded complete metadata consistency map; exact strategy in A04                       |
-| D15 | Runtime target/budget/fault boundaries | OPEN        | A03 campaign separately approved and closed; fresh approval before future runtime      |
-| D16 | One-command startup implementation     | PROVISIONAL | Existing tooling and additive host setup; finalize in A05                              |
-| D17 | Fresh-install environment              | OPEN        | Safe owner-approved clean environment; no current volume reset                         |
-| D18 | Staged dual-revision replacement       | SUPERSEDED  | Replaced by D05; no user-visible versioning                                            |
-| D19 | Earlier 50-file capacity proposal      | SUPERSEDED  | Replaced by D04                                                                        |
+| ID  | Decision                               | State                      | Selection / Treatment                                                                                |
+| --- | -------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| D01 | Project deletion                       | LOCKED                     | Empty-only; no cascade/detach (accepted interpretation)                                              |
+| D02 | Individual member file                 | LOCKED                     | Same individual operations; existing File Ask route                                                  |
+| D03 | Project Ask eligibility                | LOCKED                     | All owned, ready, recovery-safe members; empty scope conflict                                        |
+| D04 | Project capacity                       | LOCKED                     | 20 total canonical member files                                                                      |
+| D05 | Content replacement                    | LOCKED                     | Delete-first, re-ingest; no staged parallel content                                                  |
+| D06 | Minimal recovery design                | LOCKED                     | Reuse File status/revision/recovery; exact transition predicates in A03                              |
+| D07 | Replacement metadata                   | LOCKED                     | Preserve stable ID/owner/project/name/description; new revision/MIME/size                            |
+| D08 | Browser routes                         | LOCKED                     | Root workspace, existing File Ask, project page and dedicated Ask                                    |
+| D09 | UI polish                              | LOCKED / timing SUPERSEDED | A04 dark/Poppins functional MVP; A05 application-wide polish now planned mandatory                   |
+| D10 | Final deployment                       | LOCKED                     | New final server/client images and recreated containers; test directly                               |
+| D11 | README                                 | LOCKED                     | A05 Stage 06 only, very end                                                                          |
+| D12 | Stack, auth, models, chunking, ranking | LOCKED                     | Preserve verified PLAN 01 baseline, K=8/12 and MEDIUM/HIGH                                           |
+| D13 | Project name/list/index/API details    | PROVISIONAL                | A01 R01 choices applied; Checkpoint 01 review pending, local/runtime evidence separate               |
+| D14 | Client project citation snapshot       | LOCKED                     | Fresh complete <=20 member GET before each POST; frozen exact pair/MIME map; no client authorization |
+| D15 | Runtime target/budget/fault boundaries | A04 CLOSED / FUTURE OPEN   | A04 native campaign separately approved and closed; fresh approval before A05/future runtime         |
+| D16 | One-command startup implementation     | PROVISIONAL                | Existing tooling and additive host setup; finalize in A05                                            |
+| D17 | Fresh-install environment              | OPEN                       | Safe owner-approved clean environment; no current volume reset                                       |
+| D18 | Staged dual-revision replacement       | SUPERSEDED                 | Replaced by D05; no user-visible versioning                                                          |
+| D19 | Earlier 50-file capacity proposal      | SUPERSEDED                 | Replaced by D04                                                                                      |
 
 - D06/D07 are resolved by owner approval of A03: existing-field managed pointer/recovery and stable metadata with guarded revision/MIME/size rotation. No additional persistence infrastructure is authorized.
 - The five-amendment structure and checkpoint sequence are approved. Stage 01 for A02 before combined Stage 02 is the agreed interpretation of the execution sequence.
@@ -1036,3 +1067,11 @@ Awaiting explicit owner approval for <next stage / checkpoint / separate Git wor
 | P06       | A03.04–A03.08 stale exclusion, recovery and concurrency                                | PASS |
 
 - Stage 02 FINISHED; A03 independently IMPLEMENTED & VERIFIED. A01/A02/P01–P04 and PLAN 01 verification retained; P07–P10 NOT RUN, PLAN 02 NOT YET BUILT. Sixteen paid questions passed without answer replay,93 provider requests, USD 1.459428 conservative reservation within USD 5. All ledgered identities/points absent and all four original containers stopped; unchanged app images and no Git mutation. STOP at Checkpoint 04.
+
+## A04 Stage 02 Actual Acceptance — 2026-12-13
+
+- Owner separately approved the bounded native campaign. Actual [evidence](CONTEXT.md#a04-stage-02--2026-12-13) and [reproduction](MANUAL.md#a04-stage-02-actual-native-reproduction) supersede pending A04/P07 states while preserving initial tables and historical results.
+- A04.01–A04.07 each independently local/runtime/full PASS. Complete functional UI,12 actual paid questions, independent9-grounded/3-abstained review, controlled rare failures, native store persistence, font/accessibility and final648-server/273-client regression/import/build/format checks passed.
+- Exact main/supplement fixture cleanup, unrelated canonical/vector/index/private preservation and original stopped infrastructure restoration PASS. No application image/container change or Git mutation.
+- A04 Stages01/02 FINISHED; A04 and Functional MVP UI IMPLEMENTED & VERIFIED; P07 PASS. A01–A03/P01–P06 verification retained with affected regressions PASS. P08–P10 NOT RUN; mandatory A05 application-wide polish/final container acceptance/startup/submission remains unimplemented; PLAN02 NOT YET BUILT.
+- D15 A04 runtime authority is exhausted. Checkpoint05 REACHED; STOP for owner review, separate commit authorization and explicit A05 approval. No continuing services/provider, README or packaging authorization follows.

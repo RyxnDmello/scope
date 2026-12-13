@@ -1,6 +1,15 @@
 # Scope — Server Engineering Standards
 
-## Current A03 Native Checkpoint 04
+## Current PLAN 02 A04 Integration Boundary — 2026-12-13
+
+- Owner approved [A04](../prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) complete client MVP, deterministic Stage 01 and separately approved native Stage 02. Stages 01/02 are FINISHED; A04 and functional MVP UI IMPLEMENTED & VERIFIED for all mandatory native acceptance. P07 PASS, P08–P10 NOT RUN; PLAN 02 NOT YET BUILT. Checkpoint 05 reached; STOP for owner review and separate commit/A05 approval. Current runtime authority is exhausted.
+- A01–A03 / P01–P06 independently IMPLEMENTED & VERIFIED. No production server API/model/auth/retrieval/replacement change is authorized or needed. Client exact-pair snapshots do not replace server authorization or hidden recovery eligibility.
+- Stage 01 may add guarded acceptance-only assets/observers, offline fixture qualification and deterministic regression. No Docker CLI, live stores/provider, native application startup, Git mutation or README.
+- Stage 02 must identify actual targets, native processes, existing store transitions, fresh budgets/privacy, controlled faults, exact journal/cleanup and restoration before GO. Existing application containers stay stopped; no image build/recreation.
+- A04 full native acceptance reaches Checkpoint 05; A05 separately owns polish and comprehensive final Linux container acceptance/startup/submission. PLAN 01 packaging references below remain historical.
+- Actual native results, controlled/live distinctions, exact cleanup and preservation/restoration PASS: [CONTEXT](../prompts/PLAN_02/CONTEXT.md#a04-stage-02--2026-12-13), [MANUAL](../prompts/PLAN_02/MANUAL.md#a04-stage-02-actual-native-reproduction). All four original containers stopped; no continuing service/provider or Git authorization.
+
+## Historical A03 Native Checkpoint 04
 
 - A03 Stage 02 FINISHED / IMPLEMENTED & VERIFIED; eight full acceptance PASS. Native current compiled app, real stores/auth/multipart/SSE, sixteen paid semantic/regression cases and controlled lifecycle/acknowledgement/recovery/concurrency evidence passed. [CONTEXT](../prompts/PLAN_02/CONTEXT.md#a03-stage-02--2026-12-13) preserves failed harness checks and corrected reruns.
 - Production behavior is unchanged after final Stage 01 source: same exact delete-first contract and shared timestamp-fenced ingestion. New Stage 02 utilities are acceptance-only, explicit-live/IPC gated, pre-dispatch journaled and capped; the six historical utilities remain unchanged.
@@ -35,7 +44,7 @@
 
 ## Current Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded by the completed combined Stage 02 boundary above; Git actions remain unauthorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#historical-plan-01-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded by the completed combined Stage 02 boundary above; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.

@@ -51,6 +51,9 @@ export const authSchema = z.strictObject({
 });
 
 export type PublicUser = z.infer<typeof userSchema>;
+
 export type LoginInput = z.infer<typeof loginSchema>;
+
 export type AuthResponse = z.infer<typeof authSchema>;
+
 export type RegisterInput = z.infer<typeof registerSchema>;

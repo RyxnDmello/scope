@@ -15,7 +15,7 @@ export const updateSchema = metadataSchema.refine(
 
 export const fileSchema = z.strictObject({
   id: canonicalIdSchema,
-  projectId: z.null(),
+  projectId: canonicalIdSchema.nullable(),
   name: fileNameSchema,
   description: z.string().max(1000),
   status: z.enum(["processing", "ready", "failed", "deleting"]),
@@ -49,7 +49,11 @@ export const fileListSchema = z
   })
   .refine(
     (value) =>
-      value.files.length <= value.limit && value.files.length <= value.total,
+      Number.isSafeInteger(value.total) &&
+      Number.isSafeInteger(value.offset) &&
+      value.files.length <= value.limit &&
+      value.files.length <= value.total &&
+      new Set(value.files.map((file) => file.id)).size === value.files.length,
   );
 
 export const uploadSchema = z.strictObject({
@@ -76,8 +80,13 @@ export const questionSchema = z.strictObject({
 });
 
 export type FileDto = z.infer<typeof fileSchema>;
+
 export type FilePage = z.infer<typeof fileListSchema>;
+
 export type UploadInput = z.infer<typeof uploadSchema>;
+
 export type UpdateInput = z.infer<typeof updateSchema>;
+
 export type Pagination = z.infer<typeof paginationSchema>;
+
 export type QuestionInput = z.infer<typeof questionSchema>;

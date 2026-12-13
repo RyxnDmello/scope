@@ -1,6 +1,17 @@
 # Scope — Repository Engineering Standards
 
-## Current PLAN 02 A03 Checkpoint 04 — 2026-12-13
+## Current PLAN 02 A04 Authorization — 2026-12-13
+
+- Owner explicitly approved [A04 — Frontend Integration & MVP Completion](prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) after committed Checkpoint 04, superseding foundation-only A04 and optional-polish timing.
+- Both stages belong to A04. Stage 01 implements the complete functional MVP and deterministic verification; Stage 02 is separately approved native production-build Next.js/compiled Express acceptance with existing Docker-hosted stores. Stage 01 and separately approved native Stage 02 are FINISHED. A04 and the functional MVP UI are IMPLEMENTED & VERIFIED for all mandatory native acceptance. P07 PASS; Checkpoint 05 reached. Next authorized action: NONE — STOP for owner review, separate commit authorization and explicit A05 approval.
+- Approved UI: neutral-black dark-only, locally bundled Poppins throughout, combined root workspace, complete maximum-20 project membership, shared ChatGPT-inspired File/Project Ask with compact document cards.
+- D14 is LOCKED: fresh complete member metadata before every Project Ask, exact request-local file/revision/MIME consistency checks; Express remains the authorization authority. Backend/auth/retrieval/replacement contracts remain verified and unchanged.
+- A05 — UI Refinement, Final Acceptance & Submission owns planned mandatory application-wide polish, comprehensive PLAN 01 + PLAN 02 final acceptance, final application images/containers, startup and README last. It requires separate authorization.
+- No Stage 01 Docker CLI, live datastore/provider access, native application service startup, Git mutation or README. STOP after local evidence/explain-back and exact proposed Stage 02 campaign; Checkpoint 05 occurs only after full A04 native acceptance.
+- A01–A03 / P01–P06 retain independent verification and affected regressions PASS; P07 PASS; P08–P10 NOT RUN. PLAN 01 historical verification retained; PLAN 02 NOT YET BUILT. D13/D16/D17 unchanged; D15 A04 campaign approved and closed, future runtime approval remains separate. Exact fixture cleanup, unrelated preservation and all-four-stopped restoration PASS; no app image/container or Git mutation.
+- Historical checkpoint and PLAN 01 stage policies below retain their dated evidence; they do not constrain or authorize this new A04 scope. Current evidence: [CONTEXT](prompts/PLAN_02/CONTEXT.md#a04-stage-02--2026-12-13).
+
+## Historical PLAN 02 A03 Checkpoint 04 — 2026-12-13
 
 - Owner separately approved the A03 native Stage 02 plan after Stage 01 review. It is FINISHED / IMPLEMENTED & VERIFIED, eight independent full acceptance PASS. [CONTEXT](prompts/PLAN_02/CONTEXT.md#a03-stage-02--2026-12-13) records actual native MongoDB/Qdrant/HTTP/SSE, sixteen paid cases, controlled faults, retained harness failures/corrections and independent source-entailment review; [MANUAL](prompts/PLAN_02/MANUAL.md#a03-stage-02-native-reproduction-and-checkpoint-04) owns reproduction.
 - Delete-first `PATCH /api/files/:fileId/replace` preserves canonical identity/ownership/membership/name/description, confirms exact old cleanup and all-file absence before revision/MIME/size rotation, then uses shared fenced ingestion/recovery. No version history, rollback, new lifecycle fields or retrieval-policy change.
@@ -28,7 +39,7 @@
 - Exact ledgered fixtures are absent; unrelated data, private files, images, containers, network and volumes are preserved. All four existing application/datastore containers are stopped, matching the owner-approved original state.
 - STOP at Checkpoint 03. No further service/datastore/provider action, Git staging/commit/push/branch change, A03 work or README generation is authorized. See [MANUAL](prompts/PLAN_02/MANUAL.md#combined-stage-02-native-runtime-reproduction).
 
-## Current Stage 03 Policy — 2026-12-13
+## Historical PLAN 01 Stage 03 Policy — 2026-12-13
 
 - Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
 - Stage 03A was limited to packaging/local checks; its Docker/live-operation prohibition was preserved. The owner subsequently explicitly approved Stage 03B and its bounded final-container runtime plan.

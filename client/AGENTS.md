@@ -1,5 +1,18 @@
 # Scope — Client Engineering Standards
 
+## Current PLAN 02 A04 Client Contract — 2026-12-13
+
+- Owner-approved [A04](../prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) supersedes foundation-only client work. Stage 01 implements the complete functional MVP; Stage 02 owns separately approved native integrated browser/store/provider acceptance. Stages 01/02 FINISHED. Functional MVP UI and A04: IMPLEMENTED & VERIFIED for all mandatory native acceptance; P07 PASS. P08–P10 NOT RUN, PLAN 02 NOT YET BUILT. Checkpoint 05 reached; STOP for owner review and separate commit/A05 approval.
+- Routes: combined projects/standalone `/`, `/projects/[projectId]`, `/projects/[projectId]/ask`, existing `/files/[fileId]`, login/register. No separate index routes.
+- Use neutral-black dark-only tokens and locally bundled licensed Poppins 400/500/600/700, including forms/portals/Markdown/code. Sidebar, compact document cards and shared Ask are functional MVP; application-wide polish is planned in A05.
+- Strict File DTO has explicit nullable canonical membership. Root list/upload remains null-only; project lists/uploads require exact project ID. Complete members use one `limit=20&offset=0` GET, distinct IDs, total <=20 and exact length/membership; all states count.
+- Project keys: `private/generation/projects/list/limit/offset`, `detail/id`, `members/id`; existing File keys retained. Current-generation invalidation, old-read cancellation, safe GET retry only, no mutation/Ask replay.
+- Destructive mutations retire File and affected Project exchanges before dispatch. Client-lifetime pending/uncertain state survives route remount; only a fresh post-settlement metadata read reconciles Ask. No rollback claim; an explicit cleanup-delete retry remains allowed.
+- D14 LOCKED: every Project Ask freshly fetches complete members, freezes ready file/revision/MIME descriptors, sends question-only JSON. Public readiness is not recovery-safe eligibility. Exact-pair/MIME citation matching is consistency checking, not authorization.
+- Shared strict SSE: File S1–S8, Project S1–S12; Unicode code-point deltas; retained 256 KiB answer/64 KiB excerpt/4 MiB frame/8 MiB stream limits; valid EOF before trusted sources. Safe Markdown, no remote model links/images, route/session/revision retirement and page-local independent questions.
+- A01–A03 remain independently verified; no new integrated-browser claim from local tests. Stage 01 has no Docker/live-store/Gemini/native-service/Git/README operation. Stage 02 and A05 require separate approvals.
+- Actual native Chrome workflows, frozen paid semantic review, controlled S12/races/EOF, accessibility/fonts, persistence and exact cleanup/preservation/restoration PASS. All owned native services stopped and original containers restored stopped. Earlier PLAN 01 and A01–A03 evidence below remains historical; [current evidence](../prompts/PLAN_02/CONTEXT.md#a04-stage-02--2026-12-13). Runtime authority is exhausted; no A05/Git/README action.
+
 ## A03 Backend Replacement Consumer Contract
 
 - A03 backend Stage 01/02 FINISHED / IMPLEMENTED & VERIFIED; eight full acceptance PASS at Checkpoint 04. Actual native server/store/provider evidence is independent of deferred client integration.
@@ -16,9 +29,9 @@
 - Existing frame/stream caps are 4 MiB/8 MiB. A02 preserves server input/output caps; its serialization audit is in MANUAL. Review future Project consumption under A04 rather than changing client validators now.
 - No member/project browser workflow or replacement is accepted at Checkpoint 03. Existing PLAN 01 acceptance is historical; new deterministic client regressions are recorded separately. No client source edits, Git mutation or further runtime operation is authorized. See [PLAN 02 evidence](../prompts/PLAN_02/CONTEXT.md).
 
-## Current Packaging Policy — 2026-12-13
+## Historical PLAN 01 Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final-container browser/live-provider workflows, controlled regressions, persistence and cleanup passed. Only the completed native server A01/A02 scope above supersedes that closure; Git actions remain unauthorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#historical-plan-01-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final-container browser/live-provider workflows, controlled regressions, persistence and cleanup passed. Only the completed native server A01/A02 scope above supersedes that closure; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Environment templates/private layout follow the [root environment conventions](../AGENTS.md#environment-file-conventions); client examples contain empty assignments only.

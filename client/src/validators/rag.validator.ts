@@ -6,7 +6,7 @@ const pagesSchema = z.number().int().positive().max(300).nullable();
 
 export const citationSchema = z
   .strictObject({
-    sourceId: z.string().regex(/^S[1-8]$/),
+    sourceId: z.string().regex(/^S(?:[1-9]|1[0-2])$/),
     fileId: canonicalIdSchema,
     fileName: z.string().min(1).max(255),
     revisionId: canonicalIdSchema,
@@ -26,22 +26,36 @@ export const citationSchema = z
         value.pageEnd >= value.pageStart),
   );
 
-export const deltaSchema = z.strictObject({ text: z.string().max(4096) });
-export const citationsSchema = z.strictObject({
-  citations: z.array(citationSchema).max(8),
+export const deltaSchema = z.strictObject({
+  text: z.string().refine((text) => [...text].length <= 4096),
 });
+
+export const citationsSchema = z.strictObject({
+  citations: z.array(citationSchema).max(12),
+});
+
 export const doneSchema = z.strictObject({
   status: z.enum(["answered", "abstained"]),
 });
 
 export type Citation = z.infer<typeof citationSchema>;
+
 export type AnswerStatus = z.infer<typeof doneSchema>["status"];
 
-export interface AskScope {
+export interface FileAskScope {
+  kind?: "file";
   fileId: string;
   revisionId: string;
   mimeType: "application/pdf" | "text/plain";
 }
+
+export interface ProjectAskScope {
+  kind: "project";
+  projectId: string;
+  files: readonly FileAskScope[];
+}
+
+export type AskScope = FileAskScope | ProjectAskScope;
 
 export interface AskResult {
   text: string;

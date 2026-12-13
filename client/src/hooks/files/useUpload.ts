@@ -3,23 +3,32 @@ import { useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import useFetch from "@hooks/useFetch";
 import useClient from "@hooks/useClient";
 import useAuthStore from "@hooks/auth/useAuthStore";
 
 import fileService from "@services/file.service";
+import projectService from "@services/project.service";
 
-import { fileKeys } from "@config/query.config";
+import { fileKeys, projectKeys } from "@config/query.config";
 
 import { uploadSchema, type UploadInput } from "@validators/file.validator";
 
 import { abortedError } from "@errors/ClientError";
 
-export default function useUpload(onSuccess?: () => void) {
+export default function useUpload(onSuccess?: () => void, projectId?: string) {
   const client = useClient();
-  const { request } = useFetch();
 
   const busy = useRef(false);
+
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const sessionGeneration = useAuthStore((state) => state.sessionGeneration);
 
@@ -37,17 +46,22 @@ export default function useUpload(onSuccess?: () => void) {
   const selectFile = (file: File | undefined) => {
     if (!file) {
       resetField("file");
+
       return;
     }
 
-    setValue("file", file, { shouldValidate: true });
+    setValue("file", file, {
+      shouldValidate: true,
+    });
   };
 
   const uploadFile = async (input: UploadInput) => {
     const generation = client.store.getState().sessionGeneration;
 
     try {
-      const uploaded = await fileService.upload(request, input);
+      const uploaded = projectId
+        ? await projectService.upload(client.request, projectId, input)
+        : await fileService.upload(client.request, input);
 
       return {
         file: uploaded,
@@ -56,8 +70,16 @@ export default function useUpload(onSuccess?: () => void) {
     } finally {
       if (client.store.getState().sessionGeneration === generation) {
         void client.queryClient.invalidateQueries({
-          queryKey: fileKeys.lists(generation),
+          queryKey: projectId
+            ? projectKeys.members(generation, projectId)
+            : fileKeys.lists(generation),
         });
+
+        if (projectId) {
+          void client.queryClient.invalidateQueries({
+            queryKey: projectKeys.detail(generation, projectId),
+          });
+        }
       }
     }
   };
@@ -89,8 +111,17 @@ export default function useUpload(onSuccess?: () => void) {
   };
 
   const submitUpload = handleSubmit(async (input) => {
+    const generation = client.store.getState().sessionGeneration;
+
     await upload(input)
       .then(() => {
+        if (
+          !mounted.current ||
+          generation !== client.store.getState().sessionGeneration
+        ) {
+          return;
+        }
+
         reset();
         onSuccess?.();
       })

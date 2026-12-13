@@ -1,4 +1,5 @@
 export type RequestPolicy = "public" | "protected" | "cookie";
+
 export type RequestMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
 export interface RequestOptions<T> {

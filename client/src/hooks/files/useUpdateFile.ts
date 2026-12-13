@@ -8,8 +8,6 @@ import useClient from "@hooks/useClient";
 
 import fileService from "@services/file.service";
 
-import { fileKeys } from "@config/query.config";
-
 import {
   updateSchema,
   type FileDto,
@@ -18,11 +16,24 @@ import {
 
 import ClientError, { abortedError } from "@errors/ClientError";
 
+import { cancelFileReads, invalidateFile } from "./reconcile";
+
 export default function useUpdateFile(file: FileDto, onSuccess?: () => void) {
+  const busy = useRef(false);
+
+  const mounted = useRef(true);
+
   const client = useClient();
+
   const { request } = useFetch();
 
-  const busy = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const {
     reset,
@@ -53,16 +64,25 @@ export default function useUpdateFile(file: FileDto, onSuccess?: () => void) {
     const generation = client.store.getState().sessionGeneration;
 
     try {
-      return await fileService.update(request, file.id, input);
+      await cancelFileReads(client, generation, file.id, file.projectId);
+
+      if (
+        generation !== client.store.getState().sessionGeneration ||
+        !mounted.current
+      ) {
+        throw abortedError();
+      }
+
+      return await fileService.update(
+        request,
+        file.id,
+        input,
+        undefined,
+        file.projectId,
+      );
     } finally {
       if (client.store.getState().sessionGeneration === generation) {
-        void client.queryClient.invalidateQueries({
-          queryKey: fileKeys.lists(generation),
-        });
-
-        void client.queryClient.invalidateQueries({
-          queryKey: fileKeys.detail(generation, file.id),
-        });
+        await invalidateFile(client, generation, file.id, file.projectId);
       }
     }
   };
@@ -86,8 +106,17 @@ export default function useUpdateFile(file: FileDto, onSuccess?: () => void) {
   };
 
   const submitUpdate = handleSubmit(async (input) => {
+    const generation = client.store.getState().sessionGeneration;
+
     await update(input)
-      .then(() => onSuccess?.())
+      .then(() => {
+        if (
+          mounted.current &&
+          generation === client.store.getState().sessionGeneration
+        ) {
+          onSuccess?.();
+        }
+      })
       .catch(() => {});
   });
 

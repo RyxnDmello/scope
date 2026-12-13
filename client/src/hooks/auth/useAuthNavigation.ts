@@ -11,6 +11,7 @@ export default function useAuthNavigation(
   destination = "/",
 ) {
   const router = useRouter();
+
   const pathname = usePathname();
 
   const { status, restore, restorationError } = useAuth();
@@ -22,6 +23,7 @@ export default function useAuthNavigation(
   useEffect(() => {
     if (isProtected && status === "unauthenticated") {
       const returnTo = safeDestination(pathname);
+
       router.replace("/login?returnTo=" + encodeURIComponent(returnTo));
     }
 

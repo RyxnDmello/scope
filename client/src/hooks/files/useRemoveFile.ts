@@ -1,8 +1,8 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import useFetch from "@hooks/useFetch";
 import useClient from "@hooks/useClient";
+import useAuthStore from "@hooks/auth/useAuthStore";
 
 import fileService from "@services/file.service";
 
@@ -10,59 +10,73 @@ import { fileKeys } from "@config/query.config";
 
 import { abortedError } from "@errors/ClientError";
 
-export default function useRemoveFile(fileId: string) {
+import { cancelFileReads, invalidateFile } from "./reconcile";
+
+export default function useRemoveFile(
+  fileId: string,
+  projectId?: string | null,
+  onSuccess?: () => void,
+) {
   const client = useClient();
-  const { request } = useFetch();
 
-  const busy = useRef(false);
+  const mounted = useRef(true);
 
-  const removeFile = async () => {
-    const generation = client.store.getState().sessionGeneration;
+  const currentGeneration = useAuthStore((state) => state.sessionGeneration);
 
-    try {
-      await fileService.remove(request, fileId);
+  const origin = useRef(currentGeneration);
 
-      if (client.store.getState().sessionGeneration === generation) {
-        client.retireFile(fileId);
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const { mutateAsync, error, isPending } = useMutation({
+    mutationFn: async () => {
+      const generation = client.store.getState().sessionGeneration;
+
+      origin.current = generation;
+
+      client.beginFileMutation(fileId, projectId, true);
+
+      try {
+        await cancelFileReads(client, generation, fileId, projectId);
+
+        if (
+          generation !== client.store.getState().sessionGeneration ||
+          !mounted.current
+        ) {
+          throw abortedError();
+        }
+
+        await fileService.remove(client.request, fileId);
+
+        if (
+          generation !== client.store.getState().sessionGeneration ||
+          !mounted.current
+        ) {
+          throw abortedError();
+        }
+
+        onSuccess?.();
 
         client.queryClient.removeQueries({
           queryKey: fileKeys.detail(generation, fileId),
         });
+      } finally {
+        if (generation === client.store.getState().sessionGeneration) {
+          client.finishFileMutation(fileId);
+          await invalidateFile(client, generation, fileId, projectId);
+        }
       }
-    } finally {
-      if (client.store.getState().sessionGeneration === generation) {
-        void client.queryClient.invalidateQueries({
-          queryKey: fileKeys.lists(generation),
-        });
-
-        void client.queryClient.invalidateQueries({
-          queryKey: fileKeys.detail(generation, fileId),
-        });
-      }
-    }
-  };
-
-  const { mutateAsync, error, isPending } = useMutation({
-    mutationFn: removeFile,
+    },
   });
 
-  const remove = async () => {
-    if (busy.current) {
-      throw abortedError();
-    }
-
-    busy.current = true;
-
-    try {
-      await mutateAsync();
-    } finally {
-      busy.current = false;
-    }
-  };
-
   return {
-    error,
-    isPending,
-    remove,
+    error: origin.current === currentGeneration ? error : null,
+    isPending: origin.current === currentGeneration && isPending,
+    remove: mutateAsync,
   };
 }

@@ -32,7 +32,6 @@ describe("public configuration", () => {
       expect(parseApiUrl(value).endsWith("/")).toBe(false);
     },
   );
-
   it.each([
     undefined,
     "",
@@ -46,7 +45,6 @@ describe("public configuration", () => {
     expect(() => parseApiUrl(value)).toThrow();
   });
 });
-
 describe("actual public DTO and form boundaries", () => {
   it.each([
     ["user", userSchema, user],
@@ -59,18 +57,16 @@ describe("actual public DTO and form boundaries", () => {
       false,
     );
   });
-
   it.each(["processing", "ready", "failed", "deleting"])(
     "accepts file lifecycle %s",
     (status) => {
       expect(fileSchema.safeParse({ ...file, status }).success).toBe(true);
     },
   );
-
   it.each([
     { id: "bad" },
     { id: "A".repeat(24) },
-    { projectId: user.id },
+    { projectId: "not-a-canonical-project" },
     { revisionId: null },
     { sizeBytes: -1 },
     { mimeType: "image/png" },
@@ -80,23 +76,19 @@ describe("actual public DTO and form boundaries", () => {
   ])("rejects malformed file fields %j", (patch) => {
     expect(fileSchema.safeParse({ ...file, ...patch }).success).toBe(false);
   });
-
   it("accepts actual list shape and rejects inconsistent pagination", () => {
     const page = { files: [file], total: 1, limit: 50, offset: 0 };
-
     expect(fileListSchema.safeParse(page).success).toBe(true);
     expect(fileListSchema.safeParse({ ...page, total: 0 }).success).toBe(false);
     expect(fileListSchema.safeParse({ ...page, limit: 0 }).success).toBe(false);
     expect(paginationSchema.parse({})).toEqual({ limit: 50, offset: 0 });
   });
-
   it("mirrors Unicode registration/login constraints and preserves passwords", () => {
     const input = {
       name: "  李 😀  ",
       email: " TEST@EXAMPLE.COM ",
       password: " ".repeat(15),
     };
-
     expect(registerSchema.parse(input)).toEqual({
       ...input,
       name: "李 😀",
@@ -120,7 +112,6 @@ describe("actual public DTO and form boundaries", () => {
       loginSchema.safeParse({ email: user.email, password: "" }).success,
     ).toBe(false);
   });
-
   it("allows only metadata and independent questions", () => {
     expect(updateSchema.safeParse({}).success).toBe(false);
     expect(updateSchema.safeParse({ description: "" }).success).toBe(true);
@@ -138,7 +129,6 @@ describe("actual public DTO and form boundaries", () => {
       questionSchema.safeParse({ question: "why", history: [] }).success,
     ).toBe(false);
   });
-
   it("accepts one bounded PDF/TXT without trusting signatures", () => {
     expect(
       uploadSchema.safeParse({
@@ -162,7 +152,6 @@ describe("actual public DTO and form boundaries", () => {
       }).success,
     ).toBe(false);
   });
-
   it("enforces exact error envelopes and empty responses", async () => {
     expect(
       errorSchema.safeParse({ error: "Safe", code: "FILE_NOT_READY" }).success,

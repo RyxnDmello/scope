@@ -3,7 +3,6 @@ import {
   paginationSchema,
   type Pagination,
 } from "@validators/file.validator";
-
 import { parseJson, validateInput } from "@validators/response.validator";
 
 import type { ApiRequest } from "@type/http";
@@ -25,7 +24,11 @@ const list = (
     parse: async (response) => {
       const page = await parseJson(fileListSchema)(response);
 
-      if (page.limit !== limit || page.offset !== offset) {
+      if (
+        page.limit !== limit ||
+        page.offset !== offset ||
+        page.files.some((file) => file.projectId !== null)
+      ) {
         throw protocolError();
       }
 

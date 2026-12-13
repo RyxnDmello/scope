@@ -5,6 +5,7 @@ import { Pencil, Trash2 } from "lucide-react";
 
 import useUpdateFile from "@hooks/files/useUpdateFile";
 import useRemoveFile from "@hooks/files/useRemoveFile";
+import useFileAvailability from "@hooks/files/useFileAvailability";
 
 import {
   Dialog,
@@ -16,6 +17,8 @@ import {
 
 import type { FileDto } from "@validators/file.validator";
 
+import ReplaceDialog from "./ReplaceDialog";
+
 interface FileActionsProps {
   file: FileDto;
   onDeleted?: () => void;
@@ -25,6 +28,7 @@ function EditDialog({ file }: FileActionsProps) {
   const [isOpen, setOpen] = useState(false);
 
   const close = () => setOpen(false);
+
   const { register, submitUpdate, errors, error, isPending } = useUpdateFile(
     file,
     close,
@@ -117,15 +121,21 @@ function EditDialog({ file }: FileActionsProps) {
 
 function DeleteDialog({ file, onDeleted }: FileActionsProps) {
   const hasDeleted = useRef(false);
+
   const [isOpen, setOpen] = useState(false);
 
-  const { remove, error, isPending } = useRemoveFile(file.id);
+  const { remove, error, isPending } = useRemoveFile(
+    file.id,
+    file.projectId,
+    () => finishDelete(),
+  );
 
   const finishDelete = () => {
     hasDeleted.current = true;
     setOpen(false);
     onDeleted?.();
   };
+
   const restoreFocus = (event: Event) => {
     if (hasDeleted.current) {
       event.preventDefault();
@@ -139,9 +149,7 @@ function DeleteDialog({ file, onDeleted }: FileActionsProps) {
   };
 
   const confirmDelete = () => {
-    void remove()
-      .then(finishDelete)
-      .catch(() => {});
+    void remove().catch(() => {});
   };
 
   return (
@@ -200,10 +208,19 @@ function DeleteDialog({ file, onDeleted }: FileActionsProps) {
 }
 
 export default function FileActions({ file, onDeleted }: FileActionsProps) {
+  const { pending } = useFileAvailability(file.id);
+
   return (
-    <div className="flex shrink-0 gap-1">
+    <fieldset
+      disabled={pending}
+      className="flex shrink-0 gap-1"
+      aria-label={"Actions for " + file.name}
+    >
+      <ReplaceDialog file={file} />
+
       <EditDialog file={file} />
+
       <DeleteDialog file={file} onDeleted={onDeleted} />
-    </div>
+    </fieldset>
   );
 }

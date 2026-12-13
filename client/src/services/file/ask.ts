@@ -1,7 +1,7 @@
 import ragService from "@services/rag.service";
 
-import type { AskScope } from "@validators/rag.validator";
 import { questionSchema } from "@validators/file.validator";
+import type { FileAskScope } from "@validators/rag.validator";
 import { canonicalIdSchema } from "@validators/auth.validator";
 import { validateInput } from "@validators/response.validator";
 
@@ -9,7 +9,7 @@ import type { ApiRequest } from "@type/http";
 
 const ask = (
   request: ApiRequest,
-  scope: AskScope,
+  scope: FileAskScope,
   question: string,
   onDelta: (text: string) => void,
   signal?: AbortSignal,

@@ -11,6 +11,7 @@ const update = (
   fileId: string,
   input: UpdateInput,
   signal?: AbortSignal,
+  projectId?: string | null,
 ) => {
   const id = validateInput(inputIdSchema, fileId);
 
@@ -20,7 +21,7 @@ const update = (
     status: 200,
     signal,
     json: validateInput(updateSchema, input),
-    parse: parseFile(id),
+    parse: parseFile(id, false, projectId),
   });
 };
 

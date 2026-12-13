@@ -7,6 +7,7 @@ import type { ApiRequest, RequestOptions } from "@type/http";
 /** Stable React request entry; domain services remain ordinary functions. */
 export default function useFetch() {
   const client = useClient();
+
   const lifetime = useRef(new AbortController());
 
   useEffect(() => {

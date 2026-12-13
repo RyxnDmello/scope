@@ -11,6 +11,7 @@ export const abortable = <T>(
     if (signal.aborted) {
       void promise.catch(() => {});
       reject(abortedError());
+
       return;
     }
 

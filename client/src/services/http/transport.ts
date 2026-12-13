@@ -40,6 +40,7 @@ export const createTransport = ({
     }
 
     const target = new URL(baseUrl + path);
+
     const base = new URL(baseUrl);
 
     if (
@@ -100,7 +101,9 @@ export const createTransport = ({
     };
 
     let retried = false;
+
     let refreshed = false;
+
     let ownedResponse: Response | undefined;
 
     try {
@@ -108,6 +111,7 @@ export const createTransport = ({
         check();
 
         const headers = new Headers();
+
         const token = store.getState().accessToken;
 
         if (protectedCall && token) {
@@ -201,6 +205,7 @@ export const createTransport = ({
             apiError.code === "UNAUTHORIZED"
           ) {
             store.getState().retire();
+
             throw apiError;
           }
 
@@ -238,6 +243,7 @@ export const createTransport = ({
 
         if (response.status !== options.status) {
           void response.body?.cancel().catch(() => {});
+
           throw protocolError();
         }
 

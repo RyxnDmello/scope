@@ -476,3 +476,9 @@ Checkpoint 04: REACHED
 Next authorized action: NONE — STOP
 Awaiting owner review, separate commit authorization and explicit A04 Stage 01 approval.
 ```
+
+### A04 Successor Clarification — 2026-12-13
+
+- Owner-approved [A04 — Frontend Integration & MVP Completion](04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) supersedes this amendment's earlier future foundation-only/A05 frontend timing.
+- A04 Stage01 delivers complete functional MVP plus deterministic checks; separately approved A04 Stage02 owns native functional acceptance/P07/Checkpoint05. A05 owns planned application-wide polish, comprehensive final packaged acceptance/startup/submission and README last.
+- Original requirements, stage authorizations, closed campaigns, failures and verification results above remain historical evidence; this clarification grants no runtime/Git/A05 permission.
