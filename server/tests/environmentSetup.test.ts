@@ -68,9 +68,11 @@ describe("fresh environment setup with blank templates", () => {
       expect(Object.keys(generated).join(",")).toBe(
         Object.keys(example).join(","),
       );
-      expect(outputText.replace(/^([A-Z_][A-Z0-9_]*)=.*$/gm, "$1=")).toBe(
-        templateText,
-      );
+      expect(
+        outputText
+          .replace(/\r\n/g, "\n")
+          .replace(/^([A-Z_][A-Z0-9_]*)=[^\r\n]*/gm, "$1="),
+      ).toBe(templateText.replace(/\r\n/g, "\n"));
       expect(templateText).toContain(
         "# ======================================================",
       );

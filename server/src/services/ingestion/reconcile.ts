@@ -1,20 +1,19 @@
+import { Types } from "mongoose";
+
 import File from "@models/file.model";
 
 import vectorService from "@services/vector.service";
+import { authorizeMembership, membershipFilter } from "@services/file/inspect";
 
 import { RECONCILIATION_LIMIT } from "@constants/ingestion";
 
 /**
- * Recovers a bounded set of interrupted ingestion records before startup.
+ * Recovers a globally bounded mixed-membership set before startup.
  *
- * Unknown remote writes block startup; deletion/count cannot fence a delayed upsert.
- *
- * @returns A promise that resolves after confirmed safe revision cleanup.
- * @throws An error when the recovery bound, a guard or remote uncertainty blocks startup.
+ * Unknown writes remain quarantined; no count/delete can fence a delayed upsert.
  */
 const reconcile = async () => {
   const interrupted = await File.find({
-    project: null,
     status: "processing",
   })
     .limit(RECONCILIATION_LIMIT + 1)
@@ -27,12 +26,24 @@ const reconcile = async () => {
   }
 
   for (const file of interrupted) {
+    if (
+      !(file._id instanceof Types.ObjectId) ||
+      !(file.user instanceof Types.ObjectId) ||
+      !(file.revisionId instanceof Types.ObjectId) ||
+      typeof file.recoveryRequired !== "boolean"
+    ) {
+      throw new Error("Invalid interrupted canonical state");
+    }
+
+    await authorizeMembership(file);
+
     const filter = {
       _id: file._id,
       user: file.user,
-      project: null,
+      ...membershipFilter(file.project),
       revisionId: file.revisionId,
       status: "processing" as const,
+      recoveryRequired: file.recoveryRequired,
     };
 
     const result = await File.updateOne(
@@ -65,7 +76,6 @@ const reconcile = async () => {
   }
 
   const uncertainty = await File.exists({
-    project: null,
     recoveryRequired: true,
   });
 

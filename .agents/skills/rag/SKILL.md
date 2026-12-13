@@ -6,10 +6,19 @@ description: "Use for Scope RAG work: PDF/TXT parsing, chunking, embeddings, Qdr
 # Scope — RAG Engineering Standards
 
 - **Role:** Standing technical contract for Scope's shared RAG pipeline.
-- **Status:** A02 and A03 retain independently verified native server evidence, including the approved dense/BM25 follow-up and historical failures. A04 and PLAN 01 mandatory acceptance are IMPLEMENTED & VERIFIED after separately approved Stage 03B final Linux Node 24 containers, actual PDF/TXT/provider/browser/citations/abstention, persistence and ledgered cleanup. Optional Stage 02B remains DEFERRED pending the owner's post-03B decision. This is status reconciliation only; RAG mechanics and accepted limitations are unchanged. See current PLAN CONTEXT/MANUAL.
+- **PLAN 01 Historical Status:** A02 and A03 retain independently verified native server evidence, including the approved dense/BM25 follow-up and historical failures. A04 and PLAN 01 mandatory acceptance are IMPLEMENTED & VERIFIED after separately approved Stage 03B final Linux Node 24 containers, actual PDF/TXT/provider/browser/citations/abstention, persistence and ledgered cleanup. Optional Stage 02B remains DEFERRED pending the owner's post-03B decision. This is status reconciliation only; RAG mechanics and accepted limitations are unchanged. See current PLAN CONTEXT/MANUAL.
 - **Authority:** [Root AGENTS](../../../AGENTS.md) · [Server AGENTS](../../../server/AGENTS.md) · [Client AGENTS](../../../client/AGENTS.md).
-- **Active PLAN:** [PLAN_01 — Authenticated Single-File RAG](../../../prompts/PLAN_01/PLAN_01.md).
+- **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); only A01 Stage 01 is authorized.
 - **Evidence:** Current PLAN `CONTEXT.md` and `MANUAL.md`, when created.
+
+## Current PLAN 02 A01 Lifecycle Boundary
+
+- Owner-authorized A01 Stage 01 extends shared ingestion/recovery to immutable explicit null or Project membership. A01 is `IMPLEMENTED, UNVERIFIED`; local Stage 01 verification passed. PLAN 01 historical acceptance remains verified.
+- Before member processing/side effects validate canonical owner, exact membership and owned parent. Reservation uses the short parent-write transaction; parser/provider/vector work occurs after release. All durable guards retain owner/file/project/revision/status/recovery.
+- Qdrant payload remains owner/file/revision plus established provenance; no project field or schema/ranking/model/citation/SSE change. Existing root and File Ask remain standalone-only. A02 later extends individually selected member Ask and project eligibility.
+- Startup recovery is globally bounded at 100 across both memberships, checks canonical identities and parent ownership, and preserves uncertain-write quarantine. Never repair malformed/orphan membership opportunistically.
+- Future A03 replacement is delete-first; older staged-revision intent is superseded. No replacement implementation occurs in A01.
+- Deterministic checks only: no Docker, real store/provider operation or new runtime harness. STOP at Checkpoint 01. [Evidence](../../../prompts/PLAN_02/CONTEXT.md) separates local results from combined runtime acceptance still NOT RUN.
 
 ## 0. Document Role & Instruction Hierarchy
 
@@ -143,7 +152,7 @@ flowchart TD
 - Admission is single-process: two global slots, one per user, 10 attempts per user per 15 minutes. Hold slots across buffering/native/provider completion. Await late work and discard expired provider/parser output. Do not dispatch indexing/activation after observed expiry. Once activation is dispatched, await its result and canonical confirmation; an exact confirmed ready revision without recovery uncertainty counts as success even if the deadline expires meanwhile. Preserve committed ready evidence and existing safe handling of unconfirmed state.
 - The overall 300000 ms deadline is cooperative; it cannot promise a hard parser memory/time kill. Check encryption/page count before page extraction, then bound cumulative text/chunks and await parser cleanup. No worker/distributed guarantee.
 - Qdrant retains sensitive text. Gemini processes authorized chunks. Original-free storage does not eliminate provider, backup or retention risks; deletion cannot retract prior disclosure.
-- Re-embedding can reuse complete retained chunk text where suitable. Re-parsing/rechunking and recovery from total index loss usually require original re-upload. PLAN 02 replacement accepts new bytes, stages a new revision and cleans superseded points.
+- Re-embedding can reuse complete retained chunk text where suitable. Re-parsing/rechunking and recovery from total index loss usually require original re-upload. Future PLAN 02 A03 accepts new bytes through delete-first replacement: remove old points before ingesting the new revision.
 - Detailed actual failures, checks, platform limits and later acceptance live in PLAN 01 CONTEXT/MANUAL. Reviewed successful A02 Stage 01 is required before separately approved A03 Stage 01; combined Stage 02 remains separate.
 
 ## 2. Provider Interfaces & Model Contracts
@@ -654,7 +663,7 @@ flowchart TD
 | Rename / Description        | No reindex; preserve file and revision identity                                                            |
 | Project Membership          | No reindex solely for membership; MongoDB owns membership                                                  |
 | Deletion                    | Mark deleting, remove all owned vector revisions, then remove canonical record; originals are never stored |
-| Replacement — PLAN 02       | Stage a new revision; activate only after acknowledged indexing; clean superseded revision                 |
+| Replacement — PLAN 02       | Future A03 delete-first replacement; remove old points, then ingest/activate new revision                  |
 | Embedding Model / Dimension | Approved reindex/migration required; no silent space swap                                                  |
 | Chunking Change             | Evaluate; may require re-chunking and re-embedding                                                         |
 | Generation Model            | Approval and reevaluation; no vector reindex solely for generation change                                  |
@@ -791,4 +800,4 @@ flowchart TD
 - Require normal STOP and complete provider iterator termination; blocked, truncated, nontext/tool or abnormal EOF output cannot succeed. Thought parts never become deltas. Pre-header errors use safe JSON; post-header failures use one terminal SSE error without done. Abort and retire the iterator, suppress late output, then release admission and remove listeners/timers.
 - Recheck exact canonical owner, null-project membership, ready/recovery-false state and active pairs before every evidence-bearing count, generation and successful completion. Metadata rename preserves snapshot names. No mutation lock or per-delta polling; snapshot races and prior disclosure remain explicit limits. Ask disconnect cancellation does not change A02 server-owned upload completion.
 - Local and approved real-store/provider/native evidence, independent ledgers and semantic results live in PLAN 01 CONTEXT; safe reproduction and the unchanged 20-case corpus are in [MANUAL](../../../prompts/PLAN_01/MANUAL.md), under "Amendment 03 — Stage 02 Semantic Evaluation". Valid source membership and similarity are not semantic confidence. Preserve original T03 citation failure/correction and M03 retrieval miss.
-- Recorded combined Stage 02 and subsequent approved hybrid follow-up used separate target/model/account/budget/fault/cleanup gates. The final follow-up resolved M03 and verified A03 independently; preserve original failures in CONTEXT. STOP after verification/documentation review. Further runtime work needs applicable explicit scope/approval. A04 Stages 01/02 client foundation and native-browser acceptance are verified; optional 02B remains deferred for owner choice; separately approved Stage 03B final-container acceptance passed and PLAN 02 remains unauthorized.
+- Recorded combined Stage 02 and subsequent approved hybrid follow-up used separate target/model/account/budget/fault/cleanup gates. The final follow-up resolved M03 and verified A03 independently; preserve original failures in CONTEXT. STOP after verification/documentation review. Further runtime work needs applicable explicit scope/approval. A04 Stages 01/02 client foundation and native-browser acceptance are verified; optional 02B remains deferred for owner choice; separately approved Stage 03B final-container acceptance passed and PLAN 02 authorization is limited to A01 Stage 01 above.

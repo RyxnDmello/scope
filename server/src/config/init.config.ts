@@ -3,6 +3,7 @@ import { pingQdrant } from "./qdrant.config.ts";
 
 import User from "@models/user.model";
 import File from "@models/file.model";
+import Project from "@models/project.model";
 import Session from "@models/session.model";
 
 import ingestionService from "@services/ingestion.service";
@@ -22,6 +23,7 @@ const initialize = async () => {
   const differences = await Promise.all([
     User.diffIndexes(),
     File.diffIndexes(),
+    Project.diffIndexes(),
     Session.diffIndexes(),
   ]);
 

@@ -22,6 +22,7 @@ vi.mock("@services/vector.service", () => ({
 }));
 vi.mock("@models/user.model", () => ({ default: mocks }));
 vi.mock("@models/session.model", () => ({ default: mocks }));
+vi.mock("@models/project.model", () => ({ default: mocks }));
 vi.mock("@models/file.model", () => ({ default: mocks }));
 
 beforeEach(() => {
@@ -41,8 +42,8 @@ describe("explicit operator command boundaries", () => {
   it("preserves additive model setup and leaves unrelated indexes alone", async () => {
     await import("../src/commands/setupDatabase.ts");
 
-    expect(mocks.createCollection).toHaveBeenCalledTimes(3);
-    expect(mocks.createIndexes).toHaveBeenCalledTimes(3);
+    expect(mocks.createCollection).toHaveBeenCalledTimes(4);
+    expect(mocks.createIndexes).toHaveBeenCalledTimes(4);
     expect(mocks.disconnect).toHaveBeenCalledOnce();
     expect(process.exitCode).toBe(0);
   });

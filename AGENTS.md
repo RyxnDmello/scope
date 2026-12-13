@@ -1,5 +1,15 @@
 # Scope — Repository Engineering Standards
 
+## Current PLAN 02 Policy — 2026-12-13
+
+- Owner explicitly authorized [Amendment 01 Stage 01](prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md): server implementation, deterministic checks, coding cosmetics and documentation only, on `plan-02`.
+- A01 implementation is present; local Stage 01 verification passed. A01 overall is `IMPLEMENTED, UNVERIFIED`; PLAN 02 remains `NOT YET BUILT`. PLAN 01 retains historical `IMPLEMENTED & VERIFIED` acceptance.
+- Private Project CRUD, direct member uploads and individual member metadata/edit/delete extend the canonical server. Membership is fixed at File creation; root list/upload stays explicit null. Every member entry validates owner and parent.
+- Capacity is 20 canonical members in all states. Reservation and empty-only deletion share a nonblocking parent lock and short canonical transaction with a real monotonic parent timestamp write. No parser/provider/vector work inside that boundary; no cascade, detach or movement.
+- Member File Ask and Project Ask remain A02; client member DTO/UI work remains A04/A05. Future A03 replacement is delete-first, superseding older staged-revision intent.
+- Docker, native service starts, real datastore/provider operations, setup execution and Git mutations are prohibited. Preserve current containers, private configuration, user data and README removal.
+- At Checkpoint 01 STOP for owner review. A02 Stage 01 needs explicit approval; combined A01/A02 Stage 02 requires a separate prompt after Checkpoint 02. See [CONTEXT](prompts/PLAN_02/CONTEXT.md) and [MANUAL](prompts/PLAN_02/MANUAL.md).
+
 ## Current Stage 03 Policy — 2026-12-13
 
 - Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
@@ -7,16 +17,16 @@
 - Stage 03B is FINISHED / IMPLEMENTED & VERIFIED for final Linux Node 24 images, packaged browser/live-provider workflows, restart persistence, regressions and ledgered cleanup. A04 and PLAN 01 mandatory acceptance passed; see [CONTEXT](prompts/PLAN_01/CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance).
 - Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
 - Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
-- No Git mutations, Stage 02B or PLAN 02 work is authorized. Each substage ends at its mandatory STOP.
+- No Git mutations or optional Stage 02B work is authorized. PLAN 02 authorization is limited to the current A01 Stage 01 policy above. Each substage ends at its mandatory STOP.
 - Final images/containers remain running; no temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
 
 - Repository-wide engineering instructions for `scope/`.
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
-- Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
-- Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
-- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
-- Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 is not authorized.
+- PLAN 01 Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
+- PLAN 01 Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
+- PLAN 01 Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
+- PLAN 01 Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 authorization is limited to A01 Stage 01 above.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -85,16 +95,16 @@ flowchart TD
 - Enable users to upload their own documents and ask evidence-grounded questions.
 - Prefer reliability, privacy and provenance over broad document-management functionality.
 
-| Capability     | Intended Behavior                                                          |
-| -------------- | -------------------------------------------------------------------------- |
-| Authentication | Register, log in, restore session and log out                              |
-| Files          | Private PDF/TXT uploads, metadata, metadata and deletion                   |
-| File Ask       | Questions against one owned, ready document                                |
-| Projects       | Simple named collections of directly uploaded files (PLAN 02)              |
-| Project Ask    | Questions across eligible files in an owned project (PLAN 02)              |
-| Replacement    | Activate a new content revision without retrieving stale content (PLAN 02) |
-| Citations      | Trusted file identity, source location and excerpt                         |
-| Abstention     | Decline questions not supported by retrieved evidence                      |
+| Capability     | Intended Behavior                                                 |
+| -------------- | ----------------------------------------------------------------- |
+| Authentication | Register, log in, restore session and log out                     |
+| Files          | Private PDF/TXT uploads, metadata, metadata and deletion          |
+| File Ask       | Questions against one owned, ready document                       |
+| Projects       | Simple named collections of directly uploaded files (PLAN 02)     |
+| Project Ask    | Questions across eligible files in an owned project (PLAN 02)     |
+| Replacement    | Future A03 delete-first ingestion without stale-content retrieval |
+| Citations      | Trusted file identity, source location and excerpt                |
+| Abstention     | Decline questions not supported by retrieved evidence             |
 
 ### Engineering Priorities
 
@@ -139,8 +149,9 @@ flowchart TD
 
 ### Active PLAN
 
-- Specification: [PLAN_01.md](prompts/PLAN_01/PLAN_01.md).
-- Complete each cohesive AMENDMENT before its dependent milestone. Exception: separately reviewed successful A02 Stage 01 permits A03 Stage 01; combined Stage 02 remains separately approved.
+- Specification: [PLAN_02.md](prompts/PLAN_02/PLAN_02.md); current task: [A01 Stage 01](prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md).
+- The table below retains completed PLAN 01 amendment boundaries. PLAN 02 A01 is server-only and locally checked before the combined runtime gate.
+- PLAN 02 dependency: A01 Stage 01 → Checkpoint 01 → explicitly approved A02 Stage 01 → Checkpoint 02 → separately prompted combined A01/A02 Stage 02. No automatic successor or runtime authorization.
 - Keep detailed execution evidence in the PLAN's CONTEXT and MANUAL.
 
 | AMENDMENT | Objective                               | Acceptance Boundary                                        |
@@ -152,7 +163,7 @@ flowchart TD
 
 ### Deferred Scope
 
-- **PLAN 02:** Project persistence, direct project uploads, project Ask, replacement, submission.
+- **PLAN 02:** Project Ask/member Ask, replacement, client integration and submission remain unbuilt. A01 server project/membership implementation has its separate local/runtime status above.
 - **Future:** File movement, additional formats and model upgrades after evaluation.
 - **Excluded from the initial assessment scope:**
   - Folders, nested projects, sharing and collaboration.
@@ -363,7 +374,7 @@ scope/
 
 - Target structure, not a claim that every file exists.
 - Create only files needed by the approved implementation stage.
-- Introduce `prompts/PLAN_02/` when PLAN 02 is approved.
+- `prompts/PLAN_02/` holds the approved PLAN, A01 amendment and stage-specific evidence.
 
 ### Ownership Boundaries
 
@@ -486,7 +497,7 @@ flowchart TD
 
 - Files and projects have name and description, plus necessary internal metadata.
 - All canonical file IDs remain stable across metadata changes and content replacement.
-- PLAN 01 files have `project = null`; project persistence belongs to PLAN 02.
+- Existing PLAN 01 files retain explicit `project = null`. A01 adds immutable nullable Project membership; missing canonical membership is invalid.
 - Use explicit DTO serialization; do not expose BSON or internal model fields to the client.
 - Qdrant owner/file/revision payloads use serialized ObjectIds indexed as keywords.
 
@@ -524,7 +535,7 @@ flowchart TD
 - Metadata updates preserve identity, revision and embeddings.
 - Delete all owned revisions before final canonical removal.
 - Keep failed cleanup unavailable and retryable; reconcile interrupted ingestion.
-- PLAN 02 replacement stages a new revision before switching the active revision.
+- Future PLAN 02 A03 uses approved delete-first replacement: make unavailable, remove old points, then ingest a new revision; no staged parallel content.
 - MongoDB transactions do not make Qdrant or provider calls atomic.
 
 ### RAG Baseline

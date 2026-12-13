@@ -6,8 +6,8 @@ import ApiError from "@errors/ApiError";
 
 import type { PatchFile } from "@validators/file/fields";
 
-import inspect, { ownerFilter } from "./inspect.ts";
 import { withFileLock } from "./lock.ts";
+import inspect, { identityFilter, membershipFilter } from "./inspect.ts";
 
 /**
  * Changes allowlisted metadata without changing revision or vector identity.
@@ -45,9 +45,11 @@ const patch = async (userId: string, fileId: string, metadata: PatchFile) =>
 
     const updated = await File.findOneAndUpdate(
       {
-        ...ownerFilter(userId, fileId),
-        revisionId: dbFile.revisionId,
+        ...identityFilter(userId, fileId),
+        ...membershipFilter(dbFile.project),
         status: "ready",
+        revisionId: dbFile.revisionId,
+        recoveryRequired: dbFile.recoveryRequired,
       },
       {
         $set: update,

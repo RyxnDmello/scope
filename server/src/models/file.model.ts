@@ -20,7 +20,7 @@ export type FileMimeType = "application/pdf" | "text/plain";
 export interface FileSchema {
   _id: Types.ObjectId;
   user: Types.ObjectId;
-  project: null;
+  project: Types.ObjectId | null;
   name: string;
   description: string;
   status: FileStatus;
@@ -35,7 +35,7 @@ export interface FileSchema {
 /**
  * Enforces metadata bounds, immutable ownership and revision identity.
  *
- * PLAN 01 membership is explicitly null; collection and index setup is manual.
+ * Membership is fixed at creation; collection and index setup is manual.
  */
 const fileSchema = new Schema<FileSchema>(
   {
@@ -48,10 +48,8 @@ const fileSchema = new Schema<FileSchema>(
     project: {
       type: Schema.Types.ObjectId,
       default: null,
-      validate: {
-        validator: (value: unknown) => value === null,
-        message: "Project Must Be Null",
-      },
+      ref: "project",
+      immutable: true,
     },
     name: {
       type: String,

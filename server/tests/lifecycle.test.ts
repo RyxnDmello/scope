@@ -275,7 +275,7 @@ describe("real parsing and guarded lifecycle with mocked external persistence", 
         ).toMatchObject({
           _id: [...store.records.values()][0]!._id,
           user: uid,
-          project: null,
+          project: { $eq: null, $exists: true },
           revisionId: [...store.records.values()][0]!.revisionId,
         });
       } finally {

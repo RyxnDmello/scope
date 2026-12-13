@@ -1,3 +1,7 @@
+import { Types } from "mongoose";
+
+import ApiError from "@errors/ApiError";
+
 import type { FileSchema, FileMimeType } from "@models/file.model";
 
 /**
@@ -6,18 +10,24 @@ import type { FileSchema, FileMimeType } from "@models/file.model";
  * @param file - Canonical metadata with ObjectId identities and timestamps.
  * @returns The public document metadata DTO.
  */
-export const toPublicFile = (file: FileSchema) => ({
-  id: file._id.toHexString(),
-  projectId: file.project,
-  name: file.name,
-  description: file.description,
-  status: file.status,
-  revisionId: file.revisionId.toHexString(),
-  mimeType: file.mimeType,
-  sizeBytes: file.sizeBytes,
-  createdAt: file.createdAt.toISOString(),
-  updatedAt: file.updatedAt.toISOString(),
-});
+export const toPublicFile = (file: FileSchema) => {
+  if (file.project !== null && !(file.project instanceof Types.ObjectId)) {
+    throw new ApiError("File state unavailable", "SERVICE_UNAVAILABLE");
+  }
+
+  return {
+    id: file._id.toHexString(),
+    projectId: file.project === null ? null : file.project.toHexString(),
+    name: file.name,
+    status: file.status,
+    mimeType: file.mimeType,
+    sizeBytes: file.sizeBytes,
+    description: file.description,
+    createdAt: file.createdAt.toISOString(),
+    updatedAt: file.updatedAt.toISOString(),
+    revisionId: file.revisionId.toHexString(),
+  };
+};
 
 /**
  * Represents the public metadata serialization result.

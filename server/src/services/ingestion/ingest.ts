@@ -2,8 +2,11 @@ import { Types } from "mongoose";
 
 import File from "@models/file.model";
 
-import embeddingService from "@services/embedding.service";
+import reserve from "@services/project/reserve";
+import { authorizeMembership, membershipFilter } from "@services/file/inspect";
+
 import vectorService from "@services/vector.service";
+import embeddingService from "@services/embedding.service";
 
 import { EMBEDDING_BATCH_SIZE } from "@constants/ingestion";
 
@@ -25,6 +28,7 @@ import extractDocument from "./extractDocument.ts";
  * @param userId - The authenticated owner.
  * @param upload - Validated memory-only document bytes and metadata.
  * @param operation - The server-owned deadline, independent of client disconnect.
+ * @param projectId - Optional server-owned membership selector; null is standalone.
  * @returns Public metadata for the confirmed ready revision.
  * @throws An ApiError on extraction, indexing, activation or uncertain recovery.
  */
@@ -32,39 +36,76 @@ const ingest = async (
   userId: string,
   upload: DocumentUpload,
   operation: Operation,
+  projectId: string | null = null,
 ) => {
   const fileId = new Types.ObjectId();
   const revisionId = new Types.ObjectId();
+
+  const project = projectId === null ? null : new Types.ObjectId(projectId);
+
   const scope = {
     userId,
     fileId: fileId.toHexString(),
     revisionId: revisionId.toHexString(),
   };
+
   const filter = {
     _id: fileId,
     user: userId,
-    project: null,
+    ...membershipFilter(project),
     revisionId,
   };
+
   let uncertainWrite = false;
   let attemptedPoints = false;
 
-  try {
-    operation.check();
-    await File.create({
-      _id: fileId,
-      user: userId,
-      project: null,
-      revisionId,
-      name: upload.name,
-      description: upload.description,
-      mimeType: upload.mimeType,
-      sizeBytes: upload.bytes.length,
+  operation.check();
+
+  if (projectId !== null) {
+    await reserve(userId, projectId, fileId, revisionId, upload, operation);
+  }
+
+  const confirmProcessing = async () => {
+    const current = await File.findOne({
+      ...filter,
       status: "processing",
       recoveryRequired: false,
-    });
+    }).lean();
+
+    if (!current) {
+      throw new ApiError(
+        "Ingestion state could not be confirmed",
+        "SERVICE_UNAVAILABLE",
+      );
+    }
+
+    await authorizeMembership(current);
+  };
+
+  try {
+    operation.check();
+
+    if (projectId === null) {
+      await File.create({
+        _id: fileId,
+        user: userId,
+        project: null,
+        revisionId,
+        name: upload.name,
+        status: "processing",
+        recoveryRequired: false,
+        mimeType: upload.mimeType,
+        sizeBytes: upload.bytes.length,
+        description: upload.description,
+      });
+    }
 
     operation.check();
+
+    await confirmProcessing();
+
+    operation.check();
+
     const chunks = await extractDocument(
       upload.bytes,
       upload.mimeType,
@@ -79,6 +120,9 @@ const ingest = async (
       operation.check();
 
       const batch = chunks.slice(offset, offset + EMBEDDING_BATCH_SIZE);
+
+      await confirmProcessing();
+      operation.check();
 
       const vectors = await embeddingService.embedDocuments(
         batch.map((chunk) => chunk.text),
@@ -115,6 +159,9 @@ const ingest = async (
 
       operation.check();
 
+      await authorizeMembership({ user: new Types.ObjectId(userId), project });
+      operation.check();
+
       uncertainWrite = true;
       attemptedPoints = true;
 
@@ -149,6 +196,7 @@ const ingest = async (
       operation.check();
     }
 
+    await confirmProcessing();
     operation.check();
     const activated = await File.updateOne(
       {
@@ -201,7 +249,11 @@ const ingest = async (
       );
     }
 
-    if (current?.status === "ready" && !current.recoveryRequired) {
+    if (current) {
+      await authorizeMembership(current);
+    }
+
+    if (current?.status === "ready" && current.recoveryRequired === false) {
       return toPublicFile(current);
     }
 
@@ -218,6 +270,7 @@ const ingest = async (
           {
             ...filter,
             status: "processing",
+            recoveryRequired: current.recoveryRequired,
           },
           {
             $set: {

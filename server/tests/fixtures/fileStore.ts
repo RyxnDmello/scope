@@ -1,6 +1,8 @@
 import { vi } from "vitest";
 import { Types } from "mongoose";
 
+import { matchesFilter, scalarQuery } from "./query.ts";
+
 import File, { type FileSchema } from "@models/file.model";
 
 type Filter = Record<string, unknown>;
@@ -10,18 +12,21 @@ type Update = { $set?: Partial<FileSchema> };
 export const fileStore = () => {
   const records = new Map<string, FileSchema>();
   const calls: { method: string; filter: Filter; update?: Update }[] = [];
-  const matches = (record: FileSchema, filter: Filter) =>
-    Object.entries(filter).every(
-      ([key, value]) =>
-        String(record[key as keyof FileSchema]) === String(value),
-    );
+  const matches = matchesFilter;
   const one = (filter: Filter) =>
     [...records.values()].find((record) => matches(record, filter)) ?? null;
   const query = (filter: Filter, many: boolean) => {
+    let order: Record<string, number> = {};
     let limit = Infinity,
       offset = 0;
     const chain = {
-      sort: vi.fn().mockReturnThis(),
+      sort: (value: Record<string, number>) => {
+        order = value;
+        return chain;
+      },
+      read: () => chain,
+      readConcern: () => chain,
+      maxTimeMS: () => chain,
       skip: (value: number) => {
         offset = value;
 
@@ -36,6 +41,18 @@ export const fileStore = () => {
         many
           ? [...records.values()]
               .filter((record) => matches(record, filter))
+              .sort((a, b) => {
+                for (const [key, direction] of Object.entries(order)) {
+                  const left = a[key as keyof FileSchema],
+                    right = b[key as keyof FileSchema];
+                  const difference =
+                    left instanceof Date && right instanceof Date
+                      ? left.getTime() - right.getTime()
+                      : String(left).localeCompare(String(right));
+                  if (difference) return difference * direction;
+                }
+                return 0;
+              })
               .slice(offset, offset + limit)
               .map((record) => ({ ...record }))
           : one(filter)
@@ -48,7 +65,8 @@ export const fileStore = () => {
   vi.spyOn(File, "create").mockImplementation((async (
     data: Record<string, unknown>,
   ) => {
-    const model = new File(data);
+    const input = Array.isArray(data) ? data[0] : data;
+    const model = new File(input);
     await model.validate();
 
     const record = {
@@ -57,9 +75,9 @@ export const fileStore = () => {
       updatedAt: new Date(),
     } as FileSchema;
     records.set(record._id.toHexString(), record);
-    calls.push({ method: "create", filter: data });
+    calls.push({ method: "create", filter: input });
 
-    return model;
+    return Array.isArray(data) ? [model] : model;
   }) as never);
 
   vi.spyOn(File, "findOne").mockImplementation(((filter: Filter) => {
@@ -73,11 +91,11 @@ export const fileStore = () => {
     return query(filter, true);
   }) as never);
   vi.spyOn(File, "countDocuments").mockImplementation(((filter: Filter) =>
-    Promise.resolve(
+    scalarQuery(
       [...records.values()].filter((record) => matches(record, filter)).length,
     )) as never);
   vi.spyOn(File, "exists").mockImplementation(((filter: Filter) =>
-    Promise.resolve(one(filter) ? { _id: one(filter)!._id } : null)) as never);
+    scalarQuery(one(filter) ? { _id: one(filter)!._id } : null)) as never);
   vi.spyOn(File, "updateOne").mockImplementation((async (
     filter: Filter,
     update: Update,

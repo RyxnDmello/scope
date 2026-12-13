@@ -1,8 +1,20 @@
 # Scope — Server Engineering Standards
 
+## Current PLAN 02 A01 Boundary
+
+- [A01 Stage 01](../prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md) is the only authorized implementation scope. A01 is `IMPLEMENTED, UNVERIFIED`; deterministic Stage 01 verification passed. PLAN 01 remains historically verified; PLAN 02 remains `NOT YET BUILT`.
+- Project model: immutable owner, trimmed name 1–255, description default empty/max 1000, timestamps, duplicate names allowed, index `{ user: 1, createdAt: -1, _id: -1 }`. Setup is explicit/additive; startup checks indexes without creating them.
+- Private `/api/projects` CRUD/list and `/:projectId/files` list/upload use existing auth, Origin, strict validation and shared upload budgets. Public Project DTO is id/name/description/createdAt/updatedAt; page is projects/total/limit/offset, limit 50 default (1–100), offset nonnegative.
+- File membership is immutable explicit null or Project ObjectId; DTO serializes projectId as null/string. Root files stay null-only. Individual GET/PATCH/DELETE validates canonical membership and parent ownership; mutation predicates retain observed membership/revision/status/recovery.
+- Nonempty deletion, capacity 20 and busy parent return `PROJECT_NOT_EMPTY`, `PROJECT_CAPACITY_REACHED`, `PROJECT_BUSY` (409); missing/foreign uses `PROJECT_NOT_FOUND` (404). Malformed input remains 422; inconsistent internal membership fails safely.
+- All canonical children count. Shared parent lock and short transaction perform a real monotonic updatedAt write plus child creation; IDs stay stable on callback retries. Empty deletion conflicts on the same parent. Confirm commit state before provider work; ambiguous absence never authorizes fresh-ID retries or broad cleanup. Single-server MVP only.
+- Reconciliation spans both memberships with the global 100-record bound and exact parent validation. Unknown remote writes remain quarantined. No project vector payload/index field, provider/model/ranking/SSE change or runtime operation is authorized.
+- File Ask remains standalone-only until A02. Client consumers remain null-only until their approved amendment. Future A03 uses delete-first replacement, superseding staged-revision intent.
+- STOP at Checkpoint 01; no Git mutation, Docker, live datastore/provider operation, A02 implementation or standalone A01 runtime campaign. [Evidence](../prompts/PLAN_02/CONTEXT.md) and [reproduction](../prompts/PLAN_02/MANUAL.md) own actual results.
+
 ## Current Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. Stop for review; no further stage or Git action is authorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded only by A01 Stage 01 above; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.
@@ -27,7 +39,7 @@
 | Server + RAG   | Root AGENTS → Server AGENTS → [RAG Skill](../.agents/skills/rag/SKILL.md)                     |
 | Cross-Boundary | Root AGENTS → Server AGENTS → [Client AGENTS](../client/AGENTS.md) → RAG Skill, if applicable |
 
-- Read the approved [PLAN 01](../prompts/PLAN_01/PLAN_01.md) and current AMENDMENT before implementation.
+- Read the approved [PLAN 02](../prompts/PLAN_02/PLAN_02.md) and current AMENDMENT before implementation.
 - Inspect targeted source, tests, configuration and available CONTEXT/MANUAL evidence.
 - Follow the root source-of-truth order; distinguish existing behavior from authorized changes.
 - Keep detailed pipeline mechanics in the RAG skill, not in competing server specifications.
@@ -47,7 +59,7 @@
 | Ingestion       | PDF/TXT validation, extraction, chunking, embedding and indexing       |
 | File Ask        | Exact owned, ready file scope; grounded SSE and trusted citations      |
 | Project Ask     | Future owned project membership resolution; reuse the same RAG service |
-| Replacement     | Future staged revision activation and stale-index cleanup              |
+| Replacement     | Future A03 delete-first re-ingestion and stale-index cleanup           |
 
 ### Engineering Priorities
 
@@ -1912,8 +1924,8 @@ flowchart TD
 - Public DTOs omit password/hash, internal owner/recovery fields.
 - Default password selection to false; select explicitly during credential verification.
 - Keep file names and descriptions mutable; do not use them as identity.
-- In PLAN 01, enforce explicit `project: null` in schema and service validation.
-- PLAN 02 introduces owner-validated project references; no reverse `files[]` membership array.
+- PLAN 01 compatibility retains explicit null for root files and Ask; A01 schema and individual operations also support immutable validated member references.
+- A01 implements owner-validated project references; no reverse `files[]` membership array. Actual runtime acceptance remains pending.
 
 ### Indexes & Validation
 
@@ -1924,6 +1936,7 @@ flowchart TD
 | `sessions` | `{ user: 1 }`                                     | Owner session lookup                |
 | `sessions` | `{ deletesAt: 1 }`, TTL 0                         | Expired session cleanup             |
 | `files`    | `{ user: 1, project: 1, createdAt: -1, _id: -1 }` | Stable owner/member listing         |
+| `projects` | `{ user: 1, createdAt: -1, _id: -1 }`             | Stable private project listing      |
 
 - Retain the built-in `_id` index; add other indexes only for demonstrated query patterns.
 - Declare required indexes only in each model. Startup checks model index differences without writing indexes; run the explicit non-destructive `db:setup` script to create missing model-owned indexes before serving routes.

@@ -4,7 +4,7 @@ import vectorService from "@services/vector.service";
 
 import ApiError from "@errors/ApiError";
 
-import inspect, { ownerFilter } from "./inspect.ts";
+import inspect, { identityFilter, membershipFilter } from "./inspect.ts";
 import { withFileLock } from "./lock.ts";
 
 /**
@@ -25,7 +25,8 @@ const remove = async (userId: string, fileId: string) =>
     }
 
     const filter = {
-      ...ownerFilter(userId, fileId),
+      ...identityFilter(userId, fileId),
+      ...membershipFilter(file.project),
       revisionId: file.revisionId,
     };
 
@@ -34,6 +35,7 @@ const remove = async (userId: string, fileId: string) =>
         {
           ...filter,
           status: file.status,
+          recoveryRequired: file.recoveryRequired,
         },
         {
           $set: {
@@ -75,8 +77,7 @@ const remove = async (userId: string, fileId: string) =>
 
       if (!deleted.acknowledged || deleted.deletedCount !== 1) {
         const remaining = await File.exists({
-          ...filter,
-          status: "deleting",
+          ...identityFilter(userId, fileId),
         });
 
         if (remaining) {
@@ -85,7 +86,7 @@ const remove = async (userId: string, fileId: string) =>
       }
     } catch {
       try {
-        const remaining = await File.exists(filter);
+        const remaining = await File.exists(identityFilter(userId, fileId));
 
         if (!remaining) {
           return;

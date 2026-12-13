@@ -172,11 +172,16 @@ describe("five protected file APIs with real JWT, Multer, validation and parser"
     expect(list.body.total).toBe(0);
     expect(vector.deletePoints).not.toHaveBeenCalled();
     expect(embedding.embedDocuments).not.toHaveBeenCalled();
-    expect(
-      store.calls.every(
-        ({ filter }) => filter.user === first && filter.project === null,
-      ),
-    ).toBe(true);
+    for (const { method, filter } of store.calls) {
+      expect(filter.user).toBe(first);
+
+      if (method === "findOne") {
+        expect(filter._id).toBeTypeOf("string");
+        expect(filter).not.toHaveProperty("project");
+      } else {
+        expect(filter.project).toEqual({ $eq: null, $exists: true });
+      }
+    }
   });
   it.each([
     "?limit=0",
@@ -495,7 +500,6 @@ describe("actual File schema", () => {
     expect(() => new File({ storageKey: "forbidden" })).toThrow();
   });
   it.each([
-    { project: new Types.ObjectId() },
     { sizeBytes: 1.5 },
     { sizeBytes: 0 },
     { status: "active" },

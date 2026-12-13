@@ -4,6 +4,7 @@ import connectMongo from "@config/mongo.config";
 
 import User from "@models/user.model";
 import File from "@models/file.model";
+import Project from "@models/project.model";
 import Session from "@models/session.model";
 
 /**
@@ -17,15 +18,18 @@ try {
 
   await User.createCollection();
   await File.createCollection();
+  await Project.createCollection();
   await Session.createCollection();
 
   await User.createIndexes();
   await File.createIndexes();
+  await Project.createIndexes();
   await Session.createIndexes();
 
   const differences = await Promise.all([
     User.diffIndexes(),
     File.diffIndexes(),
+    Project.diffIndexes(),
     Session.diffIndexes(),
   ]);
 
