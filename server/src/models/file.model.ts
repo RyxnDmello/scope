@@ -33,7 +33,7 @@ export interface FileSchema {
 }
 
 /**
- * Enforces metadata bounds, immutable ownership and revision identity.
+ * Enforces metadata bounds, immutable ownership and membership.
  *
  * Membership is fixed at creation; collection and index setup is manual.
  */
@@ -75,20 +75,17 @@ const fileSchema = new Schema<FileSchema>(
     revisionId: {
       type: Schema.Types.ObjectId,
       required: true,
-      immutable: true,
     },
     mimeType: {
       type: String,
       required: true,
       enum: ["application/pdf", "text/plain"],
-      immutable: true,
     },
     sizeBytes: {
       type: Number,
       required: true,
       min: 1,
       validate: Number.isSafeInteger,
-      immutable: true,
     },
   },
   {

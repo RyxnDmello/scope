@@ -1,6 +1,24 @@
 # Scope — Repository Engineering Standards
 
-## Current PLAN 02 Policy — 2026-12-13
+## Current PLAN 02 A03 Checkpoint 04 — 2026-12-13
+
+- Owner separately approved the A03 native Stage 02 plan after Stage 01 review. It is FINISHED / IMPLEMENTED & VERIFIED, eight independent full acceptance PASS. [CONTEXT](prompts/PLAN_02/CONTEXT.md#a03-stage-02--2026-12-13) records actual native MongoDB/Qdrant/HTTP/SSE, sixteen paid cases, controlled faults, retained harness failures/corrections and independent source-entailment review; [MANUAL](prompts/PLAN_02/MANUAL.md#a03-stage-02-native-reproduction-and-checkpoint-04) owns reproduction.
+- Delete-first `PATCH /api/files/:fileId/replace` preserves canonical identity/ownership/membership/name/description, confirms exact old cleanup and all-file absence before revision/MIME/size rotation, then uses shared fenced ingestion/recovery. No version history, rollback, new lifecycle fields or retrieval-policy change.
+- A01/A02 remain independently IMPLEMENTED & VERIFIED; P01–P06 PASS, P07–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 NOT YET BUILT. Optional UI refinement DEFERRED; future D14/D16/D17 states unchanged.
+- All exact ledgered fixtures are absent; unrelated canonical/vector/index/private configuration and infrastructure preservation PASS. All four original containers restored stopped; application images/containers/network/four volumes unchanged. No image build/pull/recreation, client source, README, successor or Git mutation.
+- Current runtime approval is exhausted at Checkpoint 04. Next authorized action: NONE — STOP for owner review, separate commit permission and explicit A04 Stage 01 approval. Earlier checkpoint/Stage 01 statements below are retained history and do not grant continuing permission.
+
+## Historical PLAN 02 A03 Stage 01 Boundary — 2026-12-13
+
+- A03 Stage 01: FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope (8/8 local PASS). A03: IMPLEMENTED, UNVERIFIED; Stage 02 NOT RUN.
+- Owner explicitly authorized A03 Stage 01 after reviewed Checkpoint 03, superseding the historical prohibition on A03 local work below. Native-runtime permission does not follow.
+- Replacement uses `PATCH /api/files/:fileId/replace`, exact delete-first R1 cleanup and all-file absence before guarded R2 rotation. Canonical identity, owner, membership and descriptive metadata remain stable; no rollback/version history/new lifecycle fields.
+- Shared processing-revision ingestion retains upload creation/reservation, uncertainty, activation and recovery contracts. Existing file lock and upload budgets are reused; File/Project Ask scopes remain exact frozen pairs.
+- Stage 01 evidence and final status are recorded in [CONTEXT](prompts/PLAN_02/CONTEXT.md#a03-stage-01--2026-12-13); the [MANUAL](prompts/PLAN_02/MANUAL.md#a03-stage-01-local-reproduction) owns local reproduction and the proposed native-runtime gate.
+- A01/A02 remain independently IMPLEMENTED & VERIFIED and P01–P04 retain PASS. A03 full acceptance and P05/P06 require separate Stage 02; PLAN 02 remains NOT YET BUILT. Optional UI refinement stays DEFERRED; D13/D14/D16/D17 unchanged.
+- No Stage 01 Docker/live-store/provider/native-service operation or Git mutation. No client source, README, A04/A05 or application image work. STOP after local report for Stage 02 review/authorization.
+
+## Historical Checkpoint 03 Policy — 2026-12-13
 
 - Owner separately approved the combined A01/A02 Stage 02 native-runtime plan, Paid Standard Gemini budget and restoration to the actual original all-stopped state. That campaign is complete; no continuing runtime authorization follows.
 - A01 and A02 are independently IMPLEMENTED & VERIFIED, eight acceptance criteria each. Checkpoint 03 is reached. [CONTEXT](prompts/PLAN_02/CONTEXT.md#combined-a01a02-stage-02--2026-12-13) records real MongoDB/Qdrant, native authenticated HTTP/SSE, paid semantic evidence, controlled faults, historical failures and corrected reruns.
@@ -95,16 +113,16 @@ flowchart TD
 - Enable users to upload their own documents and ask evidence-grounded questions.
 - Prefer reliability, privacy and provenance over broad document-management functionality.
 
-| Capability     | Intended Behavior                                                 |
-| -------------- | ----------------------------------------------------------------- |
-| Authentication | Register, log in, restore session and log out                     |
-| Files          | Private PDF/TXT uploads, metadata, metadata and deletion          |
-| File Ask       | Questions against one owned, ready document                       |
-| Projects       | Simple named collections of directly uploaded files (PLAN 02)     |
-| Project Ask    | Questions across eligible files in an owned project (PLAN 02)     |
-| Replacement    | Future A03 delete-first ingestion without stale-content retrieval |
-| Citations      | Trusted file identity, source location and excerpt                |
-| Abstention     | Decline questions not supported by retrieved evidence             |
+| Capability     | Intended Behavior                                                     |
+| -------------- | --------------------------------------------------------------------- |
+| Authentication | Register, log in, restore session and log out                         |
+| Files          | Private PDF/TXT uploads, metadata, metadata and deletion              |
+| File Ask       | Questions against one owned, ready document                           |
+| Projects       | Simple named collections of directly uploaded files (PLAN 02)         |
+| Project Ask    | Questions across eligible files in an owned project (PLAN 02)         |
+| Replacement    | A03 verified delete-first replacement with guarded revision lifecycle |
+| Citations      | Trusted file identity, source location and excerpt                    |
+| Abstention     | Decline questions not supported by retrieved evidence                 |
 
 ### Engineering Priorities
 
@@ -163,7 +181,7 @@ flowchart TD
 
 ### Deferred Scope
 
-- **PLAN 02:** Replacement, client integration and submission remain unbuilt. A01/A02 server implementation has its separate local/runtime evidence above.
+- **PLAN 02:** Replacement is independently verified; client integration and submission remain unbuilt. A01/A02 retain independent local/runtime evidence above.
 - **Future:** File movement, additional formats and model upgrades after evaluation.
 - **Excluded from the initial assessment scope:**
   - Folders, nested projects, sharing and collaboration.
@@ -535,7 +553,7 @@ flowchart TD
 - Metadata updates preserve identity, revision and embeddings.
 - Delete all owned revisions before final canonical removal.
 - Keep failed cleanup unavailable and retryable; reconcile interrupted ingestion.
-- Future PLAN 02 A03 uses approved delete-first replacement: make unavailable, remove old points, then ingest a new revision; no staged parallel content.
+- PLAN 02 A03 uses approved delete-first replacement: make unavailable, remove old points, then ingest a new revision; no staged parallel content.
 - MongoDB transactions do not make Qdrant or provider calls atomic.
 
 ### RAG Baseline

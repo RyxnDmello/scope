@@ -8,19 +8,27 @@ description: "Use for Scope RAG work: PDF/TXT parsing, chunking, embeddings, Qdr
 - **Role:** Standing technical contract for Scope's shared RAG pipeline.
 - **PLAN 01 Historical Status:** A02 and A03 retain independently verified native server evidence, including the approved dense/BM25 follow-up and historical failures. A04 and PLAN 01 mandatory acceptance are IMPLEMENTED & VERIFIED after separately approved Stage 03B final Linux Node 24 containers, actual PDF/TXT/provider/browser/citations/abstention, persistence and ledgered cleanup. Optional Stage 02B remains DEFERRED pending the owner's post-03B decision. This is status reconciliation only; RAG mechanics and accepted limitations are unchanged. See current PLAN CONTEXT/MANUAL.
 - **Authority:** [Root AGENTS](../../../AGENTS.md) · [Server AGENTS](../../../server/AGENTS.md) · [Client AGENTS](../../../client/AGENTS.md).
-- **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); combined A01/A02 Stage 02 is complete; STOP at Checkpoint 03.
+- **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); A01/A02/A03 are independently verified at Checkpoint 04; the separately approved A03 native runtime campaign is closed.
 - **Evidence:** [PLAN 02 CONTEXT](../../../prompts/PLAN_02/CONTEXT.md) and [MANUAL](../../../prompts/PLAN_02/MANUAL.md).
 
-## Current PLAN 02 A01/A02 Boundary
+## Current PLAN 02 A03 Native Checkpoint 04
+
+- A03 Stage 01/02 FINISHED / IMPLEMENTED & VERIFIED, eight full acceptance PASS. Native real-store/provider evidence preserves exact delete-first revision lifecycle, frozen paired File/Project scopes, existing models/ranking/context/citations/SSE and timestamp-fenced shared ingestion. No production behavior changed during Stage 02.
+- Q13 before/after/synthesis/old-only abstention, Q14 physical old-point positive control and pre-ranking exclusion, Q15 destructive failure/sibling answer/retry and Q16 five native recheck boundaries/fixed sibling snapshot PASS. Seven unchanged paid regressions passed; independent answer/source review confirms fourteen grounded answers and two correct abstentions, without paid-answer replay.
+- Real MongoDB/Qdrant faults, delayed-write fences, native interruptions/101-bound/quarantine bootstrap, shared admission/locks/capacity, deadline/disconnect/partial-batch and ready activation contracts passed. Exact ledgered cleanup and unrelated canonical/vector/index/private/infrastructure preservation PASS; all four existing containers restored stopped.
+- [CONTEXT](../../../prompts/PLAN_02/CONTEXT.md) retains actual93 provider requests, hard reservations, usage limitations, failed harness checks and corrected reruns; [MANUAL](../../../prompts/PLAN_02/MANUAL.md) owns reproduction. P01–P06 PASS; PLAN 02 NOT YET BUILT, client integration/final packaging deferred.
+- Current runtime authority ends here. No app image build/recreation, client source, README, Git mutation or A04. STOP at Checkpoint 04 for owner review and separate successor/commit permission. Earlier Stage 01/Checkpoint 03 records below are retained history, not continuing authority.
+
+## Inherited PLAN 02 A01/A02 Boundary
 
 - Owner-authorized A01 Stage 01 extends shared ingestion/recovery to immutable explicit null or Project membership. A01 and A02 are independently IMPLEMENTED & VERIFIED after approved native real-store/provider Stage 02. PLAN 01 historical acceptance remains verified.
 - Before member processing/side effects validate canonical owner, exact membership and owned parent. Reservation uses the short parent-write transaction; parser/provider/vector work occurs after release. All durable guards retain owner/file/project/revision/status/recovery.
 - Qdrant payload remains owner/file/revision plus established provenance; no Project vector field, schema/ranking/model or public citation-field/SSE-event change. Root list/upload stays standalone-only. A02 supports individual owned member File Ask and complete eligible Project Ask through the same pipeline.
 - Startup recovery is globally bounded at 100 across both memberships, checks canonical identities and parent ownership, and preserves uncertain-write quarantine. Never repair malformed/orphan membership opportunistically.
-- Future A03 replacement is delete-first; older staged-revision intent is superseded. No replacement implementation occurs in A01.
+- A03 replacement is delete-first; older staged-revision intent is superseded. A01 introduced no replacement implementation; current A03 local scope is recorded below.
 - New evidence: exact paired Qdrant pre-ranking isolation, frozen-scope rechecks, twenty paid semantic/regression answers, trusted PDF/TXT citations and controlled S10–S12/transport/admission faults. The acceptance-only scripts have explicit live opt-in, a persistent fixture ledger and hard pre-dispatch budget reservations; no production fault endpoints or new dependencies.
 - Fixtures are absent, unrelated content/configuration preserved and existing containers restored stopped. Windows Node 26 evidence does not establish final PLAN 02 Linux Node 24 packaging; A05 remains deferred. Scope rechecks do not provide distributed atomicity or retract provisional text/provider disclosures. No further live action or A03 follows automatically.
-- The approved combined Stage 02 campaign is complete at Checkpoint 03. [Evidence](../../../prompts/PLAN_02/CONTEXT.md#combined-a01a02-stage-02--2026-12-13) distinguishes historical local checks, actual stores/provider/native requests and controlled faults. No further runtime action is authorized.
+- The approved combined Stage 02 campaign is complete at Checkpoint 03. [Evidence](../../../prompts/PLAN_02/CONTEXT.md) distinguishes historical local checks, actual stores/provider/native requests and controlled faults. No further runtime action is authorized.
 
 ## 0. Document Role & Instruction Hierarchy
 
@@ -155,7 +163,7 @@ flowchart TD
 - Admission is single-process: two global slots, one per user, 10 attempts per user per 15 minutes. Hold slots across buffering/native/provider completion. Await late work and discard expired provider/parser output. Do not dispatch indexing/activation after observed expiry. Once activation is dispatched, await its result and canonical confirmation; an exact confirmed ready revision without recovery uncertainty counts as success even if the deadline expires meanwhile. Preserve committed ready evidence and existing safe handling of unconfirmed state.
 - The overall 300000 ms deadline is cooperative; it cannot promise a hard parser memory/time kill. Check encryption/page count before page extraction, then bound cumulative text/chunks and await parser cleanup. No worker/distributed guarantee.
 - Qdrant retains sensitive text. Gemini processes authorized chunks. Original-free storage does not eliminate provider, backup or retention risks; deletion cannot retract prior disclosure.
-- Re-embedding can reuse complete retained chunk text where suitable. Re-parsing/rechunking and recovery from total index loss usually require original re-upload. Future PLAN 02 A03 accepts new bytes through delete-first replacement: remove old points before ingesting the new revision.
+- Re-embedding can reuse complete retained chunk text where suitable. Re-parsing/rechunking and recovery from total index loss usually require original re-upload. PLAN 02 A03 accepts new bytes through delete-first replacement: remove old points before ingesting the new revision.
 - Detailed actual failures, checks, platform limits and later acceptance live in PLAN 01 CONTEXT/MANUAL. Reviewed successful A02 Stage 01 is required before separately approved A03 Stage 01; combined Stage 02 remains separate.
 
 ## 2. Provider Interfaces & Model Contracts
@@ -657,7 +665,7 @@ flowchart TD
 | Rename / Description        | No reindex; preserve file and revision identity                                                            |
 | Project Membership          | No reindex solely for membership; MongoDB owns membership                                                  |
 | Deletion                    | Mark deleting, remove all owned vector revisions, then remove canonical record; originals are never stored |
-| Replacement — PLAN 02       | Future A03 delete-first replacement; remove old points, then ingest/activate new revision                  |
+| Replacement — PLAN 02       | A03 exact delete-first cleanup and all-file absence, then guarded rotation/shared processing               |
 | Embedding Model / Dimension | Approved reindex/migration required; no silent space swap                                                  |
 | Chunking Change             | Evaluate; may require re-chunking and re-embedding                                                         |
 | Generation Model            | Approval and reevaluation; no vector reindex solely for generation change                                  |
@@ -804,3 +812,18 @@ flowchart TD
 - Stage 01 required a separate exact-target/transitions/setup/fault/budget/cleanup approval and stopped at Checkpoint 02. The owner later supplied that approval; Stage 02 added the isolated coordinator and recorded its completed evidence.
 
 - Historical Checkpoint 02 local result: A02 Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope, eight local acceptance PASS. A01/A02 each remain IMPLEMENTED, UNVERIFIED; combined Stage 02 NOT RUN, PLAN 02 NOT YET BUILT. Full aggregate/import results and original failures are recorded in CONTEXT; no live grounding/filter/transaction evidence is claimed.
+
+## PLAN 02 A03 Delete-First Revision Contract
+
+- Public route is `PATCH /api/files/:fileId/replace`; strict single-file multipart and existing shared upload admission. Only ready/recovery-safe failed owned files with valid parent/membership are eligible.
+- Under the existing file mutation lock, confirm processing R1, delete exact owner/file/R1 with completed acknowledgement, then require exact all-file zero through a read-only count. Residual revisions stop rotation; no broad replacement deletion.
+- Guard replacement transitions by exact owner/file/explicit membership/revision/status/recovery and observed updatedAt. Shared processing marker set/clear, activation, failure and startup failure transitions also use this observed timestamp fence and monotonic advancement; old delayed processing writes cannot replay during a later same-revision retry. Set monotonic next updatedAt and confirm exact primary-majority readback; do not guess after lost acknowledgement. A stale transition cannot match a later failed R1 retry cycle.
+- Rotate once to processing R2 and new validated MIME/size only after cleanup. Preserve file ID, owner, membership, name, description and createdAt. Existing revision pointer is the sole cleanup identity; no added fields/history/staged content/rollback.
+- Shared processRevision owns extraction/chunking, embeddings, marker-before-upsert, completed batches, exact compensation and activation. New-upload creation/reservation stays separate, preserving standalone lost-ack compensation and project commit ownership.
+- Before rotation, failure/interruption retains R1; after confirmed rotation it retains R2 because R1 was already removed. Known settled failures remain unavailable; unknown upserts retain recovery=true. Never infer settled remote writes from absence or clear quarantine on retry/startup.
+- Reuse existing exact-pointer reconciliation, global 100 bound, owned-parent checks and permanent all-file deletion. Recovery-safe failed replacement can retry; each retry repeats managed-revision deletion and all-file absence before allocating its new revision.
+- Ready activation requires all positive batch acknowledgements and clear marker. Exact confirmed ready is success even after late deadline/lost activation acknowledgement; never compensate confirmed ready.
+- Preserve frozen File/Project pair snapshots, MIME/page provenance and existing rechecks. Processing/failed members are excluded; a sibling-only snapshot does not expand when R2 becomes eligible. No per-delta polling, distributed atomicity or retraction of prior bytes/provider disclosure.
+- Versioned synthetic `plan02-replacement-v1` and Q13–Q16 are locally qualified; actual stores/provider/native-service campaign remains NOT RUN pending separate approval. See [CONTEXT](../../../prompts/PLAN_02/CONTEXT.md) and [MANUAL](../../../prompts/PLAN_02/MANUAL.md).
+
+- A03 Stage 01 is FINISHED / IMPLEMENTED & VERIFIED within its deterministic/local boundary (8/8 local PASS). A03 remains IMPLEMENTED, UNVERIFIED; native Stage 02 NOT RUN. Full acceptance and Checkpoint 04 are not claimed.

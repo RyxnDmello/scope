@@ -1,6 +1,25 @@
 # Scope — Server Engineering Standards
 
-## Current PLAN 02 A01/A02 Boundary
+## Current A03 Native Checkpoint 04
+
+- A03 Stage 02 FINISHED / IMPLEMENTED & VERIFIED; eight full acceptance PASS. Native current compiled app, real stores/auth/multipart/SSE, sixteen paid semantic/regression cases and controlled lifecycle/acknowledgement/recovery/concurrency evidence passed. [CONTEXT](../prompts/PLAN_02/CONTEXT.md#a03-stage-02--2026-12-13) preserves failed harness checks and corrected reruns.
+- Production behavior is unchanged after final Stage 01 source: same exact delete-first contract and shared timestamp-fenced ingestion. New Stage 02 utilities are acceptance-only, explicit-live/IPC gated, pre-dispatch journaled and capped; the six historical utilities remain unchanged.
+- All fixtures exactly absent; unrelated data/configuration/images/resources preserved; all four existing containers restored stopped. No image build/recreation, client source, README, A04 or Git mutation. P01–P06 PASS; PLAN 02 NOT YET BUILT.
+- STOP at Checkpoint 04; runtime approval is complete. Owner review, separate commit authorization and explicit A04 Stage 01 approval required. Historical local/Checkpoint 03 records below remain dated evidence.
+
+## Historical PLAN 02 A03 Local Boundary
+
+- A03 Stage 01: FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope (8/8 local PASS). A03: IMPLEMENTED, UNVERIFIED; Stage 02 NOT RUN.
+- A03 adds protected `PATCH /api/files/:fileId/replace`; strict path, empty query and one multipart file with no text fields. Existing ten-field File DTO, HTTP 200 only after confirmed ready, and existing error codes apply. Metadata PATCH and CORS policy are unchanged.
+- Inexpensive owner/parent/eligibility inspection precedes buffering. Full bytes validate before the shared owner/file mutation lock; canonical state is revalidated under that lock. Reuse one upload limiter/lease/deadline across root/member/replacement routes.
+- Only revision/MIME/size lose schema immutability. Initial creation and guarded replacement rotation are their only production writers; owner/membership remain immutable. No index/migration/dependency change.
+- Exact fenced transition confirms processing R1, exact R1 deletion completes, then a read-only owner/file count proves all-file absence. Only then rotate once and confirm processing R2. Replacement transitions use observed updatedAt plus a monotonic next timestamp to prevent stale retry-cycle matches.
+- Shared `ingestion/processRevision.ts` owns parsing, embeddings, durable upsert marker, compensation and ready activation. New-file creation/reservation stays in ingest; project reservation ambiguity cannot enter processing compensation ownership. Shared marker/activation/failure writes also match and monotonically advance updatedAt to fence later same-revision retries.
+- Cleanup failure retains unavailable R1; interrupted rotation retains the actual managed pointer. Unknown R2 upsert completion remains quarantined; count cannot clear it. Confirmed ready survives late deadline/lost acknowledgement. Startup recovery retains its exact-pointer/global bound and adds timestamp fencing; permanent all-file deletion is unchanged.
+- Replacement occupies the existing project slot. Ask uses current eligible exact pairs and existing rechecks; no retrospective erasure or distributed atomicity. Client consumption remains deferred.
+- See [A03 evidence](../prompts/PLAN_02/CONTEXT.md#a03-stage-01--2026-12-13) and [reproduction](../prompts/PLAN_02/MANUAL.md#a03-stage-01-local-reproduction). Full A03/Checkpoint 04 requires separately approved native Stage 02. No live operations, app images, Git mutations or client source changes in Stage 01.
+
+## Historical PLAN 02 A01/A02 Boundary
 
 - A01/A02 are independently IMPLEMENTED & VERIFIED after owner-approved combined Stage 02. Real native HTTP/SSE, MongoDB transactions/recovery, Qdrant isolation and paid synthetic semantics passed. [CONTEXT](../prompts/PLAN_02/CONTEXT.md#combined-a01a02-stage-02--2026-12-13) separates historical deterministic, new real-runtime and controlled-fault evidence. PLAN 02 remains NOT YET BUILT.
 - Project model: immutable owner, trimmed name 1–255, description default empty/max 1000, timestamps, duplicate names allowed, index `{ user: 1, createdAt: -1, _id: -1 }`. Setup is explicit/additive; startup checks indexes without creating them.
@@ -11,7 +30,7 @@
 - Reconciliation spans both memberships with the global 100-record bound and exact parent validation. Unknown remote writes remain quarantined. No project vector payload/index field or provider/model/ranking/SSE contract changed.
 - File Ask selects exactly one owned standalone/member file, validating explicit membership and owned parent. Project Ask selects complete eligible membership, bounded to 21 rows to detect overflow plus an owner-consistency guard. Empty eligible scope is `PROJECT_NOT_READY` (409); inconsistent scope is safe 503.
 - Server-only File/Project selector and frozen owner/parent/file/membership/revision/MIME snapshot drive one shared RAG path. Policy is File K=8/MEDIUM or Project K=12/HIGH; one member does not change project policy. Recheck selected identities after embedding, before every evidence count, before generation and completion; never expand to new members.
-- Both Ask routes share attempt/concurrency maps and one lease-owned SSE adapter. Citation DTO stays eight fields; only actual Project source maps may reach S12. Client consumers stay null-only/S1–S8 until A04/A05. A03 delete-first replacement remains deferred.
+- Both Ask routes share attempt/concurrency maps and one lease-owned SSE adapter. Citation DTO stays eight fields; only actual Project source maps may reach S12. Client consumers stay null-only/S1–S8 until A04/A05. A03 replacement was deferred at that historical checkpoint; see current local boundary.
 - STOP at Checkpoint 03. Fixtures are absent and preservation passed; all four existing containers are stopped as approved. The explicit-opt-in acceptance scripts are isolated from app imports/builds/tests and add no production endpoints. No further runtime operation, Git mutation, client source edit or A03 is authorized. [Reproduction](../prompts/PLAN_02/MANUAL.md#combined-stage-02-native-runtime-reproduction) requires a new approved campaign.
 
 ## Current Packaging Policy — 2026-12-13
@@ -61,7 +80,7 @@
 | Ingestion       | PDF/TXT validation, extraction, chunking, embedding and indexing       |
 | File Ask        | Exact owned, ready file scope; grounded SSE and trusted citations      |
 | Project Ask     | Future owned project membership resolution; reuse the same RAG service |
-| Replacement     | Future A03 delete-first re-ingestion and stale-index cleanup           |
+| Replacement     | A03 verified delete-first revision lifecycle                           |
 
 ### Engineering Priorities
 

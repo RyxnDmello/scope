@@ -178,3 +178,34 @@ export const deletePoints = async (scope: FileScope) => {
     );
   }
 };
+
+/**
+ * Checks all owned revisions without granting authority to clear uncertainty.
+ *
+ * @param scope - The trusted owner and canonical file identity.
+ * @throws A FILE_CLEANUP_FAILED error if absence cannot be confirmed.
+ */
+export const confirmFileAbsent = async (
+  scope: Omit<FileScope, "revisionId">,
+) => {
+  const filter = fileVectorFilter({
+    userId: scope.userId,
+    fileId: scope.fileId,
+  });
+
+  try {
+    const remaining = await qdrant.count(env.QDRANT.QDRANT_COLLECTION, {
+      filter,
+      exact: true,
+    });
+
+    if (remaining.count !== 0) {
+      throw new Error("Residual file content");
+    }
+  } catch {
+    throw new ApiError(
+      "File cleanup could not be confirmed",
+      "FILE_CLEANUP_FAILED",
+    );
+  }
+};

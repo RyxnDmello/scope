@@ -2,13 +2,12 @@ import {
   setupVectorCollection,
   verifyVectorCollection,
 } from "./vector/compatibility.ts";
-
 import {
   upsertPoints,
   deletePoints,
+  confirmFileAbsent,
   createVectorPoints,
 } from "./vector/persistence.ts";
-
 import retrieve from "./vector/retrieve.ts";
 
 /**
@@ -18,6 +17,7 @@ export default {
   retrieve,
   upsertPoints,
   deletePoints,
+  confirmFileAbsent,
   createVectorPoints,
   setupVectorCollection,
   verifyVectorCollection,

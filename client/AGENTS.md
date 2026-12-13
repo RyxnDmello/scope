@@ -1,6 +1,14 @@
 # Scope — Client Engineering Standards
 
-## Current PLAN 02 Consumer Boundary
+## A03 Backend Replacement Consumer Contract
+
+- A03 backend Stage 01/02 FINISHED / IMPLEMENTED & VERIFIED; eight full acceptance PASS at Checkpoint 04. Actual native server/store/provider evidence is independent of deferred client integration.
+- Backend replacement API: `PATCH /api/files/:fileId/replace`, exactly one multipart file, no metadata fields; HTTP 200 existing File DTO after ready. Canonical file ID/name/description/membership persist; revision/MIME/size change.
+- Replacement is destructive and may leave unavailable failed metadata after old content is removed. Failure/ambiguous completion requires canonical refetch; never automatically replay replacement or assume rollback/ready.
+- A03 changes no client source, validators, hooks, pages or transport. Standalone/null membership and S1–S8 assumptions remain until A04/A05. Future UI must confirm irreversible loss and invalidate affected chat/query state on revision change.
+- Backend local/runtime/full evidence is in [CONTEXT](../prompts/PLAN_02/CONTEXT.md#a03-stage-02--2026-12-13). No new client/browser acceptance is claimed. P01–P06 PASS; PLAN 02 NOT YET BUILT. Fixtures absent, infrastructure restored stopped, no current runtime/Git/A04 authority; STOP at Checkpoint 04.
+
+## Inherited PLAN 02 Consumer Boundary
 
 - A01/A02 backend acceptance is independently IMPLEMENTED & VERIFIED after combined native Stage 02. PLAN 02 client features remain NOT YET BUILT; client source/tests and browser integration were outside this campaign.
 - Server supports member File Ask and Project Ask. Root server list/upload remains explicit null. Client `projectId: z.null()`, standalone navigation and single-file Ask scope intentionally remain until A04/A05.

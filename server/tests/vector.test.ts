@@ -11,6 +11,7 @@ import {
 import {
   createVectorPoints,
   deletePoints,
+  confirmFileAbsent,
   fileVectorFilter,
   upsertPoints,
 } from "@services/vector/persistence";
@@ -270,5 +271,38 @@ describe("vector schema, explicit setup and acknowledgement", () => {
     await expect(deletePoints(scope)).rejects.toMatchObject({
       code: "FILE_CLEANUP_FAILED",
     });
+  });
+});
+
+describe("replacement all-file absence is read-only", () => {
+  it("requires exact zero across all revisions without deletion or marker writes", async () => {
+    await confirmFileAbsent(scope);
+    expect(qdrant.count).toHaveBeenCalledWith(expect.any(String), {
+      filter: fileVectorFilter({ userId: scope.userId, fileId: scope.fileId }),
+      exact: true,
+    });
+    expect(qdrant.delete).not.toHaveBeenCalled();
+    expect(qdrant.upsert).not.toHaveBeenCalled();
+  });
+  it.each([1, 2, -1, undefined, NaN])(
+    "rejects unconfirmed absence %s",
+    async (count) => {
+      vi.mocked(qdrant.count).mockResolvedValue({ count } as never);
+      await expect(confirmFileAbsent(scope)).rejects.toMatchObject({
+        code: "FILE_CLEANUP_FAILED",
+      });
+      expect(qdrant.delete).not.toHaveBeenCalled();
+    },
+  );
+  it("maps count transport errors and validates identities before dispatch", async () => {
+    vi.mocked(qdrant.count).mockRejectedValueOnce(new Error("unavailable"));
+    await expect(confirmFileAbsent(scope)).rejects.toMatchObject({
+      code: "FILE_CLEANUP_FAILED",
+    });
+    vi.mocked(qdrant.count).mockClear();
+    await expect(
+      confirmFileAbsent({ userId: "invalid", fileId: scope.fileId }),
+    ).rejects.toThrow();
+    expect(qdrant.count).not.toHaveBeenCalled();
   });
 });

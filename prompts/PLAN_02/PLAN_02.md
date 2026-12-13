@@ -19,7 +19,14 @@
 - Create focused AMENDMENT prompts individually after owner review. Record actual execution in this PLAN's `CONTEXT.md` and repeatable procedures in `MANUAL.md` as work proceeds.
 - Preserve PLAN 01's chronological evidence and verified scope. Current decisions in this PLAN supersede conflicting future-intent wording in older documents; reconcile standing instructions at the affected implementation stage, not by rewriting historical results.
 
-### Current Acceptance Checkpoint — 2026-12-13
+### Current A03 Checkpoint 04 — 2026-12-13
+
+- A03 Stage 01 and separately approved native Stage 02 are FINISHED / IMPLEMENTED & VERIFIED, eight full acceptance PASS. A01/A02 retain independent verification; P01–P06 PASS; P07–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 NOT YET BUILT. Initial roadmap/acceptance tables and prior checkpoints below are historical baselines.
+- [Actual A03 evidence](CONTEXT.md#a03-stage-02--2026-12-13): same canonical identity through delete-first TXT↔PDF replacement, confirmed exact cleanup/absence before rotation, real approved embeddings/ready activation, Q13–Q16, seven unchanged paid regressions, restart/quarantine/delayed-write/concurrency controls, exact cleanup and unrelated preservation. Retained failures were harness/verification mistakes, corrected without a production architecture change or paid-answer replay.
+- Existing stores and native server only; all four existing containers restored stopped, images/network/four volumes/configuration preserved. No app build/recreation, client source, README or Git mutation. D15 approved this closed campaign only; future runtime gates remain. D14/D16/D17 remain unchanged; optional UI refinement remains DEFERRED.
+- Checkpoint 04 REACHED. Next authorized action: NONE — STOP for owner review, separate commit authorization and explicit A04 Stage 01 approval. [Reproduction](MANUAL.md#a03-stage-02-native-reproduction-and-checkpoint-04).
+
+### Historical Checkpoint 03 — 2026-12-13
 
 - Separately approved combined A01/A02 Stage 02 is FINISHED / IMPLEMENTED & VERIFIED at Checkpoint 03. A01 and A02 independently pass all eight acceptance criteria; initial planning and Stage 01 NOT RUN records remain historical.
 - Current crosswalk: P01/P02 PASS from A01 lifecycle/persistence evidence; P03/P04 PASS from A02 scope/RAG evidence. P05–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 remains NOT YET BUILT because A03–A05 are outstanding.
@@ -365,13 +372,13 @@ flowchart TD
     classDef caution fill:#38362e,stroke:#f9e2af,color:#cdd6f4;
 ```
 
-### Proposed Minimal Recovery Implementation (A03 Review)
+### Approved Minimal Recovery Implementation (A03)
 
-- Reuse `status`, `revisionId` and `recoveryRequired` on File; no new persistent version model. Exact predicates and crash boundaries must be specified in A03 before implementation. This is the recommended simple approach delegated by the owner, not a claim that the current schema already supports it.
+- Reuse `status`, `revisionId` and `recoveryRequired` on File; no new persistent version model. Exact predicates and crash boundaries must be specified in A03 before implementation. A03 owner approval resolves D06/D07; see its exact guarded implementation and stage evidence.
 - Authenticate, validate the file identity and replacement multipart/media/size before destructive work. Full parse/chunk/embedding can still fail later. Warn the user that replacing content is irreversible and may leave a failed document requiring re-upload.
 - Admit replacement only for an owned ready or explicitly recovery-safe failed record. Reject processing/deleting/uncertain records and concurrent conflicting mutations. Coordinate existing file lock and canonical conditional updates; no overlapping replacement, deletion or metadata edits.
 - Confirm the canonical transition to `processing` before deleting old content. While processing, neither File Ask nor Project Ask may use this document. Leave the old `revisionId` as the managed cleanup identity until old indexed content has been positively removed; never advance the pointer past uncleared content.
-- With no unresolved writes, delete the old owner/file revision and any safely settled residual revisions as required by the all-revision cleanup contract. Confirm completion/absence; do not begin new indexing if deletion cannot be confirmed. No broad collection deletes.
+- With no unresolved writes, delete the exact old owner/file/revision and confirm all-file absence through a read-only count. Any residual revision blocks rotation; replacement never performs broad deletion or discovers cleanup authority from a count.
 - Generate a new revision ID only for the new content; guard rotation of the canonical revision and its MIME/size against the exact old state. Confirm the new processing identity before any new upsert. If rotation acknowledgement is ambiguous, read canonical state before dispatching more work. If it cannot be confirmed, stop safely.
 - Reuse the shared ingestion batch path. Persist `recoveryRequired: true` before each vector upsert, clear only after positive completion acknowledgement and exact guarded update. Keep unknown remote-write completion quarantined; delete/count cannot fence a delayed upsert. Do not automatically clear uncertainty on restart or retry.
 - On confirmed new ready activation, return the updated DTO. If activation acknowledgement is lost, resolve the exact canonical state first; do not compensate a confirmed active revision. Old content is never resurrected after destructive cleanup.
@@ -380,7 +387,7 @@ flowchart TD
 - Failed replacement can be retried with new bytes only after required recovery/cleanup is confirmed. No old-byte restoration is possible. A failed record still occupies its project slot until successful replacement or deletion.
 - No multi-store atomicity, hard cancellation, distributed lock or retrospective erasure of prior answers/provider disclosures is claimed.
 
-### Replacement Metadata (Recommended Default)
+### Replacement Metadata (Approved Default)
 
 | Field              | Treatment                                                      |
 | ------------------ | -------------------------------------------------------------- |
@@ -521,9 +528,9 @@ data: {"status":"answered"}
 
 ### Replacement (A03)
 
-`PUT /api/files/:fileId/content`
+`PATCH /api/files/:fileId/replace`
 
-- Proposed explicit multipart content endpoint. Exactly one replacement `file`; existing name/description preserved, no project/user/revision/status override. Reuse upload/media/admission/deadline policy.
+- Owner-approved multipart replacement endpoint; the previous PUT proposal is superseded. Exactly one replacement `file`; existing name/description preserved, no project/user/revision/status override. Reuse upload/media/admission/deadline policy.
 - Success: 200 updated ready File DTO with same file ID and new revision. No success before confirmed deletion of old content and complete new activation.
 - On destructive failure return safe error; client refreshes metadata/list and shows actual unavailable state. No automatic retry/replay or promise of rollback.
 
@@ -721,15 +728,15 @@ flowchart TD
 
 **Objective:** Implement and verify destructive replacement without stale retrieval, reusing the existing canonical record and shared ingestion pipeline.
 
-| Requirement | Planned Work                                                       |
-| ----------- | ------------------------------------------------------------------ |
-| R01         | Finalize minimal existing-field recovery contract and PUT endpoint |
-| R02         | Owner/membership admission, destructive confirmation semantics     |
-| R03         | Confirm unavailable state, remove old vectors before new indexing  |
-| R04         | Guard revision/MIME/size rotation and reuse shared ingestion       |
-| R05         | Failure compensation, uncertainty protection and restart recovery  |
-| R06         | File/Project Ask revision isolation, deletion and race regression  |
-| R07         | Local + separately approved native runtime acceptance              |
+| Requirement | Planned Work                                                         |
+| ----------- | -------------------------------------------------------------------- |
+| R01         | Finalize minimal existing-field recovery contract and PATCH endpoint |
+| R02         | Owner/membership admission, destructive confirmation semantics       |
+| R03         | Confirm unavailable state, remove old vectors before new indexing    |
+| R04         | Guard revision/MIME/size rotation and reuse shared ingestion         |
+| R05         | Failure compensation, uncertainty protection and restart recovery    |
+| R06         | File/Project Ask revision isolation, deletion and race regression    |
+| R07         | Local + separately approved native runtime acceptance                |
 
 - A03 covers all stages. Stage 01: code/local tests/documentation; STOP for review before Stage 02 actual runtime. Stage 02: approved native HTTP, real stores, bounded live provider and controlled faults. No frontend implementation or application rebuild.
 - Resolve exact recovery predicates and failed-state metadata before coding. Keep the owner-delegated approach minimal; if existing fields cannot preserve cleanup identity for every required boundary, STOP for a focused decision rather than silently adding a version system or weakening recovery.
@@ -922,8 +929,8 @@ Preserve PLAN 01's original 20-question evaluation corpus and recorded results w
 | D03 | Project Ask eligibility                | LOCKED      | All owned, ready, recovery-safe members; empty scope conflict                          |
 | D04 | Project capacity                       | LOCKED      | 20 total canonical member files                                                        |
 | D05 | Content replacement                    | LOCKED      | Delete-first, re-ingest; no staged parallel content                                    |
-| D06 | Minimal recovery design                | PROVISIONAL | Reuse File status/revision/recovery; exact transition predicates in A03                |
-| D07 | Replacement metadata                   | PROVISIONAL | Preserve stable ID/owner/project/name/description; new revision/MIME/size              |
+| D06 | Minimal recovery design                | LOCKED      | Reuse File status/revision/recovery; exact transition predicates in A03                |
+| D07 | Replacement metadata                   | LOCKED      | Preserve stable ID/owner/project/name/description; new revision/MIME/size              |
 | D08 | Browser routes                         | LOCKED      | Root workspace, existing File Ask, project page and dedicated Ask                      |
 | D09 | UI polish                              | LOCKED      | Deferred until full MVP, optional separate end-stage approval                          |
 | D10 | Final deployment                       | LOCKED      | New final server/client images and recreated containers; test directly                 |
@@ -931,13 +938,13 @@ Preserve PLAN 01's original 20-question evaluation corpus and recorded results w
 | D12 | Stack, auth, models, chunking, ranking | LOCKED      | Preserve verified PLAN 01 baseline, K=8/12 and MEDIUM/HIGH                             |
 | D13 | Project name/list/index/API details    | PROVISIONAL | A01 R01 choices applied; Checkpoint 01 review pending, local/runtime evidence separate |
 | D14 | Client project citation snapshot       | PROVISIONAL | Bounded complete metadata consistency map; exact strategy in A04                       |
-| D15 | Runtime target/budget/fault boundaries | OPEN        | Separate approval before each live campaign                                            |
+| D15 | Runtime target/budget/fault boundaries | OPEN        | A03 campaign separately approved and closed; fresh approval before future runtime      |
 | D16 | One-command startup implementation     | PROVISIONAL | Existing tooling and additive host setup; finalize in A05                              |
 | D17 | Fresh-install environment              | OPEN        | Safe owner-approved clean environment; no current volume reset                         |
 | D18 | Staged dual-revision replacement       | SUPERSEDED  | Replaced by D05; no user-visible versioning                                            |
 | D19 | Earlier 50-file capacity proposal      | SUPERSEDED  | Replaced by D04                                                                        |
 
-- D06/D07 are owner-delegated recommended defaults, not permission to invent more persistence infrastructure. Review exact A03 contract before implementation; retain simplicity and cleanup safety.
+- D06/D07 are resolved by owner approval of A03: existing-field managed pointer/recovery and stable metadata with guarded revision/MIME/size rotation. No additional persistence infrastructure is authorized.
 - The five-amendment structure and checkpoint sequence are approved. Stage 01 for A02 before combined Stage 02 is the agreed interpretation of the execution sequence.
 - No additional dependencies or materially changed auth, retrieval, schema, API, resource or deployment contract may be silently introduced. Escalate only genuine unresolved decisions affecting the current workstream.
 
@@ -1000,3 +1007,32 @@ Awaiting explicit owner approval for <next stage / checkpoint / separate Git wor
 
 - A02 Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic/local boundary: 549 server and 180 client tests plus required types/build/import/format passed. A02.01–A02.08 local eight PASS; runtime/full NOT RUN. See CONTEXT for failures/corrections, exact matrix and hygiene.
 - A01 and A02 remain IMPLEMENTED, UNVERIFIED; combined Stage 02 NOT RUN; PLAN 02 NOT YET BUILT. STOP at Checkpoint 02. No client source/Git/Docker/live operation or A03 authorization follows from this result.
+
+## A03 Stage 01 Implementation Record — 2026-12-13
+
+- Owner-approved endpoint supersedes PUT: `PATCH /api/files/:fileId/replace`. Exact R1 deletion and read-only all-file absence precede guarded R2 rotation and shared processing; no rollback/history/new slot.
+- D06/D07 approved defaults are resolved. D13/D14/D16/D17 are unchanged; D15 remains OPEN for the fresh native-runtime campaign.
+- Local results and independent A03 matrix are in [CONTEXT](CONTEXT.md#a03-stage-01--2026-12-13); [MANUAL](MANUAL.md#a03-stage-01-local-reproduction) records frozen Q13–Q16, reproduction and the Stage 02 proposal.
+- Stage 02 and P05/P06 full acceptance remain NOT RUN. P01–P04 and PLAN 01 historical verification remain retained subject to current regression results. PLAN 02 remains NOT YET BUILT; client integration/final packaging/submission remain outstanding.
+- The withdrawn intermediate A03 app-image rebuild/container recreation proposal is not authorized. Stage 02 uses current native compiled server and existing stores only after separate approval; A05 retains final application packaging.
+
+- Actual A03 Stage 01: FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope, eight local PASS; overall A03 IMPLEMENTED, UNVERIFIED. Stage 02 and full P05/P06 NOT RUN. Aggregate: 648 server and 180 client tests PASS; STOP for owner review.
+
+## A03 Stage 02 Actual Acceptance — 2026-12-13
+
+- The initial A03/P05/P06 NOT RUN tables remain historical; the following independent actual results supersede their pending states. Full [evidence](CONTEXT.md#a03-stage-02--2026-12-13) and [reproduction](MANUAL.md#a03-stage-02-native-reproduction-and-checkpoint-04) distinguish local, real-store/native, controlled and paid-provider boundaries.
+
+| Criterion | Actual Required Result                                                                 | Full |
+| --------- | -------------------------------------------------------------------------------------- | ---- |
+| A03.01    | Native root/member identity, ten-field DTO and strict negatives                        | PASS |
+| A03.02    | Actual ordered processing/delete/absence/rotation/index and failure/residual stops     | PASS |
+| A03.03    | Actual PDF↔TXT, approved embeddings, complete ready R2 and page provenance             | PASS |
+| A03.04    | Q13/Q14 current File/Project evidence; physical stale-point exclusion before context   | PASS |
+| A03.05    | Native faults/ambiguity/deadline/disconnect/partial batch/Q15 and late-ready semantics | PASS |
+| A03.06    | Actual interruption/restart/quarantine/101-bound/retry/delete/persistence              | PASS |
+| A03.07    | Native locks/shared admission/all-state20/Q16 and fixed sibling snapshot               | PASS |
+| A03.08    | Seven unchanged paid regressions, final checks, exact cleanup/preservation/restoration | PASS |
+| P05       | A03.01–A03.03 destructive replacement                                                  | PASS |
+| P06       | A03.04–A03.08 stale exclusion, recovery and concurrency                                | PASS |
+
+- Stage 02 FINISHED; A03 independently IMPLEMENTED & VERIFIED. A01/A02/P01–P04 and PLAN 01 verification retained; P07–P10 NOT RUN, PLAN 02 NOT YET BUILT. Sixteen paid questions passed without answer replay,93 provider requests, USD 1.459428 conservative reservation within USD 5. All ledgered identities/points absent and all four original containers stopped; unchanged app images and no Git mutation. STOP at Checkpoint 04.

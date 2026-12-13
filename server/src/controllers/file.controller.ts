@@ -9,14 +9,16 @@ import { validatedInput } from "@middlewares/validator.middleware";
 import { uploadLease, releaseUpload } from "@middlewares/upload.middleware";
 
 import { askSchema } from "@validators/rag/ask.validator";
-
 import {
+  emptySchema,
   patchFileSchema,
   fileParamsSchema,
   listFilesOutputSchema,
 } from "@validators/file/fields";
 
 import createAskHandler from "@utils/askTransport";
+
+import ApiError from "@errors/ApiError";
 
 /**
  * Returns owned metadata within strict pagination bounds.
@@ -111,6 +113,48 @@ export const _upload: RequestHandler = async (req, res) => {
 
     if (!res.destroyed) {
       res.status(201).json(result);
+    }
+  } finally {
+    releaseUpload(req, res);
+  }
+};
+
+/**
+ * Replaces bytes under the same server-owned upload lease as ordinary upload.
+ *
+ * Keeps admission until replacement settles, including client disconnects.
+ *
+ * @param req - The request containing the complete in-memory replacement.
+ * @param res - The response holding authenticated identity and admission state.
+ * @returns A promise that resolves after replacement and transport cleanup.
+ */
+export const _replace: RequestHandler = async (req, res) => {
+  const { uid } = authenticatedIdentity(res);
+
+  const { fileId } = validatedInput(res, fileParamsSchema, "params");
+
+  const lease = uploadLease(res);
+
+  lease.pending = true;
+
+  try {
+    lease.operation.check();
+
+    if (!emptySchema.safeParse(req.body).success) {
+      throw new ApiError("Invalid replacement metadata", "VALIDATION_ERROR");
+    }
+
+    const input = ingestionService.validateUpload(req.file, {});
+
+    const result = await fileService.replace(
+      uid,
+      fileId,
+      input,
+      lease.operation,
+    );
+
+    if (!res.destroyed) {
+      res.status(200).json(result);
     }
   } finally {
     releaseUpload(req, res);

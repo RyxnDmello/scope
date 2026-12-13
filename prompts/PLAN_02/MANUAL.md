@@ -19,6 +19,7 @@ git rev-parse HEAD
 git status --short --untracked-files=all
 npm run check
 npm --prefix server run test:import:source
+node .stage01/plan02-a03-stage01-hygiene.mjs
 git diff --check
 ```
 
@@ -260,3 +261,180 @@ git rev-parse HEAD
 
 - Aggregate covers server/client typechecks, tests, builds, compiled imports and formatting. Windows source-import sandbox can fail `uv_os_get_passwd`/ENOMEM; preserve that failure and use the same explicitly guarded import smoke outside the sandbox when tool approval permits. The existing smoke blocks socket connections, HTTP listeners and Mongoose initialization and uses only synthetic configuration. Do not patch production runtime to bypass it.
 - Current final results/checkpoint are in CONTEXT. No Git staging/commit/push/branch change or README generation. STOP at Checkpoint 03; await review, separate commit authorization and explicit A03 approval. A05 final images will be tested directly only under its later authorization.
+
+## A03 Stage 01 Local Reproduction
+
+- Authorization: owner-approved A03 architecture and Stage 01 implementation at reviewed `8c427d4adae5a92c3191584cff0cab0a9e9b372c`, branch `plan-02`. Stage 02 remains NOT RUN and requires separate approval. Historical combined-campaign commands/budgets above are closed evidence.
+- Host observed: Windows, Node 26.9.0/npm 12.2.3 under the existing exception. Node 24 LTS remains the baseline; Linux packaged compatibility belongs to A05. No dependency installation or tokenizer download is needed/performed.
+- Tests use synthetic configuration, controlled store/provider boundaries, actual local Mongoose/Zod/Multer/JWT/parser/tokenizer and ephemeral test HTTP/SSE. They start no native application service and access no live datastore/provider.
+
+```powershell
+node server/node_modules/vitest/vitest.mjs run --root server tests/replacement.test.ts tests/replacementAsk.test.ts tests/replacementDataset.test.ts tests/vector.test.ts
+npm run check
+npm --prefix server run test:import:source
+git diff --check
+```
+
+- Focused command can also run from `server/` as `node node_modules/vitest/vitest.mjs run tests/replacement.test.ts tests/replacementAsk.test.ts tests/replacementDataset.test.ts tests/vector.test.ts`; this is the executed form. The aggregate includes server/client types/tests/builds, compiled imports and formatting.
+- Source smoke deliberately forbids socket connections, HTTP listeners and Mongoose initialization. Preserve any Windows sandbox `uv_os_get_passwd`/ENOMEM failure and retry the identical guarded command through tool approval; never patch production to bypass it.
+- Final commands/counts and failures are in [CONTEXT](CONTEXT.md#a03-stage-01--2026-12-13). Do not infer real-store/provider PASS from deterministic controls.
+
+### Replacement Request And Failure Semantics
+
+| Boundary    | Contract                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Route       | `PATCH /api/files/:fileId/replace`; existing Bearer/session and exact Origin                 |
+| Input       | Canonical file path; empty query; exactly one multipart `file`; no text fields               |
+| Bytes       | Existing PDF/TXT, 20 MiB, signature/UTF-8 validation before destructive work                 |
+| Success     | 200 existing ten-field File DTO, same canonical/descriptive identity, new revision/MIME/size |
+| Eligibility | Owned ready or failed with recovery=false; valid immutable membership and owned parent       |
+| Errors      | Existing 400/401/403/404/409/413/415/422/429/503/504 mappings; no new code                   |
+| Failure     | Old content is not restored; refetch canonical metadata; never automatically replay          |
+
+- Metadata PATCH remains JSON name/description only. Replacement filename never overwrites the canonical name; MIME is authoritative even if the preserved name has another extension.
+- Shared upload limits cover root/member/replacement: one/user, two/global, ten attempts/user/15 minutes and 300000 ms default deadline. Entire awaited cleanup/processing stays inside the file lock and upload lease.
+- All replacement/shared-processing/reconciliation transitions fence observed updatedAt and advance it monotonically; late old writes cannot target a later same-revision retry cycle. Exact processing R1 readback precedes exact R1 deletion; all-file zero precedes rotation. Residual revisions stop rotation without broad deletion. Cleanup failure retains R1; rotated failures retain R2. Failed metadata describes the managed revision, not usable content.
+- Unknown upsert completion preserves recovery=true and blocks retry/deletion/startup under existing policy. Zero count does not resolve it. Startup never promotes interrupted work to ready.
+
+### Frozen Replacement Dataset
+
+- Version: `plan02-replacement-v1`, [fixture](../../server/tests/fixtures/replacementDataset.ts); exact bytes and SHA-256 assertions in [qualification](../../server/tests/replacementDataset.test.ts). Five document variants pass actual local extraction; PDF physical page 1, TXT pages null.
+
+| Key / Bytes | SHA-256                                                          | Facts                                      |
+| ----------- | ---------------------------------------------------------------- | ------------------------------------------ |
+| S1 / 84     | df6f3baee4179464972b90a6f76a1d2cb266d22c7e402e310c552bfad0dc93dd | TXT support 09:00-17:00; retired COPPER    |
+| S2 / 618    | 6295a59f52f2baadf0430b2337b7b3b327cac0628399863f0792b53ff6405784 | PDF support 08:00-16:00                    |
+| M1 / 689    | 00265417ddfeae2e542f53882066f0f018e66e00c2dad0383fbb5647bbdd083a | PDF annual leave 25 days; retired AMBER    |
+| M2 / 43     | df2e4412f880d69c603b0ae20e0a9f434452a1443791c6d49155fef06d88857a | TXT annual leave 30 days                   |
+| B / 40      | 3cc4452096de11ed46258f21c599a12b301d66cc61ce75c18c33be0d214122f4 | Unchanged TXT unused leave expiry March 31 |
+
+- Q13: standalone/member File Ask before/after plus Project synthesis before/after; both required project sources; old-only COPPER question abstains after replacement. M old-only AMBER absence is also structural evidence. PDF↔TXT changes must preserve trusted page provenance.
+- Q14: deliberately ledger/reinsert exact R1 point after R2 readiness; real positive control finds it, production branches/fusion exclude it. Deterministic returned-hit rejection is already local evidence; physical Qdrant evidence remains NOT RUN.
+- Q15: fail after confirmed old cleanup; File Ask rejects unavailable file, Project Ask keeps B only or rejects empty scope; recovery-safe retry and deletion. No paid call merely to establish structural rejection.
+- Q16: captured R1 invalidation at query/generation/completion barriers, no successful stale terminal event or replay; sibling-only captured scope does not expand after activation. Previously delivered provisional text cannot be retracted.
+
+## A03 Proposed Stage 02 Native Campaign — NOT RUN
+
+### Targets And Approval Gate
+
+- Proposed targets from committed evidence/public Compose: context `desktop-linux`, existing `scope-mongodb-1` and `scope-qdrant-1`; database/collection `scope`; loopback 27017/6333. Native compiled server on 127.0.0.1:8080, exact Origin http://localhost:3000. Actual current state/identities remain uninspected in Stage 01.
+- Existing `scope-server-1` / `scope-client-1` stay stopped. Preserve image/container/network `scope` and four existing volumes. Historical original state is all four stopped; approve and record actual original state before side effects. Stop for any conflicting listener/writer or incompatible target, never stop unrelated work.
+- Proposed fresh ledger: `.stage01/plan02-a03-stage02-20261213.json`; use a new date/run suffix if it exists. Journal before canonical inserts/rotations and point dispatches, including R1/R2/every retry/adversarial UUID, sessions/users/projects, controlled mutations and owned PIDs.
+- After owner approval, prepare a dedicated explicit-opt-in A03 acceptance coordinator using narrowly reused committed worker/ledger/observer utilities; preserve the six historical scripts and closed ledger. Local import safety must pass before execution. No production fault endpoints, dependencies or replay of the old campaign.
+- Recheck current official provider availability/pricing/paid-tier privacy terms, SDK compatibility and owner Paid Standard attestation before dispatch. Historical USD 8 approval grants no permission. Public synthetic content only.
+- This is the Stage 01 proposal, not a claim of completed Stage 02 preflight. Any changed targets, missing indexes/setup, unrelated interrupted/quarantined records or additional budget require explicit resolution before startup.
+
+### Proposed Operations And Coverage
+
+1. Read-only inspect exact existing container/image/network/volume/listener identities and private configuration digests without printing values. Start only the two approved existing stores. Snapshot all unrelated typed canonical rows, vector content/collections and index definitions before any application initializer; stop on unrelated recovery hazards.
+2. Run existing dependency/index/tokenizer readiness checks without setup unless a missing prerequisite receives specific approval. A03 requires no schema/index migration. Native build uses `npm --prefix server run build`; ordinary standalone startup is `npm --prefix server start`. The controlled campaign instead forks one compiled-app worker with IPC observers/barriers and normal initialize/shutdown; never run both.
+3. Actual HTTP/auth/Origin and MongoDB/Qdrant: standalone/member PDF↔TXT identity, processing R1 visibility, completed exact deletion/all-file absence, guarded R2 metadata, complete real embeddings/points and ready activation. Check negative requests unchanged and all-state capacity 20/no extra parent write.
+4. Real canonical restart/persistence before and after rotation, safe retry/permanent deletion and native competing replacement/PATCH/DELETE/parent deletion. Use controlled faults for lost acknowledgements, residual old point, failed cleanup, settled partial work, marker/activation ambiguity and deadlines. Never create a genuinely unowned delayed upsert; synthetic uncertainty retains its marker until exact approved fixture teardown.
+5. Q13–Q16 as frozen above. Proposed 16 maximum generation dispatches: seven Q13 answers, one Q14 new-fact answer, one Q15 sibling answer; unchanged F01/F05 and Project Q02/Q03/Q06/Q07/Q11 (seven). These exercise PDF/TXT, cross-document support/conflict, hybrid exact code, isolation/abstention and injection. Use existing deterministic long/multi-passage/context/admission/malformed-stream coverage; no repurchase of the full prior twenty-answer campaign.
+6. For every paid question capture exact scope, retrieved ranks/support Hit@K, selected source map, semantic correctness/grounding, trusted citation identities/excerpts/pages, isolation, terminal SSE, latency and observed usage. Retain failed answers without buying repeats until favorable. No prompt/model/ranking/expected-answer tuning to obtain PASS.
+
+### Proposed Fresh Provider Ceilings
+
+| Reservation                              | Maximum                      |
+| ---------------------------------------- | ---------------------------- |
+| Generation / logical paid questions      | 16 / 16; no generation retry |
+| Document count / embedding HTTP attempts | 64 / 64                      |
+| Query count / embedding HTTP attempts    | 24 / 72                      |
+| Context count HTTP attempts              | 56                           |
+| Total provider HTTP attempts             | 296                          |
+| Total document chunks                    | 40                           |
+| Reserved aggregate input tokens          | 2000000                      |
+| Reserved output including thinking       | 131072                       |
+| USD campaign ceiling                     | 5.00                         |
+
+- Reserve before every actual HTTP dispatch, including retries/counts/failed or ambiguous requests. Keep existing at-most-two transient embedding retries; no count/generation retries or extra semantic purchases. Stop when any ceiling is reached. No refund of ambiguous reservations.
+- Planning arithmetic only: conservative provisional rates of USD 1.50/M input and 7.50/M output yield USD 3.98304 at those token ceilings. These are reservation assumptions, not verified current prices or an invoice claim. Requalify current official prices and increase reservation rates if required, within the USD 5 ceiling or request a new budget before dispatch.
+- Stage 01 actual provider dispatches/cost: zero. Stage 02 actual dispatches/cost: NOT RUN.
+
+### Proposed Cleanup And Restoration
+
+- Await every owned pending mutation/provider/worker teardown. Remove adversarial points and every ledgered file/revision/UUID exactly; prove all-file absence. Prefer normal file deletion when recovery-safe; direct fixture teardown requires exact owned identities and proven settlement. Never clear uncertainty from a zero count or delete canonical ownership to hide unknown writes.
+- Remove files, empty projects, sessions/users, then only run-owned transient artifacts; retain sanitized ledgers/logs. No broad delete, reset, collection recreation, prune or volume/network/container removal.
+- Compare unrelated canonical and full vector digests, collection/index definitions, four private configuration fingerprints and existing image/container/network/volume identities. Preserve prior acceptance evidence and unrelated data.
+- Stop only ledgered native process(es). Restore approved original existing-store states; if all four started stopped, leave all four stopped. No app image build/recreation or packaged acceptance.
+- Run final deterministic/import/diff/hygiene checks on accepted code, record all eight independent full rows and P05/P06 outcomes, then STOP at Checkpoint 04. A04/commit remain separately gated.
+
+## A03 Stage 02 Native Reproduction And Checkpoint 04
+
+### Executed Boundary And Prerequisites
+
+- Actual result: A03 Stage 02 FINISHED / IMPLEMENTED & VERIFIED, eight full acceptance PASS; P01–P06 PASS, P07–P10 NOT RUN, PLAN 02 NOT YET BUILT. STOP at Checkpoint 04. The proposed NOT RUN section above is the retained Stage 01 proposal, superseded by this actual campaign and [CONTEXT](CONTEXT.md#a03-stage-02--2026-12-13).
+- Completed owner approval covered existing stores, native current compiled server, public synthetic fixtures, named controlled faults, sixteen paid questions/strict USD 5 ceilings, exact teardown and restoration to actual all-stopped state. Paid Standard/active billing/paid-tier terms were freshly attested and official model/pricing/terms rechecked.
+- This reproduction record grants no new execution permission. Do not replay the closed ledger or historical six-script A01/A02 campaign. Further runtime requires fresh owner approval, actual current preflight, compatible target/source and a new ledger; commit/A04/client/README/images remain separately gated.
+- Existing configuration, installed packages and pinned tokenizer only; no install/download/setup/migration. Host observed Node26.9.0/npm12.2.3 under existing exception. Node24 Linux packaged PLAN 02 evidence belongs to A05.
+- Complete builds before starting/forking any native worker. Do not overlap `npm run check` or server build/alias rewriting with native imports/restarts. The original overlap produced a retained initialization failure; affected checks passed sequential rerun after the build completed.
+
+| Target                 | Observed Selection / Original State                                         |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Docker context         | desktop-linux                                                               |
+| Datastores             | Existing scope-mongodb-1 / scope-qdrant-1; initially stopped                |
+| Native API / Origin    | 127.0.0.1:8080 / http://localhost:3000                                      |
+| MongoDB / Qdrant       | 127.0.0.1:27017 scope / 127.0.0.1:6333 scope; versions8.0.34 /1.20.2        |
+| Application containers | Existing scope-server-1 / scope-client-1; stayed stopped                    |
+| Resources              | Existing scope network and mongodb_data/search/config + qdrant_data volumes |
+| Ledger                 | .stage01/plan02-a03-stage02-20261213.json; completed, never replay          |
+
+### Safe Preparation And Native Commands
+
+1. Read applicable AGENTS/RAG/A03 and current evidence. Confirm plan-02 / reviewed HEAD and authorized dirty source. Read-only inspect actual container/image/network/volume/listener identities without printing private configuration or container environments. Record a fresh sanitized infrastructure baseline before side effects. Current latest app tags historically differ from retained container references; preserve both and never repair/rebuild/start them for A03.
+2. Run local aggregate/import checks and finish the native build. Confirm installed parser/tokenizer and approved environment privately; fingerprint all four private files. After fresh approval, start only the two existing datastore containers. No compose up/recreation or implicit setup.
+3. Explicit preflight connects read-only, stops on unrelated processing/quarantine, records typed canonical/vector/index/configuration baseline and compiled build identity. Missing indexes/incompatibility need resolution before app startup; do not opportunistically run setup.
+4. Verify coordinator/cases imports with net/HTTP/Mongoose/fetch forbidden, explicit-live refusal, and IPC worker refusal without coordinator. Worker dynamically imports compiled app/models, wraps actual driver/provider boundaries, initializes normally and listens only after prerequisites pass. It is the sole app process; do not additionally run npm start.
+
+```powershell
+npm run check
+npm --prefix server run test:import:source
+npm --prefix server run build
+docker --context desktop-linux start scope-mongodb-1 scope-qdrant-1
+node server/scripts/acceptancePlan02A03Stage02.mjs --live --phase=preflight --ledger=.stage01/plan02-a03-stage02-NEW-RUN.json
+node server/scripts/acceptancePlan02A03Stage02.mjs --live --phase=controls --case=all --ledger=.stage01/plan02-a03-stage02-NEW-RUN.json
+node server/scripts/acceptancePlan02A03Stage02.mjs --live --phase=run --ledger=.stage01/plan02-a03-stage02-NEW-RUN.json
+```
+
+- Replace NEW-RUN with an approved fresh lowercase date/run suffix matching the coordinator pattern. Commands illustrate ordered boundaries; do not execute them without fresh applicable approval. Source-import escalation may be required for the recorded Windows sandbox tsx user-directory issue; retain its guards.
+- Named zero-paid groups may be selected by comma-separated --case names: negatives, faults, fences, recovery, concurrency, ask, transport, additional, global, startup. Final latest outcome for all ten must PASS before paid work; corrected reruns retain previous failures. Every fixture mutation/rotation and point dispatch journals before actual write; no broad cleanup or returned-DTO-only ownership.
+- Current historical campaign used all, then corrected named groups. The original paid run completed three before answers and S2 replacement before a request/event ordering assertion failed. Corrected retained-state verification did not repeat a paid call. The exceptional `--phase=continue --case=after-confirmed-s2` path requires exactly those three PASS cases/three generations, exact ready S2 and unchanged fixture hashes; it continues thirteen unrun questions once under original aggregate caps. It is not a general replay/resume facility and must never be used on another state to buy duplicate answers.
+- After a genuine semantic failure, stop paid work; retain raw SSE/context/usage, diagnose without tuning facts/prompts/ranking, and use safe cleanup. Existing budget does not authorize extra generations. Observe and await settlement before any teardown; a zero count cannot clear unknown-write ownership.
+
+### Actual Verification And Hard Budgets
+
+- Q13 seven before/after/synthesis/old-only cases, Q14 physical R1 positive control and current answer, Q15 destructive failure/sibling answer/retry, Q16 five native R1 recheck barriers plus fixed sibling scope all PASS. Real TXT→PDF and PDF→TXT preserve canonical identity/name/description/member/createdAt; MIME, bytes and managed revision change. Same original filename may retain its extension after format changes; citation pages follow canonical MIME/current revision.
+- Selected unchanged paid regressions F01/F05 and ProjectQ02/Q03/Q06/Q07/Q11 PASS. Fourteen grounded answers/two correct abstentions; all necessary supports at globalK and every actual cited excerpt reviewed. No paid question repeated. File K=8/MEDIUM and Project K=12/HIGH, model/embedding/chunk/index/prompt/SSE/citation contracts unchanged.
+- Native controlled evidence: strict multipart/media/ownership/parent gates; exact delete/all-file count ordering and residual stop; all lifecycle write/ack/readback faults; six actual delayed-write CAS misses; complete-batch compensation; cooperative deadline and ready-after-deadline acknowledgement; incomplete/complete-body disconnect; mutation locks/shared attempts/global slots/all-state20; actual pre/post-rotation/pre-activation interruptions; safe retry/delete/persistence; native101/100 bootstrap and quarantine refusal. Controlled responses prove fault handling, not paid semantic quality.
+
+| Provider Boundary                          | Actual / Hard Maximum        |
+| ------------------------------------------ | ---------------------------- |
+| Document count / embed attempts            | 15/64;14/64                  |
+| Query count / embed attempts               | 16/24;16/72                  |
+| Context count / generation attempts        | 16/56;16/16                  |
+| Total HTTP / document chunks               | 93/296;15/40                 |
+| Reserved input / output including thinking | 317592/2000000;131072/131072 |
+| Conservative reserved USD / ceiling        | 1.459428/5.00                |
+
+- Durable pre-dispatch reservations include counts/retries/failed or ambiguous work; no automatic refunds. Generation never retries. Existing at-most-two transient embedding retries stay available within ceilings; none occurred in this campaign.
+- Generation observed9443 prompt +310 visible +2924 thinking tokens, all standard serviceTier. Embedding usage metadata absent; exact pre-embedding count responses totaled375 document and167 query tokens. Context count total9427. Inference token estimate USD 0.01929105; additionally pricing all count inputs conservatively yields USD 0.03424455. Invoice not audited; the hard reservation remains the stronger budget accounting figure.
+- Current source/build hashes, all actual scopes/hits/selected source maps/citations/pages, raw SSE, first-delta/complete latency and observed usage reside in the ignored sanitized ledger/review artifacts. Failed harness checks and correction logs remain intact; no product behavior was changed during Stage 02.
+
+### Exact Cleanup And Restoration
+
+1. Await all owned HTTP/native/provider work and cloned usage readers. Prefer normal File DELETE for live ready documents. For controlled synthetic uncertainty, independently observed settlement permits exact fixture teardown with the marker still true; never clear it based on absence or discard ownership of a genuinely pending write.
+2. Remove exact ledgered scopes/point UUIDs and confirm absence across every ledgered file and revision. Remove files, then empty owned projects, then exact sessions/users. No collection deletion, broad unqualified deletion, reset, prune or volume removal. An unresolved actual write retains canonical ownership and blocks closure.
+3. The coordinator compares unrelated typed canonical/index and complete vector/configuration/index digests plus four private file fingerprints. Actual final counts: ledgered files/projects/sessions/users all0, vector file/revision matches0 and all119 UUIDs absent. Ledger totals300 files/357 revisions/17 users/19 sessions/11 projects include prior corrected fixtures. Cleanup COMPLETE / preservation PASS.
+4. All94 native worker starts have observed exits; stop only campaign-owned processes. Restore original datastore states and compare exact infrastructure snapshots. Current campaign all four are stopped, all container/latest-image/network/four-volume identities unchanged; no8080/27017/6333 listener. Never start an old app image merely to restore a running state without compatibility/approval.
+
+```powershell
+node server/scripts/acceptancePlan02A03Stage02.mjs --live --phase=cleanup --ledger=.stage01/plan02-a03-stage02-APPROVED-RUN.json
+docker --context desktop-linux stop scope-mongodb-1 scope-qdrant-1
+node server/node_modules/prettier/bin/prettier.cjs --check server/scripts/acceptancePlan02A03Stage02.mjs server/scripts/acceptancePlan02A03Worker.mjs server/scripts/acceptancePlan02A03Cases.mjs
+git diff --check
+```
+
+- Cleanup command is recovery for an approved run, not permission to touch the closed current ledger or other data. Verify target and ownership/settlement first. Container restoration uses approved existing start/stop only.
+- Retained evidence prefix .stage01/plan02-a03-stage02-: main20261213 ledger, infrastructure-before/after, source-identity initial/final/continuation, semantic-review and retained initial summary, check/import/helper/prepaid/continuation logs, failed controls and corrected reruns, paid and paid-remaining logs. No credentials/tokens/private source text are printed.
+- Final checks: full aggregate648 server/180 client PASS,347 compiled/source imports PASS; final acceptance-helper syntax/guard/format and eight-document link/LF/diff reconciliation recorded in CONTEXT. No duplicate full suite after acceptance-only observer/doc edits because production source/build stayed byte-identical.
+- A03 independently IMPLEMENTED & VERIFIED, Checkpoint 04 reached. A01/A02 and PLAN 01 retain verification; PLAN 02 remains NOT YET BUILT. Optional UI refinement DEFERRED. STOP: owner review, separate Git commit permission and explicit A04 Stage 01 authorization required; no successor/README/application images are authorized.

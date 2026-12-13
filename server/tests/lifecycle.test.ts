@@ -130,9 +130,9 @@ describe("real parsing and guarded lifecycle with mocked external persistence", 
         .filter(({ method }) => method === "updateOne")
         .map(({ update }) => update?.$set),
     ).toEqual([
-      { recoveryRequired: true },
-      { recoveryRequired: false },
-      { status: "ready" },
+      { recoveryRequired: true, updatedAt: expect.any(Date) },
+      { recoveryRequired: false, updatedAt: expect.any(Date) },
+      { status: "ready", updatedAt: expect.any(Date) },
     ]);
     expect(JSON.stringify(store.calls)).not.toContain(
       "Synthetic source evidence",

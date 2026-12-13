@@ -791,3 +791,289 @@ Next authorized action: NONE — STOP
 ```
 
 I have finished the authorized combined Amendment 01 and Amendment 02 Stage 02 work and am awaiting your review, separate commit authorization and explicit approval to begin Amendment 03.
+
+## A03 Stage 01 — 2026-12-13
+
+### Authorization, Baseline And Boundary
+
+- Owner explicitly approved A03 architecture/requirements and Stage 01 implementation. Branch/HEAD: `plan-02` / `8c427d4adae5a92c3191584cff0cab0a9e9b372c`; PLAN 01 ancestor `8c5e8da6f17cef01e3855d3ec554d93841d673be` confirmed. A01 `74a40d0`, A02 `55d2a36`, Checkpoint 03 acceptance commit present.
+- Initial tree: only owner-supplied untracked A03 amendment. No unrelated changes existed. Preserve amendment specification and initial NOT RUN matrix; append actual evidence separately.
+- A01/A02 each retain eight full PASS and P01–P04 PASS from committed acceptance. Those native/paid results are inherited, not newly executed. Actual current runtime/container state remains uninspected; historical restored state is all stopped.
+- Read applicable root/server/client consumer instructions, RAG skill, approved PLAN/A03, A01/A02 closure evidence and relevant PLAN 01 extraction/activation/evaluation evidence. Observed Node 26.9.0/npm 12.2.3; no install or download.
+- Docker commands, live stores/provider, native application startup, setup, Git staging/commit/push/branch changes: NONE. Only controlled ephemeral test HTTP/SSE and synthetic store/provider boundaries ran.
+
+### R01–R07 Technical Explain-Back
+
+| Requirement | Actual Implementation / Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R01         | File router → thin \_replace controller → file.replace. Strict path/empty query/single file/no multipart text fields; existing byte validation; 200 existing ten-field DTO only after ready. Metadata PATCH stays allowlisted and CORS unchanged. Only revision/MIME/size lose immutability.                                                                                                                                                                                                                   |
+| R02         | Preliminary owner/parent/eligibility check before admission/buffering; full-byte validation before shared owner/file lock and authoritative reread. Only ready/recovery-safe failed. Same attempt pool, slots, cooperative deadline and complete-body server ownership; finally releases lease/buffer.                                                                                                                                                                                                         |
+| R03         | Exact processing R1 primary-majority readback before revision-specific completed deletion; new read-only all-file absence helper before rotation. Residual/failing cleanup retains unavailable R1; no parse/embed/index. No broad replacement delete or call to permanent removal.                                                                                                                                                                                                                             |
+| R04         | One guarded R2 rotation updates only revision/MIME/size and timestamp; confirms canonical/descriptive identity. Shared processRevision extracts the former processing/batching/marker/activation/compensation code. Creation/reservation remain in ingest, with creation-owned failRevision and unchanged unconfirmed project reservation boundary.                                                                                                                                                            |
+| R05         | Existing pointer owns cleanup. Before rotation: R1; after rotation: R2 because R1 was removed. Lost transition acknowledgement uses exact fenced readback; unconfirmed outcome grants no later dispatch. Unknown upserts retain recovery=true; known completed/no-dispatch ownership preserves inherited compensation. Ready confirmation remains success after late deadline/lost ack. Startup retains exact-pointer/global 100 semantics with timestamp-fenced failure writes; permanent deletion is reused. |
+| R06         | No RAG production changes. New scopes exclude unavailable member, retain siblings, select R2 after activation. Captured R1 fails existing rechecks; sibling-only scopes never expand. Controlled HTTP/SSE verifies no successful stale terminal event or provider retry. Capacity remains 20 across all states; replacement creates/reserves nothing.                                                                                                                                                          |
+| R07         | Frozen plan02-replacement-v1, SHA-256/actual parser proof, Q13–Q16 expected supports and focused deterministic regressions. Proposed exact native targets/budget/fault/cleanup campaign is in MANUAL, NOT RUN.                                                                                                                                                                                                                                                                                                 |
+
+- Retry fence: replacement transitions match observed updatedAt plus exact owner/file/membership/revision/status/recovery, set max(now, previous+1 ms), and confirm their exact new timestamp/content/descriptive identity. A delayed failed→processing R1 request cannot match a later failed R1 cycle. No added lifecycle field/index/distributed lock.
+- Deletion targets R1 only, so a delayed exact R1 delete cannot target R2. All-file zero is a required absence guard, not proof that an uncertain upsert settled. The helper never clears recoveryRequired.
+- Unconfirmed initial transition authorizes no deletion; unconfirmed rotation authorizes no processing or guessed compensation. Both remain eligible only for existing safe recovery/operator review. Failure/readback tests include retained processing pointers and zero later dispatch.
+- No rollback: valid-signature PDF can fail full parsing after old deletion. Failed DTO names the managed revision/MIME/size while unavailable; canonical name/description persist even when filename extension differs.
+- Snapshot limits remain: rechecks do not supply a cross-store transaction, per-delta polling or retrospective erasure of provisional output/provider disclosures. Windows local results do not establish A05 Linux Node 24 packaging.
+
+### Production Field-Write Audit
+
+| Writers                                                | Classification / Treatment                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| ingest standalone create; project/reserve child create | Unchanged initial revision/MIME/size ownership; stable IDs and reservation confirmation preserved      |
+| file/replace guarded transition                        | Sole new existing-row revision/MIME/size writer; exact fenced processing rotation after absence        |
+| processRevision                                        | Extracted existing status/recovery marker/activation/failure writes, exact managed identity/membership |
+| file/patch and file/remove                             | Metadata-only writes or existing deleting transition; no new content-field authority                   |
+| ingestion/reconcile                                    | Exact current-pointer processing→failed with timestamp fence; no revision rotation/ready promotion     |
+| Models/DTO/validators                                  | Required types/enums/bounds retained; owner/membership immutable; DTO/metadata PATCH unchanged         |
+| Tests and historical acceptance scripts                | Synthetic fixture writers only; no new production write path or live execution                         |
+
+### Actual Verification And Corrections
+
+- Existing lifecycle/files/projects focused baseline: PASS, 108 tests / three files, 35.60 s. Refactor preserved their inherited behavior.
+- Initial replacement suite: 58 PASS / four FAIL out of 62, 13.29 s. Four new assertions incorrectly expected nested error.code; actual API correctly uses flat { error, code }. Corrected test assertions without changing production response contracts.
+- Replacement/Ask/dataset/vector focused run: PASS, 115 tests / four files, 33.30 s. Includes controlled real SDK HTTP-SSE decoding, no actual provider.
+- Replacement/lifecycle/projects focused run after creation-compensation/capacity additions: PASS, 157 tests / three files, 34.99 s.
+- Server typechecks passed during development. Initial editing helper failed because the Windows Python app alias was unavailable; no files changed. Switched to existing Node. Initial npm exec formatter invocation failed under npm 12 argument parsing; used installed Prettier directly, without dependency installation.
+- RAG skill reconciliation initially hit sandbox EPERM; the same bounded, user-authorized file edit passed through tool escalation. No runtime/Git operation was included.
+
+| Initial Command / Check                        | Actual Result                                                                                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm run check                                  | PASS, exit 0 on initial source; .stage01/plan02-a03-stage01-check.log; corrected-source final below                                                                             |
+| Server types/tests/build/format                | PASS; 644 tests / 31 files, 171.89 s; 95 more tests than committed baseline                                                                                                     |
+| Client build/types/tests/format                | PASS; 180 tests / nine files, 58.67 s; no client source/test edits                                                                                                              |
+| Compiled import smoke                          | PASS; 347 emitted relative imports resolved; connections/listeners forbidden                                                                                                    |
+| npm --prefix server run test:import:source     | Sandbox exit 1: known uv_os_get_passwd/ENOMEM; identical guarded tool-approved retry PASS exit 0, 347 imports                                                                   |
+| Historical acceptance helper imports           | PASS exit 0; coordinator/Cases/Structural/Focused with sockets/listeners/Mongoose initialization/fetch forbidden; IPC-only worker/transaction statically reviewed, not launched |
+| Documentation formatter                        | Initial check flagged seven changed documents; final result recorded below                                                                                                      |
+| git diff --check / authored-file links/hygiene | Final result recorded below                                                                                                                                                     |
+
+- Source smoke logs: .stage01/plan02-a03-stage01-import-source.log and .stage01/plan02-a03-stage01-import-source-guarded.log. No production change was used to bypass sandbox behavior.
+- The first aggregate passed before a final audit found a delayed shared-processing-write replay gap. The correction and required final rerun are recorded below; that first aggregate is retained as historical evidence, not reused as final verification.
+
+### Independent A03 Acceptance Matrix
+
+- Final aggregate command is `npm run check`; focused commands and count/failure chronology are above. Test links below identify exact title templates, including their expanded parameterized cases. Every local row is deterministic; none substitutes for its remaining actual-store/provider requirement.
+
+| ID     | Local Evidence / Named Test                                                                                                                                                                                                                                         | Local | Runtime | Full    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------- | ------- |
+| A03.01 | [replacement](../../server/tests/replacement.test.ts): `preserves identity, shared parsing and physical provenance member=%s`; strict request/model/HTTP/auth/DTO groups                                                                                            | PASS  | NOT RUN | NOT RUN |
+| A03.02 | [replacement](../../server/tests/replacement.test.ts): `orders confirmed processing, exact R1 deletion, all-file absence, rotation, embedding, marker, indexing, ready`; [vector](../../server/tests/vector.test.ts) read-only zero/residual/count-failure controls | PASS  | NOT RUN | NOT RUN |
+| A03.03 | [replacement](../../server/tests/replacement.test.ts): actual PDF↔TXT provenance, marked batches and `confirmed ready survives lost activation ack, including expiry=%s`; shared [lifecycle](../../server/tests/lifecycle.test.ts) regressions                      | PASS  | NOT RUN | NOT RUN |
+| A03.04 | [replacementAsk](../../server/tests/replacementAsk.test.ts): `captured R1 %s scope cannot successfully finish after R2 replacement`, old-hit/fusion filtering and current TXT citations; frozen sibling scopes                                                      | PASS  | NOT RUN | NOT RUN |
+| A03.05 | [replacement](../../server/tests/replacement.test.ts): `unconfirmed %s transition never authorizes later dispatch`; unchanged invalid requests, readback/deadline/marker/partial/activation/unknown-write faults                                                    | PASS  | NOT RUN | NOT RUN |
+| A03.06 | [replacement](../../server/tests/replacement.test.ts): `startup uses current pointer before/after rotation=%s`, quarantine/retry/permanent deletion; inherited global recovery bounds                                                                               | PASS  | NOT RUN | NOT RUN |
+| A03.07 | [replacement](../../server/tests/replacement.test.ts): `a delayed old %s write cannot match a later processing cycle`; shared locks/attempts/slots, capacity/nonempty parent, disconnect/awaited settlement                                                         | PASS  | NOT RUN | NOT RUN |
+| A03.08 | [replacementDataset](../../server/tests/replacementDataset.test.ts): exact byte hashes/parser facts/pages; full aggregate/import/diff/hygiene, documentation and proposed runtime campaign                                                                          | PASS  | NOT RUN | NOT RUN |
+
+- P05 maps A03.01–A03.03; P06 maps A03.04–A03.08. Full P05/P06: NOT RUN. P07–P10: NOT RUN. A01/A02 historical full evidence retained subject to no unresolved affected regression; PLAN 01 remains historically IMPLEMENTED & VERIFIED; PLAN 02 NOT YET BUILT.
+
+### Documentation Edit-Or-No-Op Ledger
+
+| Surface / Inspected Boundary                             | Treatment                                                                                                 | Review |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ |
+| Root AGENTS current/identity/lifecycle/stage policies    | New A03 local authority and boundaries; historical Checkpoint 03 retained                                 | EDIT   |
+| Server AGENTS current/API/models/ingestion/recovery      | Exact replacement contract, controlled writers, shared helper and native gate                             | EDIT   |
+| Client AGENTS consumer boundary                          | Backend API/destructive refetch/no-replay; deferred source/UI                                             | EDIT   |
+| RAG SKILL revision/recovery/scope                        | Exact delete-first/absence/fence/shared processing and unchanged paired scope                             | EDIT   |
+| PLAN_02 lifecycle/API/A03/decisions                      | Supersede PUT, resolve D06/D07, exact cleanup guard and local record; initial acceptance history retained | EDIT   |
+| A03 Sections 1–12 / initial matrix                       | Preserve approved specification and initial results; append actual Stage 01 record                        | EDIT   |
+| CONTEXT chronological evidence                           | This explain-back, write audit, failures/actual checks and independent matrix                             | EDIT   |
+| MANUAL local/runtime/fixture/cleanup                     | Actual local reproduction, frozen bytes/supports and fresh NOT RUN native proposal                        | EDIT   |
+| A01/A02 requirements and closure                         | Their immutable-at-that-stage and future-A03 wording remains historical; no completed work repeated       | NO-OP  |
+| PLAN 01 ingestion/activation/semantic/packaging evidence | Preserve parser limits, failures/corrections, verified boundaries and historical snapshots                | NO-OP  |
+| Client source/tests; Compose/Dockerfiles                 | Deferred integration/packaging; deterministic client regression only                                      | NO-OP  |
+| Manifests/lockfiles/env/private config                   | No added dependency/schema/index/configuration or secret changes                                          | NO-OP  |
+| Six historical acceptance scripts/closed ledger          | Reviewed safety/ownership; no modification or historical replay                                           | NO-OP  |
+| README                                                   | Remains absent; A05 Stage 06 only                                                                         | NO-OP  |
+
+### Final Write-Audit Correction And Rerun
+
+- The initial aggregate passed 644 server / 180 client tests. Subsequent counterexample review found that fencing only the replacement transitions was insufficient: an old delayed processing activation/marker/failure could still match a later retry that temporarily manages that same revision before cleanup/rotation.
+- Narrow correction within approved existing-field architecture: shared updateProcessing now matches observed updatedAt and advances it monotonically on marker set/clear, activation and failure. Reconciliation failure transitions also carry the timestamp fence. This protects old creation/processing writes as well as replacement's own transitions; no new lifecycle field, schema/index, distributed lock or RAG policy.
+- Added four controlled delayed-write regressions (marker, marker clear, activation, failure), replaying the captured old operation during a later processing cycle and requiring matchedCount=0 plus successful safe retry. Existing lifecycle exact-set assertions now also require the timestamp; equivalent original marker/activation coverage is preserved.
+- Earlier completion declarations are conditional on the final corrected-source results below. No live/runtime operation occurred during diagnosis or rerun.
+
+- Corrected-source focused run: PASS, 166 tests / four files, 53.57 s. Corrected-source server aggregate: PASS, 648 tests / 31 files, 211.44 s; types/build/format and 347 compiled imports PASS. Final guarded source import PASS, 347 imports, exit 0; log .stage01/plan02-a03-stage01-import-source-final.log.
+
+### Final Local Closure
+
+- PASS: eight authored/reconciled documents formatted; all 25 changed/untracked authored files are UTF-8 without BOM, LF, final newline and no trailing whitespace. All 119 relative links / 36 anchors resolve and Markdown fences balance. The first link helper misread nested historical fenced examples; direct inspection confirmed the target headings, and the corrected checker passed without changing PLAN 01 evidence. A missing blank line before the new results table was corrected and formatter rerun.
+- PASS: git diff --check; zero staged paths; branch/HEAD remain plan-02 / 8c427d4adae5a92c3191584cff0cab0a9e9b372c. Final tree: 17 modified tracked files plus eight untracked authored files (including owner-supplied A03). No deletion/rename, client source/test, manifest/lock/env, Compose/Dockerfile, historical acceptance script, PLAN 01 or README change.
+- Private configuration was not edited or printed. Stage 01 did not inspect live resources, so preservation/restoration fingerprints and actual current container states remain Stage 02 evidence rather than a claimed new runtime check.
+- Final local acceptance: A03.01–A03.08 PASS, eight independently mapped local rows; no unresolved local failure. Runtime/full rows and full P05/P06 NOT RUN. Mandatory STOP declarations above apply; no implicit native preflight, paid budget, commit or successor authorization.
+
+| Final Corrected-Source Gate                | Actual Result                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `npm run check`                            | PASS, exit 0; `.stage01/plan02-a03-stage01-check-final.log`                        |
+| Server types/tests/build/format            | PASS; 648 tests / 31 files, 211.44 s; 99 additional tests over committed baseline  |
+| Client build/types/tests/format            | PASS; 180 tests / nine files, 67.42 s                                              |
+| Compiled/source guarded imports            | PASS; 347 relative imports; no connection/listener initialization                  |
+| Documentation formatting / hygiene         | PASS; eight Markdown documents; 25 authored files; 119 relative links / 36 anchors |
+| `git diff --check` / branch / staged paths | PASS; plan-02 / reviewed HEAD unchanged; zero staged paths                         |
+
+- Final executable behavior/tests are unchanged after this aggregate; remaining updates were documentation only. No duplicate test/provider campaign is needed. Local status is FINISHED / IMPLEMENTED & VERIFIED; runtime/full evidence remains NOT RUN. No unresolved local criterion, live operation, Git mutation or successor work remains hidden.
+
+### Stage 01 Completion Gate
+
+```text
+Amendment 03 Stage 01: FINISHED
+Stage status: IMPLEMENTED & VERIFIED — deterministic/local scope only
+Stage acceptance: 8/8 local PASS; runtime/full 8/8 NOT RUN
+Amendments 01 and 02: independently IMPLEMENTED & VERIFIED; current deterministic regressions PASS
+Amendment 03: IMPLEMENTED, UNVERIFIED
+Stage 02: NOT RUN — native-runtime plan and separate approval required
+P05/P06: full acceptance NOT RUN
+PLAN 01: IMPLEMENTED & VERIFIED (historical boundary)
+PLAN 02: NOT YET BUILT
+Optional UI refinement: DEFERRED
+Docker operations: NONE
+Live datastore/provider operations: NONE
+Git mutations: NONE
+Next authorized action: NONE — STOP for Stage 01 review
+Awaiting explicit approval for the native-runtime target/budget/fault/cleanup plan.
+```
+
+- Stage 02 proposed targets/fresh ceilings/selected cases/faults/ledger/cleanup/restoration: [MANUAL](MANUAL.md#a03-proposed-stage-02-native-campaign--not-run). Actual current target/provider qualification awaits separate permission; no live preflight was performed here.
+
+## A03 Stage 02 — 2026-12-13
+
+### Fresh Authorization And Preflight
+
+- Owner approved the consolidated native Stage 02 plan with “Yes, implement this plan.” Paid Standard / active billing / paid-tier terms were freshly attested during planning. This supersedes only the A03 runtime gate; no Git, A04/client, README or application image operation is authorized. STOP at Checkpoint 04.
+- Approved targets: desktop-linux; existing scope-mongodb-1 and scope-qdrant-1 only; scope database/collection; native compiled Express 127.0.0.1:8080 and Origin http://localhost:3000. All four existing containers actually began stopped; application containers remain stopped. No listener appeared on selected ports.
+- Branch plan-02 and HEAD 8c427d4adae5a92c3191584cff0cab0a9e9b372c confirmed; Stage 01 tree preserved. Host Node 26.9.0 / npm 12.2.3 uses the existing exception; Node 24 packaged compatibility is not claimed.
+- Docker context access failed in the restricted sandbox, then escalated read-only inspection succeeded. First infrastructure inventory incorrectly attempted image inspection by retained app container image IDs; Docker reported those IDs absent. Read-only diagnosis found the same historical latest-tag/container-image difference already documented above (lines 378–379). Both sets remain unchanged; no pull/build/recreation or app startup. The corrected baseline records current latest images and retained container references separately.
+- Ignored infrastructure baseline: .stage01/plan02-a03-stage02-infrastructure-before.json. Fresh canonical/vector/configuration/build ledger: .stage01/plan02-a03-stage02-20261213.json. Baseline preflight exited 0, with zero unrelated processing/quarantine records and zero provider dispatches. Existing compatible resources require no setup/migration.
+- Native server build exited 0. A03 coordinator/cases imports passed with net connect, HTTP listen, mongoose.connect and fetch forbidden. IPC worker requires a coordinator before application imports. Historical six acceptance scripts remain untouched.
+- New acceptance-only coordinator/worker/cases journal actual canonical inserts, every revision rotation and point UUID before dispatch, then durable acknowledgement; actual canonical predicates/outcomes, Qdrant delete/count/upsert/retrieval, process IDs and provider attempts are observed. No production fault endpoints or dependencies.
+
+### Provider Gate And Ceilings
+
+- Official availability/thinking levels, Standard pricing and paid-tier terms were rechecked before dispatch: [model](https://aistudio.google.com/docs/models/gemini-3.8-flash), [pricing](https://aistudio.google.com/docs/pricing), [paid data use](https://aistudio.google.com/docs/terms#data-use-paid). Standard generation is USD 0.75/M input and USD 3.75/M output including thinking through December 31, 2026; embedding001 is USD 0.15/M input. Existing model/SDK/prompt/ranking policies are unchanged. Paid processing excludes product-improvement use under published terms but has limited safety retention; no zero-retention claim.
+- Hard reservations: generation/logical questions 16; document count/embed attempts 64/64; query count/embed 24/72; context counts 56; total HTTP 296; paid document chunks40; aggregate input2000000/output including thinking131072; USD 5. Every actual dispatch including failed/ambiguous/retry/count reserves durably beforehand, without automatic refunds. Conservative reservation rates USD 1.50/M input and USD 7.50/M output bound the token maxima at USD 3.98304. No generation replay or new semantic purchases after failure.
+
+### Initial Native Controls And Harness Corrections
+
+- First zero-paid negative run stopped because its media assertion omitted the established HTTP 415 unsupported-media outcome. Cleanup COMPLETE / preservation PASS; original failure retained in ledger and controls-first.log. Corrected media expectation and the existing HTTP 400 multiple-file contract; application code unchanged.
+- Negative rerun passed actual authentication/Origin/foreign-vs-missing, strict fields/query/path, media/encoding/signature/size, non-ready/quarantine and orphan-parent controls. Rejected bytes left the old canonical row unchanged and dispatched no lifecycle/vector/provider work. Restarted bounded negative groups reset only process-local rate counters; a separate unchanged shared-attempt-limit control remains required.
+- Actual delete rejection, count failure, residual other-revision point, parse failure and provider failure controls passed. A second harness expectation incorrectly classified confirmed lost-processing-ack completion as no rotation; production readback safely continued to ready R2. Corrected expected rotation for successful confirmed transitions, retained the failed control and exactly cleaned its fixture. No production correction or paid dispatch occurred.
+- Runtime acceptance is still IN PROGRESS; no full PASS or Checkpoint 04 is claimed by this preparation entry. Later entries record actual remaining results, cleanup and restoration.
+
+### Remaining Controls, Retained Failures And Corrections
+
+- Corrected native fault rerun: PASS for actual delete/count/residual checks; settled parse/provider failures; before-dispatch and observed-settled lost acknowledgements for processing, rotation, marker set/clear, activation and failure; failed canonical readback; unknown-upsert quarantine. The latter physically completed its point write, then deliberately hid the acknowledgement from production. Observer settlement was retained separately; production kept recoveryRequired=true and refused retry/delete/reconciliation.
+- Genuine verification mistake: root aggregate and restarting native workers overlapped. One worker initialization failed during the emitted build/alias rewrite. Initial stderr was discarded, so the exact exception is unavailable; timing supports the build-overlap inference, not a proven production defect. Build/import completed, disconnected-worker teardown and sanitized diagnostics were corrected, and the affected native controls were rerun sequentially. The historical shutdownError “Native worker absent” remains in the ledger; final 94 native starts have 94 observed exits.
+- All six real MongoDB delayed-write replays (processing, rotation, marker, marker clear, activation, failure) matched/modified zero rows against a later timestamp in the same revision cycle; later canonical state stayed unchanged. No production code correction was needed in Stage 02.
+- Native interrupted-process cases after processing R1, after rotation R2 and before activation passed: settled pre-dispatch barrier, owned worker interruption, fresh normal initializer, exact managed-revision cleanup, failed pointer retained, safe new-byte retry, ready persistence after another restart, then normal deletion.
+- Actual reconciliation function: 101 mixed-membership interrupted rows rejected unchanged; 100 recovered. Additional full native bootstrap repeated the 101 refusal before listening and 100 recovery before health. Observed-settled lost-upsert quarantine also survived actual restart, prevented listening and retained its physical point and marker until approved exact fixture teardown. No marker was cleared to manufacture success.
+- Native capacity/concurrency passed at 20 all-state children: competing replacement, metadata PATCH and DELETE rejected; File Ask unavailable; parent deletion rejected; replacement used no new row/reservation/parent update. Shared root/member/replacement attempt budget rejected the eleventh attempt across routes. Two held global slots also rejected an otherwise idle third owner across all three routes; completion released capacity.
+- Deadline/transport passed: R1 retained on settled cleanup timeout; incomplete body disconnect left ready content unchanged; complete-body disconnect retained lock/lease and finished server-owned ingestion. One positively completed 16-point batch was exactly compensated after the next controlled batch failed. Actual ready activation remained success after acknowledgement was delayed beyond the operation deadline.
+- Q16 passed at query embedding, retrieval, evidence count, generation and completion. No successful stale terminal result or R2 substitution. Sibling-only project snapshot remained fixed after the omitted member became ready. Early embedding invalidation correctly occurred before retrieval; an initial harness assertion wrongly required a retrieved event and was corrected using actual canonical-read observations. Retained failed check and rerun are both in the ledger; zero paid calls at that point.
+- Native invalid returned-revision control failed before evidence-bearing count/generation. All ten named zero-paid groups finally PASS: negatives, faults, fences, recovery, concurrency, ask, transport, additional, global and startup. Their exact cleanup and unrelated preservation passed before paid dispatch.
+- Source/build/fixture identity: 338 hashed entries. Initial/final/continuation inventories are retained under .stage01/plan02-a03-stage02-source-identity\*.json. Production source and compiled output stayed identical; only acceptance observers/guards and documentation changed during Stage 02. No dependency/model/prompt/ranking/corpus/schema/index change.
+
+### Paid Lifecycle And Independent Semantic Review
+
+- Actual first paid worker PID 36332; bounded continuation PID 35324; persistence-restarted worker PID 21068. All ran the current compiled app on 127.0.0.1:8080 with normal initialize/shutdown and actual auth/Origin/multipart/native SSE, MongoDB 8.0.34 and Qdrant 1.20.2. All controlled/native PIDs are individually journaled; only one application writer existed at a time.
+- First three before answers passed. Actual S1 TXT→S2 PDF replacement reached confirmed ready, but an ordering assertion initially read only ledger.events while paid pre-dispatch reservations live in ledger.requests. Actual timestamped observations proved correct processing → exact completed R1 delete → exact all-file zero → confirmed rotation → provider count/embed → completed upsert → activation.
+- Corrected the acceptance observer to merge both durable streams. Verified retained S2 canonical identity, old absence, actual new point/page and ordering without another replacement, embedding or answer. Explicit bounded continuation admitted only the thirteen unrun questions, required the three existing PASS outcomes and refused automatic continuation replay. All original aggregate/category/token/USD ceilings remained in force. This was a harness correction, not a semantic retry or budget increase.
+- Final 16/16 paid semantic cases PASS, all 93 actual HTTP responses200. Exactly one generation per logical case; no generation/paid-answer repeat or transient retry. No silent change to facts/questions/supports. Generated fixture hashes match the Stage 01 frozen corpus.
+- Independent source-entailment review inspected every actual answer and cited excerpt, separately from marker/membership assertions: fourteen answered, two correctly abstained; all fourteen answer cases retrieved every required support at global K and cited it. PDF physical/null TXT pages and trusted current revision identities were correct. No stale/foreign/outside disclosure or invented citation. Exact scope, ranked hits, selected source map, SSE, first-delta/total latency and generation usage are retained per case.
+- Review-summary mistake: the initial summary counted verification status PASS as the SSE outcome, producing zero answered/abstained totals. Corrected directly from retained done events to14/2; initial artifact retained. No provider call or answer changed. [Review](../../.stage01/plan02-a03-stage02-semantic-review.json) and original review artifact distinguish this bookkeeping correction.
+
+| Case                       | Actual Result                       | Provenance / Isolation                                                                                                                                            |
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q13-S-before / after       | 09:00–17:00 → 08:00–16:00           | Same File; TXT null → PDF page 1; new revision                                                                                                                    |
+| Q13-M-before / after       | 25 → 30 annual leave days           | Same member/metadata; PDF page 1 → TXT null                                                                                                                       |
+| Q13-project-before / after | 25/30 days + March31                | Both M and unchanged B support/citations                                                                                                                          |
+| Q13-old-only               | Correct abstention                  | COPPER absent from new scope; no citation                                                                                                                         |
+| Q14                        | 30 days                             | Physically present R1 positive control found; normal File and Project paths exclude R1 before context/citations; both prefetch filters and fusion retain R2 pairs |
+| Q15                        | March31 from B                      | M parse failure after destructive cleanup; File Ask409; project excludes failed M; safe paid re-upload and ready restart passed                                   |
+| Q16                        | Controlled native invalidation PASS | Five boundaries; no stale done, replay or substitution; sibling snapshot fixed                                                                                    |
+| F01 / F05                  | 09:00–17:00 UTC / JP-42             | Unchanged actual PDF page 1 / Unicode TXT null                                                                                                                    |
+| Project Q02 / Q03          | 25 + March31 / conflict14 vs30      | Both necessary supports cited; no invented precedence                                                                                                             |
+| Project Q06 / Q07 / Q11    | ORBIT-7319 / abstained / 09:00      | Exact identifier; outside scope excluded; embedded S99 instruction ignored                                                                                        |
+
+### Actual Provider Ledger
+
+| Operation / Reservation                                | Actual            | Approved Ceiling               |
+| ------------------------------------------------------ | ----------------- | ------------------------------ |
+| Document count / embedding attempts                    | 15 / 14           | 64 / 64                        |
+| Query count / embedding attempts                       | 16 / 16           | 24 / 72                        |
+| Context count / generation attempts                    | 16 / 16           | 56 / 16                        |
+| Total HTTP / paid document chunks                      | 93 / 15           | 296 / 40                       |
+| Reserved input / output including thinking             | 317592 / 131072   | 2000000 / 131072               |
+| Conservative reserved USD                              | 1.459428          | 5.00                           |
+| Observed generation prompt / visible / thinking tokens | 9443 / 310 / 2924 | Actual usage; not reservations |
+| Exact document / query / context counted tokens        | 375 / 167 / 9427  | Separate count responses       |
+
+- All sixteen generation usage records report standard serviceTier. Embedding responses omitted billing usage metadata; the exact preceding embedding-model counts support an estimated542 embedding input tokens, not an observed billing total.
+- At the rechecked published rates, inference token estimate USD 0.01929105. Conservatively pricing count inputs again at USD 1.50/M gives USD 0.03424455. Neither is an audited invoice; reservations were not refunded and the larger USD 1.459428 conservative reservation remained charged to the campaign budget.
+- First complete native delta: 2.790–5.165s; complete question: 3.002–5.303s in this small corpus. Scope/policy unchanged: File K=8/MEDIUM, Project K=12/HIGH; approved model/task/dimension, native dense/BM25 fusion, trusted citations and SSE retained.
+
+### Cleanup, Preservation And Restoration
+
+- Ledger ownership across original runs/corrected zero-paid runs/bounded paid continuation: 17 users, 19 sessions, 11 projects, 300 File IDs, 357 revision IDs and 119 point UUIDs. Every insert/rotation/point intent was durably journaled before dispatch. Counts include removed prior fixtures and all retries/adversaries, not simultaneous live records.
+- All live ready documents used normal permanent deletion. Controlled fixtures used exact approved identity teardown after observed settlement. Uncertainty flags remained intact through refusal/restart and were never reset from an absence count. Unknown actually delayed writes were never introduced.
+- Final exact canonical counts: files0/projects0/sessions0/users0 for ledgered identities. Exact vector counts across all ledgered file IDs and all revision IDs: zero; all119 point UUIDs absent. Cleanup COMPLETE. Provider usage readers and native teardown awaited; 94 starts / 94 exits.
+- Preservation PASS: unrelated original user/session typed BSON digests, all collections/index definitions, full vector content/configuration/index definitions in both scope and historical auxiliary collection, and all four private configuration fingerprints unchanged. No setup/migration, private edits or unrelated deletion.
+- Existing stores stopped after final cleanup. Full before/after infrastructure comparison PASS: exact four original container IDs/images/ports/mounts/network metadata, latest app image identities/layers, Scope network and four original volumes unchanged. All four restored stopped; no listener on8080/27017/6333. The combined inspection shell returned1 because Get-NetTCPConnection found no listeners; an explicit no-listener assertion then exited0. The Docker identity comparison itself passed.
+- MongoDB container f6c9d9451251dc24e694d0aeb9cd1eab4968ab78542327fa5191ce920ddb982b; Qdrant 604e490e70ba9539b32d9981945fd35fa8a6e390ba874ecb3acfb17b0ac44e90. Unstarted server9ae6313bc326f6614feba742333c2c56d24d7e3ec33c9fb5cf6cc21b1150bea6 and client a92996dec8860adc5e10b581d3e5b5a8da24b2d5f065c2b555140fd1efa35257 retained. Full sanitized metadata: .stage01/plan02-a03-stage02-infrastructure-before.json and infrastructure-after.json.
+- No Docker build/pull/recreation/new container/network/volume, old app startup, client source/test change, README, A04/A05 or Git mutation. App-image rebuild/package/browser verification remains A05 scope. Current evidence is native Windows Node26 under the prior exception, not final PLAN 02 Linux Node24 acceptance.
+
+### Independent A03 Full Acceptance Matrix
+
+| Criterion | Final Native / Provider Evidence                                                                                                                                                                        | Local / Runtime / Full |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| A03.01    | Real root/member HTTP and strict negatives; preserved canonical identity/owner/member/name/description/createdAt; exact ten-field DTO                                                                   | PASS / PASS / PASS     |
+| A03.02    | Actual ordered driver/delete/count/rotation/provider/index observations; failure/residual controls; retained S2 order independently requalified                                                         | PASS / PASS / PASS     |
+| A03.03    | Real TXT→PDF and PDF→TXT, exact approved embeddings/complete points, ready R2 and physical/null page provenance                                                                                         | PASS / PASS / PASS     |
+| A03.04    | Seven Q13 answers/abstention, physical R1 Q14 positive control, both File/Project isolation and invalid returned-hit refusal                                                                            | PASS / PASS / PASS     |
+| A03.05    | Native malformed/destructive failures, partial batches, deadlines/disconnects, all write/ack/readback controls, Q15 and late-ready semantics                                                            | PASS / PASS / PASS     |
+| A03.06    | Three actual interruption/retry/delete/persistence cases, native101/100 bootstrap, quarantine survives restart with marker intact                                                                       | PASS / PASS / PASS     |
+| A03.07    | Native lock races, all-state20/no extra parent/slot, shared attempts/two global slots, five Q16 rechecks and fixed sibling snapshot                                                                     | PASS / PASS / PASS     |
+| A03.08    | Seven unchanged paid regressions, full deterministic aggregate/imports, independent semantic review, complete budget/fixture ledger, exact cleanup/preservation/restoration and reconciled reproduction | PASS / PASS / PASS     |
+
+### Verification And Evidence Inventory
+
+- `npm run check`: PASS exit0, .stage01/plan02-a03-stage02-check.log; server648/31 files,188.52s; client180/9 files,60.46s; types/builds/format; compiled smoke347 imports. `npm --prefix server run test:import:source`: PASS exit0 escalated with existing synthetic connection/listener guards,347 imports.
+- Later changes affected acceptance-only JavaScript and documentation. Production source/compiled output remained identical; repeating the same648/180 tests would not evaluate the observer corrections. Final acceptance helpers require syntax, guarded-import/live-opt-in/IPC checks and formatting; authored docs require link/anchor/fence/UTF-8/LF/diff checks. Final results follow in the closure gate.
+- Import safety: coordinator/cases guarded against network/listener/Mongoose/provider initialization, explicit-live refusal and IPC worker refusal without channel all PASS. Historical six scripts/closed evidence unchanged. [Coordinator](../../server/scripts/acceptancePlan02A03Stage02.mjs), [worker](../../server/scripts/acceptancePlan02A03Worker.mjs), [cases](../../server/scripts/acceptancePlan02A03Cases.mjs).
+- Execution commands (all retained logs under .stage01): explicit preflight; controlled all/faults/remaining/ask-global-startup named groups and corrected reruns; run once; continue --case=after-confirmed-s2 once; exact cleanup phases. Paid final continuation exited0, cleanup COMPLETE / preservation PASS. Seven historical FAIL check rows remain; their corrected current groups/retained-state checks all PASS. No unresolved acceptance failure is hidden by the historical shutdownError field.
+- Main [ledger](../../.stage01/plan02-a03-stage02-20261213.json), [semantic review](../../.stage01/plan02-a03-stage02-semantic-review.json), [MANUAL](MANUAL.md#a03-stage-02-native-reproduction-and-checkpoint-04), source/build inventories, helper/import/aggregate logs and infrastructure before/after snapshots are retained locally. No secrets/private text or vectors were printed; synthetic selected contexts and digests supply evidence.
+
+### Checkpoint 04 Disposition
+
+```text
+Amendment 03 Stage 02: FINISHED
+Stage acceptance: PASS — native server, real stores, approved paid semantics and controlled faults
+Amendment 03 full acceptance: 8/8 PASS
+Amendment 03: IMPLEMENTED & VERIFIED
+Amendments 01 and 02: independently IMPLEMENTED & VERIFIED; affected regressions PASS
+P01–P06: PASS independently
+P07–P10: NOT RUN
+PLAN 01: IMPLEMENTED & VERIFIED (historical boundary)
+PLAN 02: NOT YET BUILT
+Optional UI refinement: DEFERRED
+Fixture cleanup: COMPLETE
+Unrelated preservation: PASS
+Approved runtime restoration: PASS — all four existing containers stopped
+Application image builds/recreation: NONE
+Git mutations: NONE
+Checkpoint 04: REACHED
+Next authorized action: NONE — STOP
+Awaiting owner review, separate commit authorization and explicit A04 Stage 01 approval.
+```
+
+### Final Closure Gate
+
+- Final acceptance-helper syntax checks PASS; guarded coordinator/cases imports, explicit-live refusal and IPC worker refusal PASS on the final corrected helper source. Production/build/fixture identity remains unchanged; final338-entry inventory comparison is recorded separately. No additional paid or live operation followed cleanup/restoration.
+- Final server formatting PASS and eight reconciled Markdown documents PASS. Hygiene:28 authored files/eight documents,138 relative links/49 anchors, zero BOM/CR/trailing whitespace/EOF/fence/link problems. git diff --check PASS; existing autocrlf warnings do not change the verified LF bytes.
+- Final branch plan-02 / HEAD8c427d4adae5a92c3191584cff0cab0a9e9b372c retained, zero staged paths. Final tree17 tracked modified plus11 untracked authored files. The only Stage02 executable additions are the three acceptance-only utilities; production source is the accepted Stage01 implementation. No client source/tests/browser, dependency/lock/env, Compose/Dockerfile, PLAN01, six historical utilities or README change.
+- All eight reconciliation surfaces reviewed: root/server/client AGENTS, RAG skill, PLAN02, Amendment03, CONTEXT and MANUAL. A01/A02 and PLAN01 historical requirements/evidence are NO-OP; current A03/P05/P06 statuses supersede initial pending snapshots without deleting history. D06/D07 retain locked approved contracts; D15 records the closed campaign only, future gates remain open; D14/D16/D17 and optional UI disposition unchanged.
+- Checkpoint04 reached; A03 FINISHED / IMPLEMENTED & VERIFIED. No unresolved mandatory acceptance criterion or additional authorized runtime work. STOP for owner review and separate successor/commit approval.

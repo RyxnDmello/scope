@@ -30,7 +30,9 @@ const reconcile = async () => {
       !(file._id instanceof Types.ObjectId) ||
       !(file.user instanceof Types.ObjectId) ||
       !(file.revisionId instanceof Types.ObjectId) ||
-      typeof file.recoveryRequired !== "boolean"
+      typeof file.recoveryRequired !== "boolean" ||
+      !(file.updatedAt instanceof Date) ||
+      !Number.isFinite(file.updatedAt.getTime())
     ) {
       throw new Error("Invalid interrupted canonical state");
     }
@@ -44,6 +46,7 @@ const reconcile = async () => {
       revisionId: file.revisionId,
       status: "processing" as const,
       recoveryRequired: file.recoveryRequired,
+      updatedAt: file.updatedAt,
     };
 
     const result = await File.updateOne(
@@ -51,10 +54,14 @@ const reconcile = async () => {
       {
         $set: {
           status: "failed",
+          updatedAt: new Date(
+            Math.max(Date.now(), file.updatedAt.getTime() + 1),
+          ),
         },
       },
       {
         runValidators: true,
+        timestamps: false,
       },
     );
 
