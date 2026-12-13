@@ -2,15 +2,15 @@
 
 ## Current PLAN 02 Consumer Boundary
 
-- A01/A02 Stage 01 are locally verified server extensions; amendment-level runtime acceptance remains outstanding. A01 checkpoint is committed. PLAN 02 client features remain `NOT YET BUILT`; source and browser tests are unchanged.
+- A01/A02 backend acceptance is independently IMPLEMENTED & VERIFIED after combined native Stage 02. PLAN 02 client features remain NOT YET BUILT; client source/tests and browser integration were outside this campaign.
 - Server supports member File Ask and Project Ask. Root server list/upload remains explicit null. Client `projectId: z.null()`, standalone navigation and single-file Ask scope intentionally remain until A04/A05.
 - Deferred assumptions: `validators/rag.validator.ts` accepts S1–S8 and at most eight citations; `services/rag.service.ts` requires one captured file/revision/MIME and S1–S8 markers. Future Project validation needs complete bounded metadata (D14 remains provisional/open), S1–S12 and multi-file provenance.
 - Existing frame/stream caps are 4 MiB/8 MiB. A02 preserves server input/output caps; its serialization audit is in MANUAL. Review future Project consumption under A04 rather than changing client validators now.
-- No member/project browser workflow or replacement is accepted at this checkpoint. Existing PLAN 01 acceptance is historical; deterministic client regressions are recorded separately. No source edits, Git mutation, Docker or live campaign is authorized. See [PLAN 02 evidence](../prompts/PLAN_02/CONTEXT.md).
+- No member/project browser workflow or replacement is accepted at Checkpoint 03. Existing PLAN 01 acceptance is historical; new deterministic client regressions are recorded separately. No client source edits, Git mutation or further runtime operation is authorized. See [PLAN 02 evidence](../prompts/PLAN_02/CONTEXT.md).
 
 ## Current Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final-container browser/live-provider workflows, controlled regressions, persistence and cleanup passed. Only the server/local A02 scope above supersedes that closure; Git actions remain unauthorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final-container browser/live-provider workflows, controlled regressions, persistence and cleanup passed. Only the completed native server A01/A02 scope above supersedes that closure; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Environment templates/private layout follow the [root environment conventions](../AGENTS.md#environment-file-conventions); client examples contain empty assignments only.
@@ -19,7 +19,7 @@
 - Scoped engineering instructions for `client/**`.
 - Inherit [Root AGENTS](../AGENTS.md); these instructions specialize its contracts.
 - Own browser presentation, authenticated request consumption, remote state and route-local chat lifecycle.
-- Amendment 04 and PLAN 01 are IMPLEMENTED & VERIFIED for mandatory acceptance. Native foundation/functional scope and final Linux Node 24 standalone packaging, real-store/provider browser journeys, controlled faults, restart and cleanup passed. Existing service–hook architecture and public API are unchanged. Stage 02B remains DEFERRED for owner choice after 03B; PLAN 02 authorization is limited to server/local A02 above.
+- Amendment 04 and PLAN 01 are IMPLEMENTED & VERIFIED for mandatory acceptance. Native foundation/functional scope and final Linux Node 24 standalone packaging, real-store/provider browser journeys, controlled faults, restart and cleanup passed. Existing service–hook architecture and public API are unchanged. Stage 02B remains DEFERRED for owner choice after 03B; PLAN 02 is stopped at Checkpoint 03 above.
 - Foundation commands: `npm run typecheck` (includes `next typegen`), `npm test`, `npm run build`, `npm run format:check`; actual outcomes and reproduction are in PLAN 01 CONTEXT/MANUAL. A01's client runtime exclusion remains historical; A04 Stage 01 establishes deterministic checks only.
 
 ---

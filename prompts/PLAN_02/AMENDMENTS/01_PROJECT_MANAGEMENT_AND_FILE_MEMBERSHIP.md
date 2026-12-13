@@ -444,3 +444,12 @@ The implementation must be understandable, reproducible and narrowly defensible.
 - Amendment 01: IMPLEMENTED, UNVERIFIED. Every combined runtime/full criterion and P01/P02 full acceptance remains NOT RUN. PLAN 02 remains NOT YET BUILT; PLAN 01 historical acceptance remains IMPLEMENTED & VERIFIED.
 - Docker, live datastore/provider operations and Git mutations: NONE. README remains absent, owner planning artifacts preserved, branch/HEAD unchanged.
 - Next authorized action: NONE — STOP at Checkpoint 01. Await owner review and explicit approval for Amendment 02 Stage 01; commit permission remains separate.
+
+## 14. Combined Stage 02 Outcome — 2026-12-13
+
+- Owner separately approved the exact native runtime targets, additive setup, synthetic ledger, faults, Paid Standard Gemini ceilings and restoration. Stage 01 history above remains unchanged.
+- A01.01–A01.08 independently PASS: real Project persistence/index/DTO/CRUD; auth/non-disclosure; root/member isolation and management; paid PDF/TXT project ingestion/indexing; actual replica-set 19/20/21 capacity and stable-ID transaction retries; both parent-write upload/delete race winners; additive compatibility/recovery/restart; final regressions, cleanup/preservation/restoration/documentation.
+- Controlled evidence covers unsafe ambiguity, rare provider failures and disconnect barriers; actual-store concurrency evidence crosses the real parent transaction boundary, rather than relying on the process lock. No production architecture/schema/ranking/dependency change was needed.
+- Final A01 acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN. Amendment 01: IMPLEMENTED & VERIFIED. P01/P02: PASS. This result is independent of A02's semantic success.
+- Exact commands, failed harness attempts and corrected reruns, separate matrices, budget, fixture counts and remaining limitations are in [CONTEXT](../CONTEXT.md#combined-a01a02-stage-02--2026-12-13); procedures are in [MANUAL](../MANUAL.md#combined-stage-02-native-runtime-reproduction).
+- Combined Stage 02 FINISHED at Checkpoint 03. PLAN 02 remains NOT YET BUILT; A03 remains NOT YET BUILT. Existing resources/configuration preserved, fixtures absent, all original containers restored stopped. Git mutations/application image rebuilds: NONE. Next authorized action: NONE — STOP; await separate commit and A03 authorization.

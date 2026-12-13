@@ -19,6 +19,14 @@
 - Create focused AMENDMENT prompts individually after owner review. Record actual execution in this PLAN's `CONTEXT.md` and repeatable procedures in `MANUAL.md` as work proceeds.
 - Preserve PLAN 01's chronological evidence and verified scope. Current decisions in this PLAN supersede conflicting future-intent wording in older documents; reconcile standing instructions at the affected implementation stage, not by rewriting historical results.
 
+### Current Acceptance Checkpoint — 2026-12-13
+
+- Separately approved combined A01/A02 Stage 02 is FINISHED / IMPLEMENTED & VERIFIED at Checkpoint 03. A01 and A02 independently pass all eight acceptance criteria; initial planning and Stage 01 NOT RUN records remain historical.
+- Current crosswalk: P01/P02 PASS from A01 lifecycle/persistence evidence; P03/P04 PASS from A02 scope/RAG evidence. P05–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 remains NOT YET BUILT because A03–A05 are outstanding.
+- Actual native MongoDB/Qdrant/provider/HTTP/SSE results, controlled fault boundaries, failures/corrected reruns, final regressions, budget and exact cleanup/preservation/restoration are in [CONTEXT](CONTEXT.md#combined-a01a02-stage-02--2026-12-13). [MANUAL](MANUAL.md#combined-stage-02-native-runtime-reproduction) records commands. No architecture/model/ranking/dependency change was made to obtain acceptance.
+- A03 NOT YET BUILT; optional UI refinement DEFERRED. Existing containers are restored to their original stopped state; no application image rebuild/recreation or Git mutation occurred. No client source/README changes. Final A05 application containers will be tested directly under its later approval, without a temporary deployment.
+- Next authorized action: NONE — STOP at Checkpoint 03. Await owner review, separate commit authorization and explicit approval to begin A03. No open/provisional decision is closed by this status update.
+
 ## 1. PLAN Objective & Completion Boundary
 
 ### Required End State

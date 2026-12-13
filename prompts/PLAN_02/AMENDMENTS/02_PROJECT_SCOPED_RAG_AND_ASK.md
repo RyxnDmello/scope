@@ -373,6 +373,16 @@ Next authorized action: NONE — STOP at Checkpoint 02
 Awaiting your review and explicit approval for the separate combined A01/A02 Stage 02 prompt (and separate commit permission if requested).
 ```
 
+## Combined Stage 02 Outcome — 2026-12-13
+
+- Owner separately approved the consolidated native real-store/provider execution plan and budget. The Stage 01 local-only declaration above is historical.
+- A02.01–A02.08 independently PASS: complete eligible scope; actual File/Project policies; exact paired pre-ranking Qdrant isolation; real canonical snapshot changes/deadline/cancellation; paid single/multi/conflict correctness; trusted citation/page provenance plus controlled S10–S12; live partial/abstention/injection plus native stream faults; shared admission, nine affected PLAN 01 regressions, reserved budget and cleanup.
+- Frozen Q01–Q12 all PASS within their specified live/controlled boundaries. Nine required PLAN 02 semantic cases, nine unchanged PLAN 01 regressions and two File/one-member-Project policy questions used actual provider generation (20 total). Q09/Q10/Q12 use actual MongoDB/Qdrant with controlled provider behavior, avoiding unnecessary paid generations. Questions/facts/expected support were not changed after observing output.
+- Exact questions, canonical pairs, ranked chunks, selected evidence, answers/citations/SSE, usage, historical failed harness attempts and corrected reruns are retained. Valid markers alone were not treated as semantic correctness; Q02 and Q03 required both necessary sources.
+- Final A02 acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN. Amendment 02: IMPLEMENTED & VERIFIED. P03/P04: PASS. A01 has its own independent 8/8 matrix.
+- [CONTEXT](../CONTEXT.md#combined-a01a02-stage-02--2026-12-13) owns exact evidence/limits; [MANUAL](../MANUAL.md#combined-stage-02-native-runtime-reproduction) owns reproducible commands and safe boundaries. Controlled basis vectors/rare faults do not claim live semantic quality or distributed atomicity. Final PLAN 02 Linux Node 24 packaging remains A05.
+- Combined Stage 02 FINISHED at Checkpoint 03. P05–P10 NOT RUN; PLAN 02 and A03 NOT YET BUILT; optional UI refinement DEFERRED. Fixtures absent, preservation PASS, original all-stopped state restored. No Git mutation/application image rebuild. Next authorized action: NONE — STOP; review and separate commit/A03 approval required.
+
 ## 12. Required Explain-Back
 
 Provide a concise technical report, sufficient for owner review and interview defense, organized by R01–R07 and A02.01–A02.08:

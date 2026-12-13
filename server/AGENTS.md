@@ -2,21 +2,21 @@
 
 ## Current PLAN 02 A01/A02 Boundary
 
-- [A02 Stage 01](../prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md) is authorized for server/shared RAG, deterministic checks, synthetic dataset and documentation. A01 checkpoint is committed; A01 remains `IMPLEMENTED, UNVERIFIED`. A02 Stage 01 local acceptance passed; A02 remains IMPLEMENTED, UNVERIFIED. Actual evidence is in CONTEXT; PLAN 01 remains historically verified and PLAN 02 remains `NOT YET BUILT`.
+- A01/A02 are independently IMPLEMENTED & VERIFIED after owner-approved combined Stage 02. Real native HTTP/SSE, MongoDB transactions/recovery, Qdrant isolation and paid synthetic semantics passed. [CONTEXT](../prompts/PLAN_02/CONTEXT.md#combined-a01a02-stage-02--2026-12-13) separates historical deterministic, new real-runtime and controlled-fault evidence. PLAN 02 remains NOT YET BUILT.
 - Project model: immutable owner, trimmed name 1–255, description default empty/max 1000, timestamps, duplicate names allowed, index `{ user: 1, createdAt: -1, _id: -1 }`. Setup is explicit/additive; startup checks indexes without creating them.
 - Private `/api/projects` CRUD/list and `/:projectId/files` list/upload use existing auth, Origin, strict validation and shared upload budgets. Public Project DTO is id/name/description/createdAt/updatedAt; page is projects/total/limit/offset, limit 50 default (1–100), offset nonnegative.
 - File membership is immutable explicit null or Project ObjectId; DTO serializes projectId as null/string. Root files stay null-only. Individual GET/PATCH/DELETE validates canonical membership and parent ownership; mutation predicates retain observed membership/revision/status/recovery.
 - Nonempty deletion, capacity 20 and busy parent return `PROJECT_NOT_EMPTY`, `PROJECT_CAPACITY_REACHED`, `PROJECT_BUSY` (409); missing/foreign uses `PROJECT_NOT_FOUND` (404). Malformed input remains 422; inconsistent internal membership fails safely.
 - All canonical children count. Shared parent lock and short transaction perform a real monotonic updatedAt write plus child creation; IDs stay stable on callback retries. Empty deletion conflicts on the same parent. Confirm commit state before provider work; ambiguous absence never authorizes fresh-ID retries or broad cleanup. Single-server MVP only.
-- Reconciliation spans both memberships with the global 100-record bound and exact parent validation. Unknown remote writes remain quarantined. No project vector payload/index field, provider/model/ranking/SSE change or runtime operation is authorized.
+- Reconciliation spans both memberships with the global 100-record bound and exact parent validation. Unknown remote writes remain quarantined. No project vector payload/index field or provider/model/ranking/SSE contract changed.
 - File Ask selects exactly one owned standalone/member file, validating explicit membership and owned parent. Project Ask selects complete eligible membership, bounded to 21 rows to detect overflow plus an owner-consistency guard. Empty eligible scope is `PROJECT_NOT_READY` (409); inconsistent scope is safe 503.
 - Server-only File/Project selector and frozen owner/parent/file/membership/revision/MIME snapshot drive one shared RAG path. Policy is File K=8/MEDIUM or Project K=12/HIGH; one member does not change project policy. Recheck selected identities after embedding, before every evidence count, before generation and completion; never expand to new members.
 - Both Ask routes share attempt/concurrency maps and one lease-owned SSE adapter. Citation DTO stays eight fields; only actual Project source maps may reach S12. Client consumers stay null-only/S1–S8 until A04/A05. A03 delete-first replacement remains deferred.
-- STOP at Checkpoint 02; no Git mutation, Docker, live datastore/provider operation, native service startup, client source edits, A03 or either amendment runtime campaign. [Evidence](../prompts/PLAN_02/CONTEXT.md) and [reproduction](../prompts/PLAN_02/MANUAL.md) own actual results.
+- STOP at Checkpoint 03. Fixtures are absent and preservation passed; all four existing containers are stopped as approved. The explicit-opt-in acceptance scripts are isolated from app imports/builds/tests and add no production endpoints. No further runtime operation, Git mutation, client source edit or A03 is authorized. [Reproduction](../prompts/PLAN_02/MANUAL.md#combined-stage-02-native-runtime-reproduction) requires a new approved campaign.
 
 ## Current Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded only by A02 Stage 01 above; Git actions remain unauthorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded by the completed combined Stage 02 boundary above; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.
@@ -1929,7 +1929,7 @@ flowchart TD
 - Default password selection to false; select explicitly during credential verification.
 - Keep file names and descriptions mutable; do not use them as identity.
 - PLAN 01 compatibility retains explicit null for root files and Ask; A01 schema and individual operations also support immutable validated member references.
-- A01 implements owner-validated project references; no reverse `files[]` membership array. Actual runtime acceptance remains pending.
+- A01 implements owner-validated project references; no reverse `files[]` membership array. Independent A01 runtime acceptance passed in the combined Stage 02 campaign.
 
 ### Indexes & Validation
 

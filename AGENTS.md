@@ -2,13 +2,13 @@
 
 ## Current PLAN 02 Policy — 2026-12-13
 
-- Owner explicitly authorized [Amendment 02 Stage 01](prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md): server/shared RAG implementation, deterministic checks, semantic dataset preparation, coding conventions and documentation only, on `plan-02`.
-- A01 Stage 01 is committed at `74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7`. Its local acceptance passed; A01 remains `IMPLEMENTED, UNVERIFIED`. A02 Stage 01 is locally IMPLEMENTED & VERIFIED; A02 remains IMPLEMENTED, UNVERIFIED. Actual evidence is recorded in [CONTEXT](prompts/PLAN_02/CONTEXT.md); PLAN 02 remains `NOT YET BUILT`.
-- Private Project CRUD, immutable membership, direct shared ingestion, 20-file all-state capacity and empty-only deletion retain A01's parent-write transaction and recovery contracts. Root listing/upload remains explicit null.
-- Individual File Ask accepts one owned standalone/member file with valid owned parent. Project Ask resolves complete bounded eligible membership. One shared RAG/admission/SSE path uses File K=8/MEDIUM and Project K=12/HIGH, exact owner/file/revision filters and frozen membership snapshots.
-- No Project field is added to vectors; models, ranking, provider budgets and eight-field citation shape remain unchanged. Project sources may reach S12 only within the selected map. Client source remains standalone/S1–S8 until A04/A05; A03 replacement stays deferred.
-- Docker, native service starts, real datastore/provider operations, setup execution, client source changes and Git mutations are prohibited. Preserve current containers, private configuration, user data and README removal.
-- STOP at Checkpoint 02. Combined A01/A02 Stage 02 requires a separate prompt and approval for exact targets, transitions, budget, faults and cleanup. See [MANUAL](prompts/PLAN_02/MANUAL.md).
+- Owner separately approved the combined A01/A02 Stage 02 native-runtime plan, Paid Standard Gemini budget and restoration to the actual original all-stopped state. That campaign is complete; no continuing runtime authorization follows.
+- A01 and A02 are independently IMPLEMENTED & VERIFIED, eight acceptance criteria each. Checkpoint 03 is reached. [CONTEXT](prompts/PLAN_02/CONTEXT.md#combined-a01a02-stage-02--2026-12-13) records real MongoDB/Qdrant, native authenticated HTTP/SSE, paid semantic evidence, controlled faults, historical failures and corrected reruns.
+- P01–P04 PASS; P05–P10 NOT RUN. PLAN 01 remains IMPLEMENTED & VERIFIED; PLAN 02 and A03 remain NOT YET BUILT. Optional UI refinement stays DEFERRED; D13/D14 decision states are unchanged.
+- Preserve immutable nullable membership, all-state capacity 20, parent-write transactions, empty-only deletion, shared ingestion/recovery and frozen paired RAG scopes. File K=8/MEDIUM and Project K=12/HIGH retain existing models, ranking, budgets, citation DTO and native SSE.
+- Client source remains standalone/S1–S8 until A04/A05. No replacement, frontend integration or new application images were implemented. Final PLAN 02 application containers will be rebuilt and tested directly only under A05 approval.
+- Exact ledgered fixtures are absent; unrelated data, private files, images, containers, network and volumes are preserved. All four existing application/datastore containers are stopped, matching the owner-approved original state.
+- STOP at Checkpoint 03. No further service/datastore/provider action, Git staging/commit/push/branch change, A03 work or README generation is authorized. See [MANUAL](prompts/PLAN_02/MANUAL.md#combined-stage-02-native-runtime-reproduction).
 
 ## Current Stage 03 Policy — 2026-12-13
 
@@ -17,8 +17,8 @@
 - Stage 03B is FINISHED / IMPLEMENTED & VERIFIED for final Linux Node 24 images, packaged browser/live-provider workflows, restart persistence, regressions and ledgered cleanup. A04 and PLAN 01 mandatory acceptance passed; see [CONTEXT](prompts/PLAN_01/CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance).
 - Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
 - Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
-- No Git mutations or optional Stage 02B work is authorized. PLAN 02 authorization is limited to the current A02 Stage 01 policy above. Each substage ends at its mandatory STOP.
-- Final images/containers remain running; no temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
+- No Git mutations or optional Stage 02B work is authorized. PLAN 02 authorization is governed by the completed combined Stage 02 policy above. Each substage ends at its mandatory STOP.
+- Historically, final images/containers were retained running; the current stopped state is recorded above. No temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
 
 - Repository-wide engineering instructions for `scope/`.
 - Apply these instructions to all repository tasks.
@@ -26,7 +26,7 @@
 - PLAN 01 Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
 - PLAN 01 Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
 - PLAN 01 Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
-- PLAN 01 Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 authorization is limited to A02 Stage 01 above.
+- PLAN 01 Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; the completed combined PLAN 02 Stage 02 policy above governs the current STOP.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -149,9 +149,9 @@ flowchart TD
 
 ### Active PLAN
 
-- Specification: [PLAN_02.md](prompts/PLAN_02/PLAN_02.md); current task: [A02 Stage 01](prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md).
-- The table below retains completed PLAN 01 amendment boundaries. PLAN 02 A01/A02 are server-only and locally checked before the combined runtime gate.
-- PLAN 02 dependency: A01 Stage 01 → Checkpoint 01 → explicitly approved A02 Stage 01 → Checkpoint 02 → separately prompted combined A01/A02 Stage 02. No automatic successor or runtime authorization.
+- Specification: [PLAN_02.md](prompts/PLAN_02/PLAN_02.md); completed server scope: [A02](prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md).
+- The table below retains completed PLAN 01 amendment boundaries. PLAN 02 A01/A02 are server-only and independently verified through the approved combined runtime campaign.
+- PLAN 02 dependency: A01 Stage 01 → Checkpoint 01 → explicitly approved A02 Stage 01 → Checkpoint 02 → separately prompted combined A01/A02 Stage 02. Checkpoint 03 is complete; no automatic successor or continuing runtime authorization.
 - Keep detailed execution evidence in the PLAN's CONTEXT and MANUAL.
 
 | AMENDMENT | Objective                               | Acceptance Boundary                                        |

@@ -158,3 +158,105 @@ All requests require the existing authenticated session/access token. Mutations 
 - A02 Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope: 549 server tests/28 files, 180 client tests/nine files, types/builds/formats and guarded compiled/source imports passed. Import resolution: 331 emitted relative imports; source required documented approved Windows rerun.
 - A02.01–A02.08 local 8 PASS; runtime/full each eight NOT RUN. A01 remains IMPLEMENTED, UNVERIFIED; A02 remains IMPLEMENTED, UNVERIFIED; PLAN 02 remains NOT YET BUILT. Actual failures/corrections and independent matrices are in CONTEXT.
 - This manual grants no runtime permission. No Docker, actual stores/provider/setup, native services, client source edits, Git mutation or A03. STOP at Checkpoint 02 pending review and separate combined A01/A02 Stage 02 prompt/approval.
+
+## Combined Stage 02 Native Runtime Reproduction
+
+- The separately owner-approved 2026-12-13 campaign is complete at Checkpoint 03. Its evidence is in [CONTEXT](CONTEXT.md#combined-a01a02-stage-02--2026-12-13). Earlier proposal/NOT RUN sections above are historical. This procedure grants no new execution permission; another live campaign needs its own exact-target, resource-transition, fixture/fault and provider-budget approval.
+- Native Windows Node 26 evidence is scoped to the approved exception. Final Linux Node 24 packaged PLAN 02 acceptance remains A05. Use the final A05 application containers directly when separately approved; do not create temporary acceptance deployments.
+
+### Prerequisites And Target Checks
+
+1. Remain on `plan-02`, checkpoint `55d2a36200914a80ea1660cb794201fdc00afb54`. Inspect `git status --short`, `git log -5 --oneline`, `git rev-parse HEAD` and both ancestry checks below. Do not reset/switch/stage/commit.
+2. Read applicable instructions/current source and inspect Docker context, all four container IDs/images/states, network, volumes and selected port listeners. Current restored state is all four stopped. Never stop unrelated listeners or run a second writable application server.
+3. Privately validate existing native environment against 127.0.0.1:27017 database `scope`, http://127.0.0.1:6333 collection `scope`, approved model IDs, replica readiness and tokenizer checksum. Do not print private environment values. Preserve original private fingerprints and resource identities.
+4. Inspect existing processing/recovery-required canonical rows before any server initialization. Stop if unrelated recovery would run without explicit authorization. Snapshot exact unrelated typed BSON records, full Qdrant content and stable index/config definitions. Exclude only exact ledger IDs; include all existing vector collections. Legitimate point cardinalities are not index-definition drift.
+
+```powershell
+git merge-base --is-ancestor 8c5e8da6f17cef01e3855d3ec554d93841d673be HEAD
+git merge-base --is-ancestor 74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7 HEAD
+docker context show
+docker --context desktop-linux inspect scope-mongodb-1 scope-qdrant-1 scope-server-1 scope-client-1 --format '{{.Name}} {{.Id}} {{.Image}} {{.State.Status}}'
+docker --context desktop-linux network inspect scope --format '{{.Name}} {{.Id}}'
+docker --context desktop-linux volume inspect scope_mongodb_data scope_mongodb_config scope_mongodb_search scope_qdrant_data
+```
+
+- The volume inspect command does not require inspecting secret-bearing container environment arrays. Inspect selected metadata only; do not dump private configuration or connection strings.
+
+### Approved Preparation And Native Startup
+
+- Historical campaign commands below started only existing datastores; existing app services stayed stopped. Do not substitute Compose up/build/recreate or launch a second app. No vector setup was needed because collection/index definitions were already compatible.
+
+```powershell
+docker --context desktop-linux start scope-mongodb-1 scope-qdrant-1
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=preflight --ledger=.stage01/plan02-stage02-20261213.json
+npm --prefix server run db:setup
+npm --prefix server run build
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=run --ledger=.stage01/plan02-stage02-20261213.json
+```
+
+- The existing ledger is closed evidence: do not rerun `run` against it or erase its `runAttempted` guard. A newly approved independent campaign must use a fresh ledger path and review current checkpoint/target guards instead of bypassing them. `preflight` is read-only against stores but records a local snapshot; it does not start the application.
+- `db:setup` explicitly adds only missing model-owned indexes/collections. Expected addition here was Project collection/index; preserve User/Session/File definitions. Startup validates without creating indexes. Never add Project fields/indexes to Qdrant.
+- The run coordinator forks `acceptancePlan02Worker.mjs`, imports the current `dist/app.js` and normal initialization/shutdown, and binds native 127.0.0.1:8080 with exact http://localhost:3000 Origin. No application container serves these requests. PID/start/exit, health/readiness, model dispatches and Qdrant calls are journaled.
+- Ordinary native production-like startup remains `npm --prefix server start` after build with validated environment. The campaign uses the forked compiled-app listener so acceptance-only barriers/observers can run without production endpoints. Never run both commands concurrently. Normal coordinator shutdown awaits worker stop/exit; an interrupted run requires inspecting exact ledgered process identity before stopping it.
+
+### Fixture And Budget Contracts
+
+- Reuse exact `server/tests/fixtures/projectDataset.ts` (`plan02-project-ask-v1`), its synthetic PDF builder/extraction, and original PLAN 01 fixtures/corpus. A–D U1/P1, E separately U1/P2 and root, F U2/P3. Five regression documents cover F01/F05/M01/M02/M03/U01/I01–I03. No private user documents or unrelated retrieved text may reach provider instrumentation.
+- Explicit paid ceilings: USD 8; total 360 HTTP dispatches; document count/embedding 64/48, query count/embedding 32/96, context count/generation 96/24; 64 chunks, 32 logical questions, existing embedding retries at most two, no count/generation retries; reserved input 4M and output including thinking 196608. Reserve before dispatch, retain failed/ambiguous reservations and stop before exceeding any ceiling. Do not repurchase a failed semantic answer until it happens to pass.
+- Existing `gemini-embedding-001`/768 and `gemini-3.8-flash` only. Recheck official availability/pricing/paid-tier terms before a new approval; this campaign's prices are dated in CONTEXT. Hard reservation rates 1.50/M input and 7.50/M output give at most USD 7.47456 for aggregate token ceilings. Never send credentials to evidence logs.
+- Ledger write-ahead hooks cover collection insertOne/insertMany, revision/point intents, provider dispatch and process/resource transitions. Use one persistent ledger across partial execution, all faults and cleanup. Counts include attempted identities; do not confuse them with successful creations.
+
+### Execution Matrix And Controlled Continuations
+
+| Execution                        | Required Cases / Evidence                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Live provider                    | Q01–Q08/Q11; F01/F05/M01/M02/M03/U01/I01–I03; member File and one-member Project policy                                                                |
+| Real stores, controlled provider | Q09 lifecycle/empty scope; Q10 adversarial paired filters and invalid returned hit; Q12 full 20-member scope/global K12; S10–S12 and context reduction |
+| Real transactions                | 19/20/21 all-state capacity; actual parent-write conflicts; successful stable-ID retry; rollback; both upload/delete winners                           |
+| Native controlled boundaries     | Scope barriers, real 120-second deadline, zero-hit terminal recheck, stream faults, disconnect/teardown/backpressure and unchanged admission limits    |
+| Actual restart/recovery          | Global 100/101 bound, exact-revision cleanup, parent guard, retained uncertainty, valid persistence                                                    |
+
+- Named assertions live in `acceptancePlan02Cases.mjs`, `acceptancePlan02Structural.mjs`, `acceptancePlan02Focused.mjs`; `acceptancePlan02Transaction.mjs` runs only service-level transaction contention without another listener/startup reconciler. Worker controls are acceptance-only and require IPC; ordinary app/tests/build/import do not execute the campaign.
+- Historical zero-paid corrected continuations used the following commands. They create newly ledgered synthetic fixtures with fixed basis vectors, never claim paid embedding quality and prohibit paid dispatch at the coordinator. Do not run them now without new permission or duplicate completed evidence.
+
+```powershell
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=controls --ledger=.stage01/plan02-stage02-20261213.json
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=focused --ledger=.stage01/plan02-stage02-20261213.json
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=dataset --ledger=.stage01/plan02-stage02-20261213.json
+```
+
+- The fixed-basis controls establish real filtering/scope/transport behavior, not natural semantic retrieval. Required Q12 support was separately observed at rank 7 in the original real-embedding query; no paid Q12 generation is needed for its structural contract. Actual answers require independent semantic review beyond regex/valid markers.
+- Inspect exact question/scope, canonical pairs, ranked chunks, selected context, necessary-support Hit@K/all-source result, answer/citations, correctness/grounding/isolation, SSE terminal state and latency/usage for each case. Never average an authorization or grounding failure away. Preserve all failed attempts before corrections.
+- Unsafe unknown delayed writes, ambiguous outcomes and rare provider faults use deterministic/controlled evidence. Do not create a genuinely unowned delayed remote write or add production fault endpoints. Snapshot checks do not promise distributed atomicity or retract provisional disclosures.
+
+### Partial Execution, Cleanup And Restoration
+
+- On failure, retain the ledger and stop paid dispatch; inspect unsettled worker/provider operations before cleanup. A fatal run may leave fixtures: do not infer cleanup from process exit or overwrite the ledger. Resume only the necessary reviewed phase. All run/continuation paths normally perform cleanup after their dependent checks.
+
+```powershell
+node server/scripts/acceptancePlan02Stage02.mjs --live --phase=cleanup --ledger=.stage01/plan02-stage02-20261213.json
+```
+
+- Cleanup uses normal file lifecycle where safe, plus exact ledgered direct identities for settled structural fixtures. Delete/confirm all managed point IDs and every fixture revision before canonical removal, then empty projects, sessions and users. Do not clear recovery flags based on a current zero count; stop/report unresolved write ownership. A lost identity hook requires exact owner-ledger reconstruction and evidence, never a blanket delete.
+- Require ledger cleanup COMPLETE and preservation PASS, zero fixture identity counts, exact unrelated record/vector hashes, unchanged private fingerprints and stable definitions except approved additive Project setup. Historical failure entries remain intact even after corrections.
+- Shutdown awaits worker/provider teardown; verify no campaign native listener. Restore only approved original transitions. For this campaign all four were originally stopped, so the exact final command was:
+
+```powershell
+docker --context desktop-linux stop scope-mongodb-1 scope-qdrant-1
+docker --context desktop-linux inspect scope-mongodb-1 scope-qdrant-1 scope-server-1 scope-client-1 --format '{{.Name}} {{.Id}} {{.Image}} {{.State.Status}}'
+```
+
+- Expected all four `exited`, same IDs/images/network/volumes, no application image rebuild/recreation. Do not automatically start retained older application images. Do not run down/prune/reset/remove volumes.
+
+### Final Deterministic Verification And STOP
+
+```powershell
+npm run check
+npm --prefix server run test:import:source
+git diff --check
+git status --short
+git rev-parse HEAD
+```
+
+- Aggregate covers server/client typechecks, tests, builds, compiled imports and formatting. Windows source-import sandbox can fail `uv_os_get_passwd`/ENOMEM; preserve that failure and use the same explicitly guarded import smoke outside the sandbox when tool approval permits. The existing smoke blocks socket connections, HTTP listeners and Mongoose initialization and uses only synthetic configuration. Do not patch production runtime to bypass it.
+- Current final results/checkpoint are in CONTEXT. No Git staging/commit/push/branch change or README generation. STOP at Checkpoint 03; await review, separate commit authorization and explicit A03 approval. A05 final images will be tested directly only under its later authorization.
