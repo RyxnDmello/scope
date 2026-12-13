@@ -140,11 +140,14 @@ describe("File Ask through actual auth, middleware, shared service and native SD
     expect(wire.calls).toHaveLength(5);
   });
 
-  it("reuses the full pipeline for controlled internal multi-file K=12/HIGH", async () => {
+  it("reuses the full pipeline for canonical project K=12/HIGH", async () => {
+    const parent = store.seedProject();
+    store.files[0]!.project = parent._id;
     store.seed({
       _id: new Types.ObjectId(secondId),
       revisionId: new Types.ObjectId(secondRevision),
       name: "Second.txt",
+      project: parent._id,
     });
     const standard = reply;
     reply = (url, body, init) => {
@@ -181,7 +184,7 @@ describe("File Ask through actual auth, middleware, shared service and native SD
     try {
       const iterator = await rag.ask({
         userId: owner,
-        fileIds: [fileId, secondId],
+        selector: { kind: "project", projectId: String(parent._id) },
         question: "Do these agree?",
         topK: 12,
         thinkingLevel: "HIGH",

@@ -1,11 +1,23 @@
 import type { FileMimeType } from "@models/file.model";
+
 import type { DocumentChunk } from "@type/file";
 import type { Operation } from "@utils/operation";
+
+/** Exactly one server-selected resource; never supplied by a public body. */
+export type AskSelector =
+  | {
+      readonly kind: "file";
+      readonly fileId: string;
+    }
+  | {
+      readonly kind: "project";
+      readonly projectId: string;
+    };
 
 /** Server-owned policy and scope; never accepted from a public request body. */
 export interface AskInput {
   userId: string;
-  fileIds: readonly string[];
+  selector: AskSelector;
   question: string;
   topK: number;
   thinkingLevel: "MEDIUM" | "HIGH";
@@ -15,6 +27,7 @@ export interface AskInput {
 /** Canonical request-start metadata, independent of vector payload authority. */
 export interface AuthorizedFile {
   readonly id: string;
+  readonly projectId: string | null;
   readonly revisionId: string;
   readonly name: string;
   readonly mimeType: FileMimeType;
@@ -23,6 +36,8 @@ export interface AuthorizedFile {
 /** Exact authorized pairs shared by retrieval and canonical rechecks. */
 export interface AuthorizedScope {
   readonly userId: string;
+  readonly kind: "file" | "project";
+  readonly projectId: string | null;
   readonly files: readonly AuthorizedFile[];
 }
 

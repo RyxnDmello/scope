@@ -978,3 +978,17 @@ Awaiting explicit owner approval for <next stage / checkpoint / separate Git wor
 - Initial acceptance/execution tables above remain the authoring baseline. Actual A01.01–A01.08 local/runtime/full results and P01/P02 contributions are recorded separately in [CONTEXT](CONTEXT.md); local results cannot establish full acceptance.
 - Combined A01/A02 Stage 02 is NOT RUN and requires a separate prompt after Checkpoint 02. D06/D07/D14–D16 remain provisional/open; no future amendment or runtime authorization is inferred.
 - No Docker, real datastore/provider operation, setup execution or Git mutation. Current evaluator startup remains PLAN 01 MANUAL until A05.
+
+## A02 Stage 01 Implementation Record — 2026-12-13
+
+- Owner approved A02 Stage 01 after the committed A01 checkpoint 74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7 on plan-02. This authorization includes server/shared RAG, deterministic checks, synthetic dataset preparation and documentation; no runtime, Git or client source work.
+- [A02](AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md) implementation adds one Project Ask endpoint and member File Ask through one shared pipeline/admission/SSE path. Canonical bounded resolution freezes exact owner/parent/membership/revision/MIME; File K=8/MEDIUM, Project K=12/HIGH, global exact-pair hybrid ranking unchanged.
+- Applied internal selector `{ kind: "file", fileId }` / `{ kind: "project", projectId }`, PROJECT_NOT_READY 409 and Project abstention wording follow the amendment proposals and await Checkpoint 02 review. Initial authoring tables are preserved; actual local/runtime/full acceptance is in [CONTEXT](CONTEXT.md#a02-local-acceptance-matrix).
+- Versioned [synthetic Q01–Q12 dataset](../../server/tests/fixtures/projectDataset.ts), plan02-project-ask-v1, is prepared with locally verified PDF/TXT extraction. Live semantics, actual store/index/replica behavior and combined A01/A02 Stage 02 remain NOT RUN.
+- A01 remains IMPLEMENTED, UNVERIFIED; A02 amendment-level verification remains incomplete pending combined Stage 02. P01/P02 retain A01 local contributions; P03/P04 receive A02 local contributions only. PLAN 02 remains NOT YET BUILT; A03–A05 and optional UI work remain deferred/unbuilt.
+- No schema/index/model/ranking/provider budget or client source change; D13 retains its applied/provisional A01 state and D06/D07/D14–D17 are not promoted. Preserve original PLAN 01 evidence and README removal. STOP at Checkpoint 02; later runtime requires separate exact target/budget/fault/cleanup approval.
+
+### Checkpoint 02 Local Result
+
+- A02 Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic/local boundary: 549 server and 180 client tests plus required types/build/import/format passed. A02.01–A02.08 local eight PASS; runtime/full NOT RUN. See CONTEXT for failures/corrections, exact matrix and hygiene.
+- A01 and A02 remain IMPLEMENTED, UNVERIFIED; combined Stage 02 NOT RUN; PLAN 02 NOT YET BUILT. STOP at Checkpoint 02. No client source/Git/Docker/live operation or A03 authorization follows from this result.

@@ -2,10 +2,11 @@ import { Router } from "express";
 
 import {
   _get,
+  _ask,
   _list,
+  _patch,
   _create,
   _upload,
-  _patch,
   _remove,
   _listFiles,
   _authorizeUpload,
@@ -15,6 +16,7 @@ import origin from "@middlewares/origin.middleware";
 
 import authorize from "@middlewares/authorize.middleware";
 import validator from "@middlewares/validator.middleware";
+import { admitAsk, askLimiter } from "@middlewares/ask.middleware";
 import { jsonCredentials, optionalJson } from "@middlewares/json.middleware";
 
 import {
@@ -23,20 +25,34 @@ import {
   uploadLimiter,
 } from "@middlewares/upload.middleware";
 
+import askValidator from "@validators/rag/ask.validator";
 import { emptySchema, listFilesSchema } from "@validators/file/fields";
+
 import {
+  patchProjectSchema,
   projectParamsSchema,
   createProjectSchema,
-  patchProjectSchema,
 } from "@validators/project/fields";
 
-/** Defines private project metadata and direct member-upload APIs. */
+/** Defines private Project metadata, direct member uploads and shared Ask. */
 const router = Router();
-const params = validator("params", projectParamsSchema);
 const emptyQuery = validator("query", emptySchema);
+const params = validator("params", projectParamsSchema);
 const noBody = validator("body", emptySchema.optional());
 
 router.use(authorize);
+
+router.post(
+  "/:projectId/ask",
+  origin,
+  askLimiter,
+  params,
+  emptyQuery,
+  jsonCredentials,
+  askValidator,
+  admitAsk,
+  _ask,
+);
 
 router
   .get("/", validator("query", listFilesSchema), noBody, _list)

@@ -1,4 +1,4 @@
-import { ABSTENTION_SENTINEL } from "@constants/rag";
+import { ABSTENTION_SENTINEL, MAX_TOP_K } from "@constants/rag";
 
 import type { AskOutcome, Citation } from "@type/rag";
 
@@ -16,6 +16,17 @@ const resolveCitations = (
   text: string,
   sources: readonly Citation[],
 ): AskOutcome => {
+  if (
+    sources.length > MAX_TOP_K ||
+    sources.some((source, index) => source.sourceId !== `S${index + 1}`) ||
+    new Set(sources.map((source) => source.chunkId)).size !== sources.length
+  ) {
+    throw new ApiError(
+      "Answer could not be validated",
+      "AI_PROVIDER_UNAVAILABLE",
+    );
+  }
+
   if (text.trim() === ABSTENTION_SENTINEL) {
     return {
       status: "abstained",

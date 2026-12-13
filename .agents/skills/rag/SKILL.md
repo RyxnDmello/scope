@@ -8,17 +8,17 @@ description: "Use for Scope RAG work: PDF/TXT parsing, chunking, embeddings, Qdr
 - **Role:** Standing technical contract for Scope's shared RAG pipeline.
 - **PLAN 01 Historical Status:** A02 and A03 retain independently verified native server evidence, including the approved dense/BM25 follow-up and historical failures. A04 and PLAN 01 mandatory acceptance are IMPLEMENTED & VERIFIED after separately approved Stage 03B final Linux Node 24 containers, actual PDF/TXT/provider/browser/citations/abstention, persistence and ledgered cleanup. Optional Stage 02B remains DEFERRED pending the owner's post-03B decision. This is status reconciliation only; RAG mechanics and accepted limitations are unchanged. See current PLAN CONTEXT/MANUAL.
 - **Authority:** [Root AGENTS](../../../AGENTS.md) · [Server AGENTS](../../../server/AGENTS.md) · [Client AGENTS](../../../client/AGENTS.md).
-- **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); only A01 Stage 01 is authorized.
-- **Evidence:** Current PLAN `CONTEXT.md` and `MANUAL.md`, when created.
+- **Active PLAN:** [PLAN_02 — Project-Based RAG](../../../prompts/PLAN_02/PLAN_02.md); A02 Stage 01 is authorized; combined A01/A02 runtime acceptance is not.
+- **Evidence:** [PLAN 02 CONTEXT](../../../prompts/PLAN_02/CONTEXT.md) and [MANUAL](../../../prompts/PLAN_02/MANUAL.md).
 
-## Current PLAN 02 A01 Lifecycle Boundary
+## Current PLAN 02 A01/A02 Boundary
 
 - Owner-authorized A01 Stage 01 extends shared ingestion/recovery to immutable explicit null or Project membership. A01 is `IMPLEMENTED, UNVERIFIED`; local Stage 01 verification passed. PLAN 01 historical acceptance remains verified.
 - Before member processing/side effects validate canonical owner, exact membership and owned parent. Reservation uses the short parent-write transaction; parser/provider/vector work occurs after release. All durable guards retain owner/file/project/revision/status/recovery.
-- Qdrant payload remains owner/file/revision plus established provenance; no project field or schema/ranking/model/citation/SSE change. Existing root and File Ask remain standalone-only. A02 later extends individually selected member Ask and project eligibility.
+- Qdrant payload remains owner/file/revision plus established provenance; no Project vector field, schema/ranking/model or public citation-field/SSE-event change. Root list/upload stays standalone-only. A02 supports individual owned member File Ask and complete eligible Project Ask through the same pipeline.
 - Startup recovery is globally bounded at 100 across both memberships, checks canonical identities and parent ownership, and preserves uncertain-write quarantine. Never repair malformed/orphan membership opportunistically.
 - Future A03 replacement is delete-first; older staged-revision intent is superseded. No replacement implementation occurs in A01.
-- Deterministic checks only: no Docker, real store/provider operation or new runtime harness. STOP at Checkpoint 01. [Evidence](../../../prompts/PLAN_02/CONTEXT.md) separates local results from combined runtime acceptance still NOT RUN.
+- Deterministic checks only: no Docker, real store/provider operation or new runtime harness. STOP at Checkpoint 02. [Evidence](../../../prompts/PLAN_02/CONTEXT.md) separates local results from combined runtime acceptance still NOT RUN.
 
 ## 0. Document Role & Instruction Hierarchy
 
@@ -72,8 +72,8 @@ flowchart TD
 %%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif","textColor":"#cdd6f4","mainBkg":"#313244","nodeBorder":"#89b4fa","actorBkg":"#313244","actorBorder":"#89b4fa","actorTextColor":"#cdd6f4","actorLineColor":"#a6adc8","signalColor":"#94e2d5","signalTextColor":"#cdd6f4","labelBoxBkgColor":"#313244","labelBoxBorderColor":"#cba6f7","labelTextColor":"#cdd6f4","loopTextColor":"#cdd6f4","noteBkgColor":"#38362e","noteTextColor":"#cdd6f4","noteBorderColor":"#f9e2af","attributeBackgroundColorOdd":"#313244","attributeBackgroundColorEven":"#45475a"}}}%%
 flowchart TD
     F["File Ask — PLAN 01"] --> I["Server-Owned File ID Array"]
-    P["Project Ask — PLAN 02"] -.-> R["Resolve Owned Ready Project Members"]
-    R -.-> I
+    P["Project Ask — PLAN 02"] --> R["Resolve Owned Ready Project Members"]
+    R --> I
     I --> A["Authorize Complete Scope"]
     M[("MongoDB")] --> A
     A --> E["Embed Question"]
@@ -86,7 +86,8 @@ flowchart TD
     G --> C["Trusted Source Mapping"]
     C --> S["Native SSE Completion"]
     class F client;
-    class P,R planned;
+    class P client;
+    class R service;
     class I,A,E,X,Q,V,G,C,S service;
     class M,D storage;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
@@ -188,7 +189,7 @@ embedQuery(question: string, signal?: AbortSignal): Promise<number[]>
 | Cancellation        | Signal and bounded deadline                                            |
 | Output              | Incremental generated text; server validates markers and final outcome |
 
-- Generation uses approved `gemini-3.8-flash`: File Ask MEDIUM; future Project Ask HIGH. Account access, privacy, quota and billing require current runtime approval; observed qualification and user-attested paid/privacy status are recorded in CONTEXT.
+- Generation uses approved `gemini-3.8-flash`: File Ask MEDIUM; Project Ask HIGH. Account access, privacy, quota and billing require current runtime approval; observed qualification and user-attested paid/privacy status are recorded in CONTEXT.
 - Do not assume a previously suggested model ID is available or approved.
 - Keep embedding and generation configuration separate.
 - Do not send database credentials, tokens, raw storage paths, conversation history or tools.
@@ -398,35 +399,26 @@ sequenceDiagram
 ### Shared Internal Contract
 
 ```ts
+type AskSelector =
+  | { kind: "file"; fileId: string }
+  | { kind: "project"; projectId: string };
+
 type AskInput = {
   userId: string;
-  fileIds: readonly string[];
+  selector: AskSelector;
   question: string;
   topK: number;
   thinkingLevel: "MEDIUM" | "HIGH";
   operation: Operation;
 };
-
-type AuthorizedFile = {
-  id: string;
-  revisionId: string;
-  name: string;
-  mimeType: "application/pdf" | "text/plain";
-};
 ```
 
-| Caller                | Scope Input                          | Ranking Limit               |
-| --------------------- | ------------------------------------ | --------------------------- |
-| File Ask — PLAN 01    | `[fileId]`                           | 8                           |
-| Project Ask — PLAN 02 | Server-resolved eligible member IDs  | 12                          |
-| Internal Tests        | Controlled authorized file ID arrays | Explicit server/test policy |
-
-- The contract is internal; the public body contains `question` only.
-- Validate strict ObjectId strings; normalize lowercase and deduplicate before query.
-- Resolve all requested records using explicit MongoDB owner/readiness predicates; require `recoveryRequired: false` before Ask.
-- Require a valid active revision for every selected record.
-- Reject incomplete, malformed or unauthorized scopes before AI/vector access.
-- Future project resolver supplies only owned ready members under its approved PLAN 02 contract.
+- Public input remains strict question-only JSON; internal selector must contain exactly kind and its resource ID. Fixed policy combinations are validated: File K=8/MEDIUM and Project K=12/HIGH, independent of eligible file count.
+- File resolution reads one exact owned identity, validates explicit null or ObjectId membership and authorizes its parent. Project resolution authorizes parent first, reads all owned child states with limit 21 and deterministic ID order, and checks for foreign references. More than 20, corrupt/duplicate rows or contradictory ownership fail closed.
+- Only ready/recoveryRequired=false members enter Project Ask. Empty eligible Project is PROJECT_NOT_READY (409) with no embedding/count/vector/generation; valid scope with zero hits abstains. Missing/foreign parent is PROJECT_NOT_FOUND (404); inaccessible member parent uses FILE_NOT_FOUND (404).
+- Frozen AuthorizedScope carries owner, kind, exact parent (nullable for standalone), and immutable file descriptors: id, projectId, revisionId, snapshot name and MIME. Retrieval/context retain arrays; no client subset or arbitrary mixed scope.
+- Rechecks read only original selected IDs under owner, validate exact membership/readiness/recovery/revision/MIME and parent ownership, and retain snapshot names. New eligible uploads never expand scope; no transaction/mutation lock spans provider work.
+- Bound every new canonical read by min(5000 ms, remaining operation), checking before and after await. Recheck after query embedding before retrieval, before every evidence count, after sizing immediately before generation, and before every successful completion including zero-hit abstention. No per-delta polling; changes between checkpoints and already transmitted bytes remain explicit limitations.
 
 ### Exact Pre-Ranking Filter
 
@@ -442,7 +434,7 @@ AND (
 - Do not replace paired matching with independent file and revision sets.
 - Do not treat a `match.any` file-ID condition alone as the full authorization filter.
 - Perform one native Query Points request with global dense and BM25 prefetches and native RRF fusion; no per-file Top-K aggregation.
-- Approved A03 supersession: the same owner AND exact file/revision-pair filter is mandatory on each prefetch and final fusion. Candidate depth is 4× final Top-K (32/file, 48/internal multi-file); final limits remain 8/12. Equal-weight RRF uses k=2 and weights [1,1]; BM25 uses k=1.2, b=0.75. Pass the same validated question as data to the lexical branch; no query decomposition, reranker, threshold or dense-only fallback.
+- Approved A03 supersession: the same owner AND exact file/revision-pair filter is mandatory on each prefetch and final fusion. Candidate depth is 4× final Top-K (32/File, 48/Project); final limits remain 8/12. Equal-weight RRF uses k=2 and weights [1,1]; BM25 uses k=1.2, b=0.75. Pass the same validated question as data to the lexical branch; no query decomposition, reranker, threshold or dense-only fallback.
 - Add a `text` payload index with type `text`, tokenizer `word`, lowercase true, token lengths 1–64 and BM25 scoring. Stemming, stopwords, ASCII folding and prefix matching are disabled. Existing stored text builds the index without re-embedding. Do not add sparse vectors, another model or payload fields.
 - Explicit `vector:setup` may add the missing index and await completed acknowledgement; startup is read-only and rejects missing/incompatible definitions. Never automatically rebuild an incompatible index. Existing deployments must run additive setup before starting the new server; normal application setup requires its own applicable runtime authority.
 - Test the actual serialized filter against real Qdrant fixtures.
@@ -557,7 +549,7 @@ type Citation = {
 | `excerpt`              | Faithful excerpt of the cited retrieved chunk |
 
 - Model emits source markers only; never use model-authored metadata.
-- Map markers against the authorized source map and deduplicate in first-use order.
+- Map markers against the actual selected source map and deduplicate in first-use order. File context has at most S1–S8, Project at most S1–S12 after trimming. Sequential map IDs and unique point identities are validated; unknown, malformed/grouped/leading-zero markers and conflicting duplicate metadata fail. Regex acceptance alone never authorizes S10–S12.
 - Handle markers split across provider/network chunks.
 - Unknown or malformed reserved markers cannot complete as answered.
 - Factual answers without valid citations cannot complete as answered.
@@ -798,6 +790,15 @@ flowchart TD
 - Whole input text uses provider sizing with the documented margin above. Defensive caps: 64 KiB/chunk, 1 MiB serialized input, 256 KiB accumulated visible output, 4096 code points/delta. Overflow fails rather than truncates evidence or declares absence. Await each native write/drain; never queue an unbounded set of deltas.
 - Exact reserved [[INSUFFICIENT_EVIDENCE]] yields fixed friendly text and empty citations. Withhold fragmented sentinel prefixes; reject mixed/malformed/incomplete reserved sentinel forms. Canonical [S1]-style markers resolve only selected sources; emit multiple markers separately, such as [S1][S2], never [S1, S2]. Malformed/unknown/missing markers fail completion. Citation excerpts are complete bounded chunk text, deduplicated in first-use order.
 - Require normal STOP and complete provider iterator termination; blocked, truncated, nontext/tool or abnormal EOF output cannot succeed. Thought parts never become deltas. Pre-header errors use safe JSON; post-header failures use one terminal SSE error without done. Abort and retire the iterator, suppress late output, then release admission and remove listeners/timers.
-- Recheck exact canonical owner, null-project membership, ready/recovery-false state and active pairs before every evidence-bearing count, generation and successful completion. Metadata rename preserves snapshot names. No mutation lock or per-delta polling; snapshot races and prior disclosure remain explicit limits. Ask disconnect cancellation does not change A02 server-owned upload completion.
+- PLAN 02 extends the former null-project recheck to exact captured explicit-null or member membership and valid parent, while preserving owner, ready/recovery-false state and exact active pairs before every evidence-bearing count, generation and successful completion. Metadata rename preserves snapshot names. No mutation lock or per-delta polling; snapshot races and prior disclosure remain explicit limits. Ask disconnect cancellation does not change A02 server-owned upload completion.
 - Local and approved real-store/provider/native evidence, independent ledgers and semantic results live in PLAN 01 CONTEXT; safe reproduction and the unchanged 20-case corpus are in [MANUAL](../../../prompts/PLAN_01/MANUAL.md), under "Amendment 03 — Stage 02 Semantic Evaluation". Valid source membership and similarity are not semantic confidence. Preserve original T03 citation failure/correction and M03 retrieval miss.
-- Recorded combined Stage 02 and subsequent approved hybrid follow-up used separate target/model/account/budget/fault/cleanup gates. The final follow-up resolved M03 and verified A03 independently; preserve original failures in CONTEXT. STOP after verification/documentation review. Further runtime work needs applicable explicit scope/approval. A04 Stages 01/02 client foundation and native-browser acceptance are verified; optional 02B remains deferred for owner choice; separately approved Stage 03B final-container acceptance passed and PLAN 02 authorization is limited to A01 Stage 01 above.
+- Recorded combined Stage 02 and subsequent approved hybrid follow-up used separate target/model/account/budget/fault/cleanup gates. The final follow-up resolved M03 and verified A03 independently; preserve original failures in CONTEXT. STOP after verification/documentation review. Further runtime work needs applicable explicit scope/approval. A04 Stages 01/02 client foundation and native-browser acceptance are verified; optional 02B remains deferred for owner choice; separately approved Stage 03B final-container acceptance passed and PLAN 02 authorization is limited to A02 Stage 01 above.
+
+## PLAN 02 Stage 01 Evidence Boundary
+
+- A01 Stage 01 checkpoint is committed; A01 remains IMPLEMENTED, UNVERIFIED pending combined runtime acceptance. A02 current deterministic results and failures are recorded in PLAN 02 CONTEXT; no live semantic result follows from controlled model text.
+- Versioned synthetic corpus: server/tests/fixtures/projectDataset.ts, plan02-project-ask-v1, Q01–Q12; local PDF/TXT extraction verifies actual physical/null pages. Original PLAN 01 twenty-case corpus stays unchanged.
+- Both Ask controllers use one lease-owned native SSE adapter. Teardown is awaited before releasing shared capacity; no automatic replay, new pipeline, vector schema, provider policy or client implementation. Client S1–S8/single-file assumptions remain deferred to A04/A05.
+- Combined Stage 02 needs separate exact target/transitions/setup/fault/budget/cleanup approval. No live coordinator is added in Stage 01; STOP at Checkpoint 02.
+
+- Checkpoint 02 local result: A02 Stage 01 FINISHED / IMPLEMENTED & VERIFIED within deterministic/local scope, eight local acceptance PASS. A01/A02 each remain IMPLEMENTED, UNVERIFIED; combined Stage 02 NOT RUN, PLAN 02 NOT YET BUILT. Full aggregate/import results and original failures are recorded in CONTEXT; no live grounding/filter/transaction evidence is claimed.

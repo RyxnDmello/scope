@@ -1,160 +1,270 @@
-import File from "@models/file.model";
+import { Types } from "mongoose";
+
+import File, { type FileSchema } from "@models/file.model";
+import Project from "@models/project.model";
+
+import { identityFilter, validateMembership } from "@services/file/inspect";
+import { projectFilter } from "@services/project/inspect";
 
 import { fileNameSchema, objectIdSchema } from "@validators/file/fields";
 
-import type { AuthorizedScope } from "@type/rag";
+import type { AskSelector, AuthorizedFile, AuthorizedScope } from "@type/rag";
 import type { Operation } from "@utils/operation";
 
 import ApiError from "@errors/ApiError";
 
-/**
- * Authorizes every requested null-project file before any AI or vector work.
- *
- * @param userId - Authenticated canonical owner.
- * @param fileIds - Server-derived identifiers, normalized and deduplicated here.
- * @param operation - Request-owned cancellation and deadline.
- * @returns An immutable canonical active-pair snapshot.
- * @throws A safe error for invalid, missing, foreign or unavailable scope.
- */
-const resolveScope = async (
-  userId: string,
-  fileIds: readonly string[],
-  operation: Operation,
-): Promise<AuthorizedScope> => {
+const projection = {
+  _id: 1,
+  user: 1,
+  project: 1,
+  status: 1,
+  recoveryRequired: 1,
+  revisionId: 1,
+  name: 1,
+  mimeType: 1,
+};
+
+/** Checks the deadline before constructing each bounded canonical read. */
+const readLimit = (operation: Operation) => {
   operation.check();
 
-  if (!Array.isArray(fileIds)) {
-    throw new ApiError("Invalid Ask scope", "VALIDATION_ERROR");
-  }
+  return Math.max(1, Math.min(5000, operation.remaining()));
+};
 
-  const owner = objectIdSchema.safeParse(userId);
-  const identifiers = fileIds.map((id) => objectIdSchema.safeParse(id));
+/** Keeps inconsistent canonical details out of the public response. */
+const unavailable = () =>
+  new ApiError("Ask scope unavailable", "SERVICE_UNAVAILABLE");
 
-  if (
-    !owner.success ||
-    !fileIds.length ||
-    identifiers.some((id) => !id.success)
-  ) {
-    throw new ApiError("Invalid Ask scope", "VALIDATION_ERROR");
-  }
-
-  const ids = [
-    ...new Set(
-      identifiers.map((id) => {
-        if (!id.success) {
-          throw new ApiError("Invalid Ask scope", "VALIDATION_ERROR");
-        }
-
-        return id.data;
-      }),
-    ),
-  ];
-
-  const filter = {
-    user: owner.data,
-    project: null,
-    _id: {
-      $in: ids,
-    },
-  };
-
-  const projection = {
+/** Authorizes the exact parent under the remaining request deadline. */
+const parent = async (
+  userId: string,
+  projectId: string,
+  kind: AskSelector["kind"],
+  operation: Operation,
+) => {
+  const project = await Project.findOne(projectFilter(userId, projectId), {
     _id: 1,
     user: 1,
-    project: 1,
-    status: 1,
-    recoveryRequired: 1,
-    revisionId: 1,
-    name: 1,
-    mimeType: 1,
-  };
-
-  const dbFiles = await File.find(
-    {
-      ...filter,
-      status: "ready",
-      recoveryRequired: false,
-    },
-    projection,
-  )
-    .maxTimeMS(Math.max(1, Math.min(5000, operation.remaining())))
+  })
+    .maxTimeMS(readLimit(operation))
     .lean();
 
   operation.check();
 
-  if (dbFiles.length !== ids.length) {
-    const ownedFiles = await File.find(filter, {
-      _id: 1,
-    })
-      .maxTimeMS(Math.max(1, Math.min(5000, operation.remaining())))
-      .lean();
+  if (!project) {
+    throw kind === "file"
+      ? new ApiError("File not found", "FILE_NOT_FOUND")
+      : new ApiError("Project not found", "PROJECT_NOT_FOUND");
+  }
+
+  if (
+    !(project._id instanceof Types.ObjectId) ||
+    !(project.user instanceof Types.ObjectId) ||
+    project._id.toHexString() !== projectId ||
+    project.user.toHexString() !== userId
+  ) {
+    throw unavailable();
+  }
+};
+
+/** Canonical fields required by scope validation, independent of public DTOs. */
+type ScopeRow = Pick<
+  FileSchema,
+  | "_id"
+  | "user"
+  | "project"
+  | "status"
+  | "recoveryRequired"
+  | "revisionId"
+  | "name"
+  | "mimeType"
+>;
+
+/** Validates persisted types without treating missing membership as null. */
+const descriptor = (file: ScopeRow, userId: string): AuthorizedFile => {
+  validateMembership(file);
+
+  if (
+    !(file._id instanceof Types.ObjectId) ||
+    !(file.user instanceof Types.ObjectId) ||
+    file.user.toHexString() !== userId ||
+    !(file.revisionId instanceof Types.ObjectId) ||
+    !fileNameSchema.safeParse(file.name).success ||
+    !["application/pdf", "text/plain"].includes(file.mimeType) ||
+    !["processing", "ready", "failed", "deleting"].includes(file.status) ||
+    typeof file.recoveryRequired !== "boolean"
+  ) {
+    throw unavailable();
+  }
+
+  return Object.freeze({
+    id: file._id.toHexString(),
+    projectId: file.project === null ? null : file.project.toHexString(),
+    revisionId: file.revisionId.toHexString(),
+    name: file.name,
+    mimeType: file.mimeType,
+  });
+};
+
+/**
+ * Resolves one owned file or complete bounded project membership before AI work.
+ *
+ * @param userId - Authenticated canonical owner.
+ * @param selector - Server-derived resource kind and identifier only.
+ * @param operation - Request-owned cancellation and deadline.
+ * @returns An immutable exact active-pair and membership snapshot.
+ * @throws A safe error for inaccessible, unavailable or inconsistent scope.
+ */
+const resolveScope = async (
+  userId: string,
+  selector: AskSelector,
+  operation: Operation,
+): Promise<AuthorizedScope> => {
+  operation.check();
+
+  const owner = objectIdSchema.safeParse(userId);
+  const kind = selector?.kind;
+  const identifier = objectIdSchema.safeParse(
+    kind === "file"
+      ? selector.fileId
+      : kind === "project"
+        ? selector.projectId
+        : null,
+  );
+  const keys =
+    selector && typeof selector === "object" ? Object.keys(selector) : [];
+
+  if (
+    !owner.success ||
+    !identifier.success ||
+    keys.length !== 2 ||
+    !keys.includes(kind === "file" ? "fileId" : "projectId")
+  ) {
+    throw new ApiError("Invalid Ask scope", "VALIDATION_ERROR");
+  }
+
+  const uid = owner.data;
+  const id = identifier.data;
+
+  if (kind === "project") {
+    await parent(uid, id, kind, operation);
+  }
+
+  const rows = await File.find(
+    kind === "file" ? identityFilter(uid, id) : { user: uid, project: id },
+    projection,
+  )
+    .maxTimeMS(readLimit(operation))
+    .sort({ _id: 1 })
+    .limit(21)
+    .lean();
+
+  operation.check();
+
+  if (kind === "file" && !rows.length) {
+    throw new ApiError("File not found", "FILE_NOT_FOUND");
+  }
+
+  if (rows.length > (kind === "file" ? 1 : 20)) {
+    throw unavailable();
+  }
+
+  const descriptors = rows.map((row) => descriptor(row, uid));
+
+  if (
+    new Set(descriptors.map((file) => file.id)).size !== descriptors.length ||
+    descriptors.some((file) =>
+      kind === "file" ? file.id !== id : file.projectId !== id,
+    )
+  ) {
+    throw unavailable();
+  }
+
+  const projectId = kind === "project" ? id : descriptors[0]!.projectId;
+
+  if (kind === "file" && projectId !== null) {
+    await parent(uid, projectId, kind, operation);
+  }
+
+  if (kind === "project") {
+    const foreign = await File.exists({
+      project: id,
+      user: { $ne: uid },
+    }).maxTimeMS(readLimit(operation));
 
     operation.check();
 
-    if (ownedFiles.length !== ids.length) {
-      throw new ApiError("File not found", "FILE_NOT_FOUND");
+    if (foreign) {
+      throw unavailable();
     }
-
-    throw new ApiError("File is not ready", "FILE_NOT_READY");
   }
 
-  const files = ids.map((id) => {
-    const file = dbFiles.find((item) => String(item._id) === id);
+  const files = descriptors.filter(
+    (_, index) =>
+      rows[index]!.status === "ready" &&
+      rows[index]!.recoveryRequired === false,
+  );
 
-    if (
-      !file ||
-      String(file.user) !== owner.data ||
-      file.project !== null ||
-      file.status !== "ready" ||
-      file.recoveryRequired !== false ||
-      !objectIdSchema.safeParse(String(file.revisionId)).success ||
-      !fileNameSchema.safeParse(file.name).success ||
-      !["application/pdf", "text/plain"].includes(file.mimeType)
-    ) {
-      throw new ApiError("File is not ready", "FILE_NOT_READY");
-    }
-
-    return Object.freeze({
-      id,
-      revisionId: objectIdSchema.parse(String(file.revisionId)),
-      name: file.name,
-      mimeType: file.mimeType,
-    });
-  });
+  if (!files.length) {
+    throw kind === "file"
+      ? new ApiError("File is not ready", "FILE_NOT_READY")
+      : new ApiError("Project is not ready", "PROJECT_NOT_READY");
+  }
 
   return Object.freeze({
-    userId: owner.data,
+    userId: uid,
+    kind,
+    projectId,
     files: Object.freeze(files),
   });
 };
 
 /**
- * Rejects lifecycle changes without invalidating harmless metadata renames.
+ * Rechecks only selected identities, retaining snapshot names and membership.
  *
- * @param scope - Original authorized active-pair snapshot.
+ * @param scope - Original frozen active-pair snapshot, never expanded here.
  * @param operation - Request-owned cancellation and deadline.
- * @throws A safe resource error if any canonical pair becomes unavailable.
+ * @throws A safe resource error if any selected file or parent is invalidated.
  */
 export const recheckScope = async (
   scope: AuthorizedScope,
   operation: Operation,
 ) => {
-  const current = await resolveScope(
-    scope.userId,
-    scope.files.map((file) => file.id),
-    operation,
-  );
+  if (scope.projectId !== null) {
+    await parent(scope.userId, scope.projectId, scope.kind, operation);
+  }
+
+  const rows = await File.find(
+    {
+      user: scope.userId,
+      _id: { $in: scope.files.map((file) => file.id) },
+    },
+    projection,
+  )
+    .maxTimeMS(readLimit(operation))
+    .limit(21)
+    .lean();
+
+  operation.check();
+
+  const current = rows.map((row) => descriptor(row, scope.userId));
 
   if (
-    scope.files.some(
-      (file) =>
-        !current.files.some(
-          (item) =>
-            item.id === file.id &&
-            item.revisionId === file.revisionId &&
-            item.mimeType === file.mimeType,
-        ),
-    )
+    current.length !== scope.files.length ||
+    new Set(current.map((file) => file.id)).size !== current.length ||
+    scope.files.some((file) => {
+      const index = current.findIndex((item) => item.id === file.id);
+      const item = current[index];
+
+      return (
+        !item ||
+        item.projectId !== file.projectId ||
+        item.revisionId !== file.revisionId ||
+        item.mimeType !== file.mimeType ||
+        rows[index]!.status !== "ready" ||
+        rows[index]!.recoveryRequired !== false
+      );
+    })
   ) {
     throw new ApiError("File is not ready", "FILE_NOT_READY");
   }

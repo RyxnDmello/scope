@@ -2,13 +2,13 @@
 
 ## Current PLAN 02 Policy — 2026-12-13
 
-- Owner explicitly authorized [Amendment 01 Stage 01](prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md): server implementation, deterministic checks, coding cosmetics and documentation only, on `plan-02`.
-- A01 implementation is present; local Stage 01 verification passed. A01 overall is `IMPLEMENTED, UNVERIFIED`; PLAN 02 remains `NOT YET BUILT`. PLAN 01 retains historical `IMPLEMENTED & VERIFIED` acceptance.
-- Private Project CRUD, direct member uploads and individual member metadata/edit/delete extend the canonical server. Membership is fixed at File creation; root list/upload stays explicit null. Every member entry validates owner and parent.
-- Capacity is 20 canonical members in all states. Reservation and empty-only deletion share a nonblocking parent lock and short canonical transaction with a real monotonic parent timestamp write. No parser/provider/vector work inside that boundary; no cascade, detach or movement.
-- Member File Ask and Project Ask remain A02; client member DTO/UI work remains A04/A05. Future A03 replacement is delete-first, superseding older staged-revision intent.
-- Docker, native service starts, real datastore/provider operations, setup execution and Git mutations are prohibited. Preserve current containers, private configuration, user data and README removal.
-- At Checkpoint 01 STOP for owner review. A02 Stage 01 needs explicit approval; combined A01/A02 Stage 02 requires a separate prompt after Checkpoint 02. See [CONTEXT](prompts/PLAN_02/CONTEXT.md) and [MANUAL](prompts/PLAN_02/MANUAL.md).
+- Owner explicitly authorized [Amendment 02 Stage 01](prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md): server/shared RAG implementation, deterministic checks, semantic dataset preparation, coding conventions and documentation only, on `plan-02`.
+- A01 Stage 01 is committed at `74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7`. Its local acceptance passed; A01 remains `IMPLEMENTED, UNVERIFIED`. A02 Stage 01 is locally IMPLEMENTED & VERIFIED; A02 remains IMPLEMENTED, UNVERIFIED. Actual evidence is recorded in [CONTEXT](prompts/PLAN_02/CONTEXT.md); PLAN 02 remains `NOT YET BUILT`.
+- Private Project CRUD, immutable membership, direct shared ingestion, 20-file all-state capacity and empty-only deletion retain A01's parent-write transaction and recovery contracts. Root listing/upload remains explicit null.
+- Individual File Ask accepts one owned standalone/member file with valid owned parent. Project Ask resolves complete bounded eligible membership. One shared RAG/admission/SSE path uses File K=8/MEDIUM and Project K=12/HIGH, exact owner/file/revision filters and frozen membership snapshots.
+- No Project field is added to vectors; models, ranking, provider budgets and eight-field citation shape remain unchanged. Project sources may reach S12 only within the selected map. Client source remains standalone/S1–S8 until A04/A05; A03 replacement stays deferred.
+- Docker, native service starts, real datastore/provider operations, setup execution, client source changes and Git mutations are prohibited. Preserve current containers, private configuration, user data and README removal.
+- STOP at Checkpoint 02. Combined A01/A02 Stage 02 requires a separate prompt and approval for exact targets, transitions, budget, faults and cleanup. See [MANUAL](prompts/PLAN_02/MANUAL.md).
 
 ## Current Stage 03 Policy — 2026-12-13
 
@@ -17,7 +17,7 @@
 - Stage 03B is FINISHED / IMPLEMENTED & VERIFIED for final Linux Node 24 images, packaged browser/live-provider workflows, restart persistence, regressions and ledgered cleanup. A04 and PLAN 01 mandatory acceptance passed; see [CONTEXT](prompts/PLAN_01/CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance).
 - Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
 - Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
-- No Git mutations or optional Stage 02B work is authorized. PLAN 02 authorization is limited to the current A01 Stage 01 policy above. Each substage ends at its mandatory STOP.
+- No Git mutations or optional Stage 02B work is authorized. PLAN 02 authorization is limited to the current A02 Stage 01 policy above. Each substage ends at its mandatory STOP.
 - Final images/containers remain running; no temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
 
 - Repository-wide engineering instructions for `scope/`.
@@ -26,7 +26,7 @@
 - PLAN 01 Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
 - PLAN 01 Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
 - PLAN 01 Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
-- PLAN 01 Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 authorization is limited to A01 Stage 01 above.
+- PLAN 01 Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 authorization is limited to A02 Stage 01 above.
 - Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
@@ -149,8 +149,8 @@ flowchart TD
 
 ### Active PLAN
 
-- Specification: [PLAN_02.md](prompts/PLAN_02/PLAN_02.md); current task: [A01 Stage 01](prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md).
-- The table below retains completed PLAN 01 amendment boundaries. PLAN 02 A01 is server-only and locally checked before the combined runtime gate.
+- Specification: [PLAN_02.md](prompts/PLAN_02/PLAN_02.md); current task: [A02 Stage 01](prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md).
+- The table below retains completed PLAN 01 amendment boundaries. PLAN 02 A01/A02 are server-only and locally checked before the combined runtime gate.
 - PLAN 02 dependency: A01 Stage 01 → Checkpoint 01 → explicitly approved A02 Stage 01 → Checkpoint 02 → separately prompted combined A01/A02 Stage 02. No automatic successor or runtime authorization.
 - Keep detailed execution evidence in the PLAN's CONTEXT and MANUAL.
 
@@ -163,7 +163,7 @@ flowchart TD
 
 ### Deferred Scope
 
-- **PLAN 02:** Project Ask/member Ask, replacement, client integration and submission remain unbuilt. A01 server project/membership implementation has its separate local/runtime status above.
+- **PLAN 02:** Replacement, client integration and submission remain unbuilt. A01/A02 server implementation has its separate local/runtime evidence above.
 - **Future:** File movement, additional formats and model upgrades after evaluation.
 - **Excluded from the initial assessment scope:**
   - Folders, nested projects, sharing and collaboration.
@@ -191,7 +191,7 @@ flowchart TD
 | Vector Database     | Qdrant, `@qdrant/js-client-rest`                                                              |
 | Document Parsing    | `pdf-parse` 2.4.5, native UTF-8 TXT; `@langchain/textsplitters` 1.0.2; pinned `Xenova/gpt-4o` |
 | Embeddings          | `gemini-embedding-001`, 768 dimensions                                                        |
-| Generation          | Approved `gemini-3.8-flash` via `@google/genai`; File MEDIUM, future Project HIGH             |
+| Generation          | Approved `gemini-3.8-flash` via `@google/genai`; File MEDIUM, Project HIGH                    |
 | Authentication      | `jose`, `argon2`, opaque rotating refresh sessions                                            |
 | Tooling             | npm, `tsx`, Prettier, Vitest, Supertest, React Testing Library, Playwright                    |
 | Deployment          | Docker Compose; local applications during development                                         |
@@ -248,13 +248,13 @@ flowchart TD
 
 ### Shared RAG Architecture
 
-- PLAN 01 implements array-based internal retrieval; PLAN 02 extends scope resolution.
+- PLAN 02 resolves a server-only File/Project selector into immutable arrays of exact authorized pairs.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#1e1e2e","primaryColor":"#45475a","primaryTextColor":"#cdd6f4","primaryBorderColor":"#89b4fa","lineColor":"#a6adc8","secondaryColor":"#313244","tertiaryColor":"#181825","fontFamily":"Inter, sans-serif"}}}%%
 flowchart TD
     F["File Ask — K=8"] --> A["Server-derived file ID array"]
-    P["Project Ask — K=12 / PLAN 02"] --> PM["Resolve current project members"]
+    P["Project Ask — K=12"] --> PM["Resolve current project members"]
     PM --> A
     A --> DB[("MongoDB owner / ready / revision checks")]
     DB --> S["Authorized file/revision pairs"]
@@ -263,7 +263,7 @@ flowchart TD
     V --> G["Grounded generation + trusted citations"]
     G --> O["Native SSE"]
     class F,A,S,Q,V,G,O service;
-    class P,PM planned;
+    class P,PM service;
     class DB storage;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
     classDef planned fill:#30323f,stroke:#b4befe,stroke-width:1px,color:#cdd6f4;
@@ -374,7 +374,7 @@ scope/
 
 - Target structure, not a claim that every file exists.
 - Create only files needed by the approved implementation stage.
-- `prompts/PLAN_02/` holds the approved PLAN, A01 amendment and stage-specific evidence.
+- `prompts/PLAN_02/` holds the approved PLAN, A01/A02 amendments and stage-specific evidence.
 
 ### Ownership Boundaries
 
@@ -548,7 +548,7 @@ flowchart TD
 | Vector Collection | `document_chunks`, dense cosine                                      |
 | Retrieval         | Owner + exact authorized file/revision pairs                         |
 | Top-K             | File 8; Project 12 (PLAN 02), global within scope                    |
-| Generation        | `gemini-3.8-flash`; File MEDIUM, future Project HIGH                 |
+| Generation        | `gemini-3.8-flash`; File MEDIUM, Project HIGH                        |
 | Citations         | Eight-field server-owned DTO, request-local source identifiers       |
 | Streaming         | Native authenticated POST-SSE; `delta`, `citations`, `done`, `error` |
 | Conversation      | Independent questions; no model memory or tools                      |

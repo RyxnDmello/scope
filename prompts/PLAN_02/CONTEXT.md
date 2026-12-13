@@ -194,3 +194,158 @@ Git mutations: NONE
 Next authorized action: NONE — STOP at Checkpoint 01
 Awaiting your review and explicit approval for Amendment 02 Stage 01 (and separate commit permission if requested).
 ```
+
+## 2026-12-13 — Amendment 02 Stage 01 Execution
+
+### Authorization And Checkpoint Prerequisite
+
+- Owner explicitly approved A02 Stage 01 after Checkpoint 01 commit, then confirmed Stage 01 only. Plan Mode initially permitted inspection/planning only; implementation began after Default mode and explicit "go ahead and implement". A deliberate interruption was followed by "Please continue"; no authorization scope changed.
+- Branch/HEAD: plan-02 / 74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7. Latest commit is feat(server): implement private project management and file membership. Read-only merge-base ancestor check for verified PLAN 01 8c5e8da6f17cef01e3855d3ec554d93841d673be returned 0. A01 prerequisite is committed; no reset or assumed historical checkout.
+- Initial working tree: only untracked owner A02 amendment, preserved and subsequently appended as required. A01 historical CONTEXT pre-commit SHA/working state remains unchanged in its dated execution record; it does not describe this later commit.
+- Prior A01 evidence: 467 server tests/25 files, 180 client tests/9 files, eight local criteria PASS, eight runtime/full NOT RUN. These are recorded prior results, not fresh A02 execution. Node v26.9.0/npm 12.2.3 confirmed; Node 24 LTS remains baseline. No dependency installation, download or provider qualification.
+- Applicable root/server/client instructions, complete RAG skill, A02 and relevant PLAN/A01/evidence source were inspected. Original PLAN 01 twenty-case semantic corpus and closure limitations were retained. No Atlas/Python architecture was introduced.
+
+### R01 — HTTP, Admission And Transport
+
+- Added POST /api/projects/:projectId/ask via Project aggregator/service/controller/router. Reuses authorize, exact Origin, askLimiter, normalized path, empty query, jsonCredentials, existing strict question validator and admitAsk in the File route order. No public selection/policy/history/filter fields.
+- [createAskHandler](../../server/src/utils/askTransport.ts) extracts the previous File controller adapter unchanged in framing/error/release behavior. Both controllers validate their locals and invoke their service inside its lease-owned try/finally. No Express imports enter core RAG services.
+- Shared attempt/concurrency maps remain 60/user/15 min, two/user and six/global; deadline remains 120000 ms. Cancellation aborts but keeps capacity until preparation/iterator retirement settles. Tests cover alternating-route rate, same-user/global slots and failed preparation release, plus native writer backpressure and iterator cleanup.
+- PROJECT_NOT_READY 409 is applied as the amendment's proposed safe code for both empty and unavailable-only owned Projects; retained for Checkpoint 02 owner review. Missing/foreign Project is PROJECT_NOT_FOUND 404; inaccessible individual member parent remains FILE_NOT_FOUND 404; unavailable File is FILE_NOT_READY 409. Canonical inconsistency is safe SERVICE_UNAVAILABLE 503.
+
+### R02/R03 — Canonical Scope And Snapshot
+
+- [resolveScope](../../server/src/services/rag/resolveScope.ts) takes server-only selector `{ kind: "file", fileId }` or `{ kind: "project", projectId }`; unknown/mixed selectors and incompatible K/thinking policy fail before expensive calls. Arrays remain inside retrieval/context, not public selection.
+- File initial query: exact `_id` and authenticated `user`; validates actual ObjectId owner/ID/revision, explicit null or ObjectId project, canonical name/MIME/status and boolean recovery marker. A member separately authorizes its exact owner/parent. No root-only query can conceal or expand a member File Ask.
+- Project initial reads: exact owned parent, then `File.find({ user, project })` projected/sorted by \_id, limit 21; inspect all lifecycle states and reject overflow/duplicate/corrupt rows. `File.exists({ project, user: { $ne: user } })` detects foreign/missing-owner references without returning metadata. No public pagination, first-page truncation, N+1 parent loop or lock/transaction over provider work.
+- Eligible selection is ready and recoveryRequired=false. No eligible Project -> safe 409 before query count/embedding/Qdrant/generation. Nonempty valid scope with zero hits -> ordinary scope-specific abstention.
+- Frozen scope: `{ userId, kind, projectId, files }`; frozen descriptors `{ id, projectId, revisionId, name, mimeType }`. Deterministic ID order; membership is explicit null/string, exact revision pairs and names remain captured.
+- Recheck query: exact owner plus `_id: { $in: originalSelectedIds }`, projection, limit 21; validates complete unique set, exact captured membership/revision/MIME and ready/recovery-false state, plus original parent existence/owner. It does not rerun project selection. Harmless renames and new uploads preserve the original snapshot; loss, ownership/membership/revision/MIME/readiness/recovery change invalidates it.
+- Every new read checks operation before/after await and maxTimeMS=min(5000, remaining). Rechecks occur after awaited query embedding before vector dispatch, before each evidence count/recount, after sizing immediately before generation and before successful completion including zero hits. No per-delta polling or distributed atomicity; unobserved mutations between checkpoints and already sent bytes cannot be retracted.
+
+### R04/R05 — Retrieval, Context And Trusted Sources
+
+- Existing [retrieve](../../server/src/services/vector/retrieve.ts) algorithm is unchanged: one logical query embedding with existing bounded retries; one native fused global query, identical authenticated owner AND OR-of-complete-file/revision-pairs filters on dense, native BM25 and fusion. Independent ID sets would allow cross-pair leakage; no Project vector payload/schema/index is added.
+- File K=8/prefetch32/MEDIUM, Project K=12/prefetch48/HIGH even with one member. RRF k=2/weights[1,1], BM25 k=1.2/b=0.75 and all byte/token/provider limits remain unchanged. Returned owner/pair/UUID/score/chunk/type/text/pages/duplicates validate before evidence-bearing counts; invalid results fail as a whole.
+- Existing context builder encodes untrusted question/source data, counts system+contents, reserves max(512, ceil(5%)) within 16384 and removes only whole lowest-ranked chunks. No prompt/ranking optimization, source excerpt truncation or budget increase. Selected source map, not K, authorizes markers.
+- [resolveCitations](../../server/src/services/rag/resolveCitations.ts) already resolves first-use markers against actual sources; added bounded sequential-map/unique-point validation. Project S10–S12 work only if selected; File S9+ and trimmed-out sources fail. Eight-field DTO remains server-owned and unchanged. Tests cover fragmented high markers, invalid/grouped/zero/leading-zero markers, conflicting duplicate maps and mixed PDF/TXT provenance.
+- Existing system instructions, partial/conflict handling, sentinel, one candidate/STOP/EOF/thought suppression/no tools/history/retries are preserved. Generation accepts server-selected friendly abstention wording; File text unchanged, Project wording names available project documents. Controlled text validates protocol/provenance, not semantic support.
+- Twelve-source serialization audit and deferred 4 MiB frame/8 MiB stream consumer review are in MANUAL; existing 1 MiB context, 64 KiB/chunk, 256 KiB answer and 4096-code-point delta caps are unchanged. Oversized escaped source serialization fails before evidence count.
+
+### R06/R07 — Compatibility And Semantic Preparation
+
+- File route, A01 models/CRUD/ingestion/capacity/transactions/recovery, auth and upload operation behavior remain preserved. Both Ask routes share native SSE: safe pre-header JSON; post-header terminal error without done; successful deltas/citations/done/EOF only after validated completion. Await teardown before release; do not replay on transport errors.
+- Client source is unchanged: File DTO projectId=null; rag validator S1–S8/max eight citations; service markers and completion compare one file/revision/MIME. Existing frame/stream caps are 4/8 MiB. Member/Project browser support and D14 metadata snapshot remain deferred to A04/A05, with no decision-state promotion.
+- Dataset version [plan02-project-ask-v1](../../server/tests/fixtures/projectDataset.ts) fixes exact A–F public synthetic text, question strings Q01–Q12 and necessary support/outcomes. Local extraction verified every line, A PDF physical page 1 and B–F TXT null pages. Synthetic bytes only; actual canonical/revision/point identities belong to a later approved ledger.
+- Q02 requires A+B; Q03 requires conflicting A+C without invented precedence; Q05 partial support acknowledges missing ceiling; Q07/Q08 isolate E/F; Q09/Q10/Q12 structural scope checks; Q11 D ignores embedded instructions/S99. Semantic live results all NOT RUN. No actual fixture, provider usage/cost or real-store result exists.
+- Original PLAN 01 twenty questions are unchanged. MANUAL proposes affected direct fact/multi-passage/conflict/hybrid/abstention/injection regressions and combined A01/A02 independent runtime matrices, target/transitions/setup/fault/budget/cleanup gates. No executable live campaign coordinator was added. D13 remains provisional/applied from A01; D06/D07/D14–D17 are not silently locked.
+
+### Local Command And Correction Chronology
+
+| Command / Check                                       | Actual Result                                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First apply_patch invocation                          | Rejected before mutation: delete/add targeted same path in one patch; split into sequential supported patches, no partial implementation claimed                                                                                                         |
+| First server typecheck                                | FAIL: projected canonical row typed as whole FileSchema; old array-based test callers no longer matched selector. Fixed projected Pick type and migrated intentional superseded tests                                                                    |
+| First six focused inherited Ask/RAG suites            | PASS: 172 tests / six files, 29.08 s                                                                                                                                                                                                                     |
+| New Project HTTP/dataset/citation suites              | PASS: 53 tests / three files, 19.54 s                                                                                                                                                                                                                    |
+| Intermediate typecheck                                | FAIL: readonly PDF lines required mutable copy and unused Project import. Copied lines, removed import; no dependency/runtime change                                                                                                                     |
+| Five focused suites after context/transport additions | 72 PASS / one FAIL, 27.84 s. Cross-pair test fixture reused same revision for both files, so its substituted revision was valid; corrected fixture to distinct canonical revisions. Test types also widened physical pages from null-only to number/null |
+| Corrected context suite                               | PASS: seven tests / one file, 4.52 s; production retrieval unchanged                                                                                                                                                                                     |
+| Latest focused typecheck                              | PASS, exit 0                                                                                                                                                                                                                                             |
+| Latest five focused suites                            | PASS: 74 tests / five files, 28.35 s; global alternating-route admission and pending retirement included                                                                                                                                                 |
+
+- Tests use synthetic environment (port-1 datastore URLs/test provider key), mocked canonical operations and stubbed HTTP through actual Gemini/Qdrant SDKs; no external endpoint dispatch. Existing deterministic Supertest/owned ephemeral loopback fixtures are preserved; no native app service started. Dataset extraction uses installed real parser/tokenizer, no download.
+- The owner interruption did not leave active checks; completed session results were recovered. Tests were not represented as live acceptance. Final aggregate/source-import/hygiene outcomes are appended below after execution.
+- RAG skill is sandbox read-only; its required narrow documentation update used an approved escalated Node write. No production workaround, host-account change, Git configuration or ignore-rule mutation.
+
+### Documentation Reconciliation
+
+| Surface                                                      | Treatment / Reason                                                                                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root AGENTS                                                  | Current A02 server/local authorization, shared member/Project Ask and Checkpoint 02; preserve historical PLAN 01 and future runtime gates         |
+| Server AGENTS                                                | Actual selectors/API/PROJECT_NOT_READY, fixed policies, parent/snapshot guards and shared SSE; A01 invariants preserved                           |
+| Client AGENTS                                                | Document server support and deferred null/S1–S8/single-file validation; no source/browser workflow claim                                          |
+| RAG SKILL                                                    | Canonical member/project resolution, bounded exact snapshots, map-aware S12, policy/rechecks and evidence boundary; no index/model/ranking change |
+| PLAN_02.md                                                   | Append actual A02 outcome; preserve original tables and A01 record/decision states                                                                |
+| A02 amendment                                                | Preserve authoring requirements/initial matrix; append actual Checkpoint 02 evidence                                                              |
+| CONTEXT                                                      | This dated implementation, audit, failure/correction, local/runtime/full ledger and checkpoint record                                             |
+| MANUAL                                                       | Actual API/error/scope/SSE, dataset/version/provenance, local commands and proposed combined runtime clearly NOT RUN                              |
+| A01 amendment / PLAN 01 artifacts                            | No-op: historical accepted requirements/evidence preserved; A01 current runtime status retained separately                                        |
+| Client source/tests                                          | No-op: explicitly excluded; inherited deterministic client aggregate still required                                                               |
+| Docker/Compose, manifests/locks, env examples/private config | No-op: no deployment/dependency/config change authorized; current runtime/user data retained                                                      |
+| README                                                       | No-op: remains absent per approved removal; recreation deferred to A05                                                                            |
+
+### Null, Source And Policy Audit
+
+- Shared RAG's former project:null and fileIds entry were replaced by identity/explicit observed membership and discriminated resource selector. New File selection is exactly one, replacing intentional historical internal arbitrary/multiple arrays; one old internal multi-file test now uses a canonical owned project, retaining conflict and HIGH assertions.
+- Root list/upload/lifecycle null predicates remain intentional and unchanged. No missing membership is authorized as null; projected descriptors require actual null/ObjectId. Rechecks compare the original exact membership without broadening.
+- Existing generic server marker parser already supported multi-digit IDs against actual map; no blanket regex relaxation. Added map consistency checks; client S1–S8 restrictions remain intentional/deferred. MAX_TOP_K stays 12; FILE_TOP_K stays 8, new PROJECT_TOP_K=12 with validated paired policy.
+- Single-file system instructions were already scope-neutral and retained. Only friendly Project abstention text was added. No speculative model, prompt, retrieval or semantic tuning.
+
+### Aggregate Correction And Import Evidence
+
+- First root npm run check exited 1: 548 PASS / one FAIL across 28 server files, 153.99 s. The remaining A01 test asserted member Ask stayed disabled, an explicitly superseded A02 boundary. It reached the synthetic provider stub instead of its former FILE_NOT_FOUND expectation; no real endpoint was called. Replaced that assertion with positive one-file member scope/K=8 plus foreign-parent rejection before query/vector dispatch, retaining no ingestion/index/provider-side effects. Focused projects.test.ts passed all 63 tests, 14.50 s.
+- Final aggregate server portion: strict typecheck PASS; 549 tests/28 files PASS (154.05 s); build, compiled import and complete server formatting PASS. Compiled import resolved 331 emitted relative imports without connection/listener activity. Client aggregate continued afterward; final overall result is recorded below.
+- Explicit source import npm --prefix server run test:import:source failed inside restricted Windows sandbox with uv_os_get_passwd/ENOMEM in tsx before application import. Same unchanged guarded command rerun with approved escalation passed, exit 0; 331 emitted imports, no connection/listener activity. No production runtime patch, provider/store permission or Node 24/Linux claim.
+- Intermediate authored-file audit checked 32 files, 84 links and 14 anchors. It found PowerShell-appended CRLF in CONTEXT/PLAN plus the acceptance anchor not yet appended. Normalized authored documentation to LF and completed the acceptance section before final audit. No code behavior or ignore/Git configuration changed. These intermediate failures are retained; only final checks establish closure.
+
+### A02 Local Acceptance Matrix
+
+| PLAN ID | Local | Runtime | Full    | Actual Deterministic Evidence                                                                                                                                                                                                                             |
+| ------- | ----- | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A02.01  | PASS  | NOT RUN | NOT RUN | R01/R02, T01/T02: projectAsk strict/auth/foreign/empty tests; ragScope complete states, corruption, owner/parent, 20/21 and zero expensive work; [resolver](../../server/src/services/rag/resolveScope.ts)                                                |
+| A02.02  | PASS  | NOT RUN | NOT RUN | T03/T04/T06: "uses fixed policy and trusted SSE" for both paths, "selects exactly one member without expanding to its siblings", incompatible policy cases; one-member Project HIGH; one fused query                                                      |
+| A02.03  | PASS  | NOT RUN | NOT RUN | T04: ragRetrieval actual SDK serialization uses identical owner/OR-of-pairs on dense/BM25/fusion; cross-pair, wrong/stale/foreign/invalid payload/page/UUID/score/conflicting duplicates rejected before evidence count                                   |
+| A02.04  | PASS  | NOT RUN | NOT RUN | T05/T08: "invalidates exact snapshot" cases, "detects mutation" at embedding/count/generation/completion, deadline after canonical read, rename/new-upload preservation, pending cancellation/retirement and inherited native HTTP failure/EOF controls   |
+| A02.05  | PASS  | NOT RUN | NOT RUN | T06/T07/T10: projectContext mixed PDF/TXT/global 12-map, whole-twelfth-chunk reduction/recount, inherited controlled conflict and partial answers; prepared versioned Q01–Q12 supports, no live semantic result                                           |
+| A02.06  | PASS  | NOT RUN | NOT RUN | T07: "resolves fragmented S10–S12 with mixed PDF/TXT provenance", first-use order, actual selected map, trimmed S12 and File S9 rejection; every A–F dataset line extracted with actual physical/null pages                                               |
+| A02.07  | PASS  | NOT RUN | NOT RUN | T07/T08/T10: scope-specific zero-hit/sentinel output, malformed/grouped/high/unknown markers and duplicate maps; inherited partial/sentinel/STOP/EOF/tool/thought/cancellation controls; D injection definition prepared, no model-quality claim          |
+| A02.08  | PASS  | NOT RUN | NOT RUN | T09/T10: alternating 60 attempts, shared two/user and six/global, failed preparation and pending iterator release; full 549 server +180 client aggregate, guarded imports/build/types/format; reconciled docs and proposed combined runtime/cleanup gates |
+
+- Local A02: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN. Runtime A02: 0 PASS / 0 FAIL / 0 BLOCKED / 8 NOT RUN. Full A02: 8 NOT RUN.
+- A01 retains its eight local PASS and eight runtime/full NOT RUN; amendment A01 remains IMPLEMENTED, UNVERIFIED. Its independent acceptance was not promoted by A02 implementation. PLAN 01 historical verified boundary is preserved; current aggregate has no unresolved deterministic regression.
+- P03 receives A02.01–A02.04/A02.08 local contributions, P04 A02.05–A02.07 local contributions. P01/P02 retain A01's local contributions. Full P01–P04 remain NOT RUN; P05–P10/A03–A05 remain future. PLAN 02 remains NOT YET BUILT.
+- Evidence resides in [ragScope](../../server/tests/ragScope.test.ts), [projectAsk](../../server/tests/projectAsk.test.ts), [projectContext](../../server/tests/projectContext.test.ts), [projectDataset](../../server/tests/projectDataset.test.ts), existing ragRetrieval/ragProvider/ragCitations/askApi/askTransport and preserved A01 tests. Synthetic adapters and controlled provider text do not prove replica isolation, actual Qdrant filtering/ranking, real model grounding, native service or packaged/browser runtime.
+
+### Final Verification And Review Boundary
+
+| Check                   | Actual Final Result                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| npm run check           | PASS, exit 0; server/client typechecks, builds, deterministic tests, compiled import and formatting                                              |
+| Server tests            | 549 PASS / 28 files, 154.05 s; includes all 63 A01 Project tests with the intentionally superseded member Ask assertion reconciled               |
+| Client tests            | 180 PASS / nine files, 58.50 s; client source/tests unchanged                                                                                    |
+| Compiled/source imports | PASS, 331 emitted relative imports resolved in each mode; source required the recorded approved guarded Windows rerun                            |
+| A02 local acceptance    | Eight PASS; every runtime/full row NOT RUN                                                                                                       |
+| Dataset                 | plan02-project-ask-v1, A–F exact local extraction PASS; all live Q01–Q12 results NOT RUN                                                         |
+| Branch/HEAD             | plan-02 / 74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7, unchanged                                                                                    |
+| Forbidden operations    | No Docker, native service starts, live datastore/provider/setup, client source edits, Git mutations or A03; no actual fixtures requiring cleanup |
+
+- Applied review choices: discriminated server-only selector, PROJECT_NOT_READY 409 and exact suggested Project fallback; all follow amendment proposals and remain visible for Checkpoint 02 review. No material deviation or new dependency/schema/index/prompt/ranking/budget change. D13 stays provisional/applied; D14 and future decisions not locked.
+- Windows Node 26 local evidence does not establish Node 24/Linux packaged compatibility. Snapshot rechecks cannot retract streamed text/provider disclosure or prevent changes between checks. Actual semantic accuracy/injection resistance and real-store completeness/filter/race behavior remain for the separately approved combined campaign.
+- All eight documentation surfaces are reconciled; no-op surfaces/rationale are ledgered above. Initial amendment/PLAN tables, A01 evidence and PLAN 01 history remain retained. Final authored-file/link/whitespace and preservation audit is recorded immediately below after execution.
+
+### Checkpoint 02 Declaration
+
+```text
+Amendment 02 Stage 01: FINISHED
+Stage status: IMPLEMENTED & VERIFIED — deterministic/local scope only
+Stage acceptance: 8 PASS / 0 final FAIL / 0 BLOCKED / 0 NOT RUN; 549 server and 180 client tests passed
+Amendment 01 status: IMPLEMENTED, UNVERIFIED
+Amendment 02 status: IMPLEMENTED, UNVERIFIED
+Combined A01/A02 Stage 02: NOT RUN — separate prompt and approval required
+PLAN 01 status: IMPLEMENTED & VERIFIED (historical acceptance boundary)
+PLAN 02 status: NOT YET BUILT
+Optional UI refinement: DEFERRED
+Docker operations: NONE
+Live datastore/provider operations: NONE
+Git mutations: NONE
+Next authorized action: NONE — STOP at Checkpoint 02
+Awaiting your review and explicit approval for the separate combined A01/A02 Stage 02 prompt (and separate commit permission if requested).
+```
+
+### Final Hygiene And Working State
+
+- Final authored-file audit PASS, exit 0: 32 paths (25 tracked modified, seven untracked including preserved owner A02 prompt), 94 relative links and 16 heading anchors; no missing targets/anchors, BOM, CRLF, trailing whitespace or EOF error. All eight required documentation surfaces reconciled.
+- git diff --check PASS, exit 0; zero staged paths. Branch plan-02 and HEAD 74a40d0c51d7b975aa20ae4b7af9cc27ee4c94b7 unchanged. Existing Git LF-to-CRLF warnings were informational; authored on-disk files are LF and no Git setting/index/history was mutated.
+- Final working tree intentionally contains the authorized uncommitted A02 implementation/tests/docs: 25 tracked modified and seven untracked non-ignored paths; no deletion or rename. No unrelated/private/generated artifact is included. Owner A02 amendment remains preserved with appended outcome. No commit was authorized or performed.
+- Client source/tests, A01 models/ingestion/vector implementation, Docker/Compose, manifests/locks, environment examples/private configuration, ignore rules and PLAN 01 evidence are unchanged. README remains absent. No actual fixtures exist to clean up; running infrastructure was untouched.
+- STOP at Checkpoint 02. Review and separately approved combined A01/A02 Stage 02 prompt are the next gate; no runtime work or A03 follows automatically.

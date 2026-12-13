@@ -750,12 +750,41 @@ describe("T09/T10 mixed recovery and standalone Ask compatibility", () => {
     noExternal();
   });
 
-  it("does not enable member Ask or dispatch AI for a member", async () => {
+  it("keeps member Ask to one owned file and rejects an inaccessible parent before AI", async () => {
     const parent = parents.seed(owner),
       member = store.seed(owner, { project: parent._id });
+    store.seed(owner, { project: parent._id });
+    vi.spyOn(embedding, "embedQuery").mockResolvedValue(Array(768).fill(1));
+    vi.spyOn(vector, "retrieve").mockResolvedValue([]);
+
+    const events = await files.ask(
+      owner,
+      String(member._id),
+      "What is stated?",
+      operation,
+    );
+    for await (const event of events) void event;
+
+    expect(vector.retrieve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "file",
+        projectId: String(parent._id),
+        files: [expect.objectContaining({ id: String(member._id) })],
+      }),
+      expect.any(Array),
+      "What is stated?",
+      8,
+      operation,
+    );
+    vi.mocked(embedding.embedQuery).mockClear();
+    vi.mocked(vector.retrieve).mockClear();
+    parent.user = new Types.ObjectId(foreign);
+
     await expect(
       files.ask(owner, String(member._id), "What is stated?", operation),
     ).rejects.toMatchObject({ code: "FILE_NOT_FOUND" });
+    expect(embedding.embedQuery).not.toHaveBeenCalled();
+    expect(vector.retrieve).not.toHaveBeenCalled();
     noExternal();
     expect(fetch).not.toHaveBeenCalled();
   });

@@ -9,6 +9,7 @@ import { authenticatedIdentity } from "@type/auth";
 import { validatedInput } from "@middlewares/validator.middleware";
 import { uploadLease, releaseUpload } from "@middlewares/upload.middleware";
 
+import { askSchema } from "@validators/rag/ask.validator";
 import { listFilesOutputSchema } from "@validators/file/fields";
 
 import {
@@ -16,6 +17,19 @@ import {
   projectParamsSchema,
   createProjectSchema,
 } from "@validators/project/fields";
+
+import createAskHandler from "@utils/askTransport";
+
+/** Adapts complete Project Ask through the same lease-owned SSE path as File Ask. */
+export const _ask = createAskHandler(async (res, operation) => {
+  const { uid } = authenticatedIdentity(res);
+
+  const { projectId } = validatedInput(res, projectParamsSchema, "params");
+
+  const { question } = validatedInput(res, askSchema);
+
+  return projectService.ask(uid, projectId, question, operation);
+});
 
 /** Lists the authenticated owner's project metadata. */
 export const _list: RequestHandler = async (_, res) => {

@@ -7,8 +7,10 @@ import { admitAsk, askLease } from "@middlewares/ask.middleware";
 
 import { createOperation } from "@utils/operation";
 import { writeEvent } from "@utils/sse";
+import createAskHandler from "@utils/askTransport";
 
 import { owner } from "./fixtures/rag.ts";
+import { deferred } from "./fixtures/projectStore.ts";
 
 const leases: ReturnType<typeof askLease>[] = [];
 
@@ -47,6 +49,63 @@ afterEach(() => {
 });
 
 describe("bounded Ask admission and cancellation ownership", () => {
+  it("holds shared admission through cancelled preparation and releases after settlement", async () => {
+    const first = admit();
+    const gate = deferred();
+    const next = vi.fn();
+    const handler = createAskHandler(async () => {
+      await gate.promise;
+      throw new Error("synthetic late preparation");
+    });
+    const pending = handler(first.request, first.response, next);
+
+    admit();
+    first.request.emit("aborted");
+    expect(admit().lease).toBeUndefined();
+    expect(first.response.locals.ask).toBeDefined();
+
+    gate.resolve();
+    await pending;
+
+    expect(first.response.locals.ask).toBeUndefined();
+    expect(admit().lease).toBeDefined();
+  });
+
+  it("holds admission while a cancelled iterator awaits retirement", async () => {
+    const fixture = admit();
+    const entered = deferred();
+    const retire = deferred();
+    const next = vi.fn();
+    Object.assign(fixture.response, {
+      setHeader: vi.fn(),
+      flushHeaders: vi.fn(),
+      end: vi.fn(),
+    });
+    const handler = createAskHandler(async () =>
+      (async function* () {
+        try {
+          fixture.lease!.operation.abort();
+          yield { type: "delta" as const, text: "late" };
+        } finally {
+          entered.resolve();
+          await retire.promise;
+        }
+      })(),
+    );
+    const pending = handler(fixture.request, fixture.response, next);
+
+    await entered.promise;
+    admit();
+    expect(admit().lease).toBeUndefined();
+    expect(fixture.response.write).not.toHaveBeenCalled();
+
+    retire.resolve();
+    await pending;
+
+    expect(fixture.response.locals.ask).toBeUndefined();
+    expect(admit().lease).toBeDefined();
+  });
+
   it("enforces two per user and releases exactly once", () => {
     const first = admit();
     const second = admit();

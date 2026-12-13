@@ -2,6 +2,9 @@ import { Types } from "mongoose";
 import { vi } from "vitest";
 
 import File, { type FileSchema } from "@models/file.model";
+import Project, { type ProjectSchema } from "@models/project.model";
+
+import { matchesFilter, scalarQuery } from "./query.ts";
 
 import type { AuthorizedScope, Citation, RetrievedChunk } from "@type/rag";
 
@@ -15,8 +18,16 @@ export const chunkId = "9b139f5b-65ce-47d9-b970-7cdcc2f70001";
 
 export const scope: AuthorizedScope = {
   userId: owner,
+  kind: "file",
+  projectId: null,
   files: [
-    { id: fileId, revisionId, name: "Agreement.txt", mimeType: "text/plain" },
+    {
+      id: fileId,
+      projectId: null,
+      revisionId,
+      name: "Agreement.txt",
+      mimeType: "text/plain",
+    },
   ],
 };
 export const vector = () =>
@@ -64,29 +75,57 @@ export const canonicalStore = () => {
     filter: Record<string, unknown>,
   ) => {
     predicates.push(filter);
+    let limit = Infinity;
     const chain = {
       maxTimeMS: vi.fn().mockReturnThis(),
+      sort: vi.fn().mockReturnThis(),
+      limit: (value: number) => {
+        limit = value;
+        return chain;
+      },
       lean: async () =>
         files
-          .filter((file) =>
-            Object.entries(filter).every(([key, value]) => {
-              if (
-                key === "_id" &&
-                value &&
-                typeof value === "object" &&
-                "$in" in value
-              ) {
-                return (value.$in as string[]).includes(file._id.toHexString());
-              }
-
-              return String(file[key as keyof FileSchema]) === String(value);
-            }),
-          )
+          .filter((file) => matchesFilter(file, filter))
+          .sort((a, b) => String(a._id).localeCompare(String(b._id)))
+          .slice(0, limit)
           .map((file) => ({ ...file })),
     };
 
     return chain;
   }) as never);
+  const projects: ProjectSchema[] = [];
+  vi.spyOn(Project, "findOne").mockImplementation(((
+    filter: Record<string, unknown>,
+  ) => ({
+    maxTimeMS() {
+      return this;
+    },
+    lean: async () => {
+      const row = projects.find((project) => matchesFilter(project, filter));
+      return row ? { ...row } : null;
+    },
+  })) as never);
+  vi.spyOn(File, "exists").mockImplementation(((
+    filter: Record<string, unknown>,
+  ) =>
+    scalarQuery(
+      files.find((file) => matchesFilter(file, filter))
+        ? { _id: fileId }
+        : null,
+    )) as never);
+  const seedProject = (fields: Partial<ProjectSchema> = {}) => {
+    const row: ProjectSchema = {
+      _id: new Types.ObjectId(secondId),
+      user: new Types.ObjectId(owner),
+      name: "Synthetic project",
+      description: "",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...fields,
+    };
+    projects.push(row);
+    return row;
+  };
   const seed = (fields: Partial<FileSchema> = {}) => {
     const file = {
       _id: new Types.ObjectId(fileId),
@@ -108,7 +147,7 @@ export const canonicalStore = () => {
     return file;
   };
 
-  return { files, predicates, seed, find };
+  return { files, projects, predicates, seed, seedProject, find };
 };
 
 export const jsonResponse = (data: unknown, status = 200) =>

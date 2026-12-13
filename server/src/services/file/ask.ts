@@ -21,11 +21,14 @@ const ask = (
 ) =>
   rag.ask({
     userId,
-    fileIds: [fileId],
     question,
     topK: FILE_TOP_K,
     thinkingLevel: "MEDIUM",
     operation,
+    selector: {
+      kind: "file",
+      fileId,
+    },
   });
 
 export default ask;

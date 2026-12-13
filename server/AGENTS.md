@@ -1,20 +1,22 @@
 # Scope — Server Engineering Standards
 
-## Current PLAN 02 A01 Boundary
+## Current PLAN 02 A01/A02 Boundary
 
-- [A01 Stage 01](../prompts/PLAN_02/AMENDMENTS/01_PROJECT_MANAGEMENT_AND_FILE_MEMBERSHIP.md) is the only authorized implementation scope. A01 is `IMPLEMENTED, UNVERIFIED`; deterministic Stage 01 verification passed. PLAN 01 remains historically verified; PLAN 02 remains `NOT YET BUILT`.
+- [A02 Stage 01](../prompts/PLAN_02/AMENDMENTS/02_PROJECT_SCOPED_RAG_AND_ASK.md) is authorized for server/shared RAG, deterministic checks, synthetic dataset and documentation. A01 checkpoint is committed; A01 remains `IMPLEMENTED, UNVERIFIED`. A02 Stage 01 local acceptance passed; A02 remains IMPLEMENTED, UNVERIFIED. Actual evidence is in CONTEXT; PLAN 01 remains historically verified and PLAN 02 remains `NOT YET BUILT`.
 - Project model: immutable owner, trimmed name 1–255, description default empty/max 1000, timestamps, duplicate names allowed, index `{ user: 1, createdAt: -1, _id: -1 }`. Setup is explicit/additive; startup checks indexes without creating them.
 - Private `/api/projects` CRUD/list and `/:projectId/files` list/upload use existing auth, Origin, strict validation and shared upload budgets. Public Project DTO is id/name/description/createdAt/updatedAt; page is projects/total/limit/offset, limit 50 default (1–100), offset nonnegative.
 - File membership is immutable explicit null or Project ObjectId; DTO serializes projectId as null/string. Root files stay null-only. Individual GET/PATCH/DELETE validates canonical membership and parent ownership; mutation predicates retain observed membership/revision/status/recovery.
 - Nonempty deletion, capacity 20 and busy parent return `PROJECT_NOT_EMPTY`, `PROJECT_CAPACITY_REACHED`, `PROJECT_BUSY` (409); missing/foreign uses `PROJECT_NOT_FOUND` (404). Malformed input remains 422; inconsistent internal membership fails safely.
 - All canonical children count. Shared parent lock and short transaction perform a real monotonic updatedAt write plus child creation; IDs stay stable on callback retries. Empty deletion conflicts on the same parent. Confirm commit state before provider work; ambiguous absence never authorizes fresh-ID retries or broad cleanup. Single-server MVP only.
 - Reconciliation spans both memberships with the global 100-record bound and exact parent validation. Unknown remote writes remain quarantined. No project vector payload/index field, provider/model/ranking/SSE change or runtime operation is authorized.
-- File Ask remains standalone-only until A02. Client consumers remain null-only until their approved amendment. Future A03 uses delete-first replacement, superseding staged-revision intent.
-- STOP at Checkpoint 01; no Git mutation, Docker, live datastore/provider operation, A02 implementation or standalone A01 runtime campaign. [Evidence](../prompts/PLAN_02/CONTEXT.md) and [reproduction](../prompts/PLAN_02/MANUAL.md) own actual results.
+- File Ask selects exactly one owned standalone/member file, validating explicit membership and owned parent. Project Ask selects complete eligible membership, bounded to 21 rows to detect overflow plus an owner-consistency guard. Empty eligible scope is `PROJECT_NOT_READY` (409); inconsistent scope is safe 503.
+- Server-only File/Project selector and frozen owner/parent/file/membership/revision/MIME snapshot drive one shared RAG path. Policy is File K=8/MEDIUM or Project K=12/HIGH; one member does not change project policy. Recheck selected identities after embedding, before every evidence count, before generation and completion; never expand to new members.
+- Both Ask routes share attempt/concurrency maps and one lease-owned SSE adapter. Citation DTO stays eight fields; only actual Project source maps may reach S12. Client consumers stay null-only/S1–S8 until A04/A05. A03 delete-first replacement remains deferred.
+- STOP at Checkpoint 02; no Git mutation, Docker, live datastore/provider operation, native service startup, client source edits, A03 or either amendment runtime campaign. [Evidence](../prompts/PLAN_02/CONTEXT.md) and [reproduction](../prompts/PLAN_02/MANUAL.md) own actual results.
 
 ## Current Packaging Policy — 2026-12-13
 
-- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded only by A01 Stage 01 above; Git actions remain unauthorized.
+- Follow the [root Stage 03 policy](../AGENTS.md#current-stage-03-policy--2026-12-13): 03A preserved its local-only restriction; separately owner-approved 03B is FINISHED / IMPLEMENTED & VERIFIED. Final Linux Node 24/native dependencies, readiness, packaged provider/browser, persistence and exact cleanup passed. The historical closure STOP is superseded only by A02 Stage 01 above; Git actions remain unauthorized.
 - Stage 02B remains DEFERRED until after 03B, not a prerequisite. Reuse final application containers and existing protected Scope infrastructure/volumes with ledgered fixtures.
 - Dockerfile cosmetics follow the [root Dockerfile conventions](../AGENTS.md#dockerfile-cosmetic-conventions).
 - Host initialization is explicit. Packaging retains existing public contracts and private environments; see [PLAN 01 MANUAL](../prompts/PLAN_01/MANUAL.md#amendment-04-stage-03a--packaging-and-local-reproduction) for commands.
@@ -119,7 +121,7 @@
 
 - Install only approved dependencies required by the active AMENDMENT.
 - Verify installed API versions and Node compatibility; commit the npm lockfile.
-- Approved generation model: `gemini-3.8-flash`, File MEDIUM and future Project HIGH. Native SDK/provider compatibility passed approved Stage 02; paid/privacy settings were user-attested, invoice billing was not audited. Future runtime calls still require applicable target/budget approval.
+- Approved generation model: `gemini-3.8-flash`, File MEDIUM and Project HIGH. Native SDK/provider compatibility passed approved Stage 02; paid/privacy settings were user-attested, invoice billing was not audited. Future runtime calls still require applicable target/budget approval.
 - No additional ORM/ODM, RAG framework or queue dependency by default.
 
 ### Request & Persistence Flow
@@ -1818,6 +1820,8 @@ Do not:
 | DELETE | `/api/files/:fileId`     | Bearer | 204                   |
 | POST   | `/api/files/:fileId/ask` | Bearer | 200 SSE               |
 
+- A01 adds seven private Project CRUD/member routes listed in MANUAL; A02 adds `POST /api/projects/:projectId/ask` with the same strict question-only JSON, Origin/auth and SSE contract.
+
 - PLAN owns exact request bodies, pagination, responses and status codes.
 - Use camelCase public JSON and MongoDB fields; keep Qdrant payload keys snake_case.
 - Map `_id` to `id`, `project` to `projectId`; do not serialize internal models indiscriminately.
@@ -1833,7 +1837,7 @@ Do not:
 | 401       | `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `ACCESS_TOKEN_EXPIRED`, `REFRESH_TOKEN_INVALID`        |
 | 403       | `FORBIDDEN` — disallowed origin, not foreign-file disclosure                                  |
 | 404       | `FILE_NOT_FOUND`, `NOT_FOUND`                                                                 |
-| 409       | `EMAIL_ALREADY_EXISTS`, `FILE_NOT_READY`, `FILE_BUSY`                                         |
+| 409       | `EMAIL_ALREADY_EXISTS`, `FILE_NOT_READY`, `FILE_BUSY`, `PROJECT_NOT_READY`                    |
 | 413 / 415 | `FILE_TOO_LARGE` / `UNSUPPORTED_FILE_TYPE`                                                    |
 | 422       | `DOCUMENT_EXTRACTION_FAILED`                                                                  |
 | 429       | `RATE_LIMIT_EXCEEDED`                                                                         |
@@ -2049,13 +2053,13 @@ flowchart TD
 | Qdrant      | `document_chunks`, dense cosine, UUID point IDs                             |
 | Ranking     | Native dense/BM25 RRF; identical paired filters on both branches and fusion |
 | Payload IDs | Lowercase ObjectId strings, keyword indexes                                 |
-| Scope       | Array of file IDs, owner + exact active file/revision pairs                 |
+| Scope       | Server-only File/Project selector; exact active pair arrays                 |
 | Top-K       | File 8; Project 12 (PLAN 02), global within scope                           |
-| Generation  | `gemini-3.8-flash`; File MEDIUM, future Project HIGH                        |
+| Generation  | `gemini-3.8-flash`; File MEDIUM, Project HIGH                               |
 | Provenance  | Request-local source markers, eight-field trusted citation DTO              |
 
 - [RAG SKILL](../.agents/skills/rag/SKILL.md) owns all detailed pipeline mechanics.
-- File Ask supplies `[fileId]`; future Project Ask supplies resolved eligible member IDs.
+- File Ask supplies `{ kind: "file", fileId }`; Project Ask supplies `{ kind: "project", projectId }`. Resolution returns immutable arrays, including exact membership; no public member/policy override.
 - Resolve and validate all canonical records before invoking embeddings, Qdrant or generation.
 - Reject empty/invalid scopes safely; no unrestricted query or global retrieval followed by filtering.
 - Pair each file with its actual active revision; validate returned membership again.
@@ -2067,7 +2071,7 @@ flowchart TD
 ### Native POST-SSE
 
 - A03 adds `POST /api/files/:fileId/ask`, the sixth file API and twelfth PLAN 01 endpoint. Body is question-only, trimmed/nonblank and at most 2000 Unicode code points; strict existing middleware applies.
-- `ragService.ask` prepares authorized evidence independently of Express. File service selects K=8/MEDIUM; controlled internal arrays can use global K=12/HIGH without project implementation.
+- `ragService.ask` prepares authorized evidence independently of Express. File/Project services select fixed K=8/MEDIUM and K=12/HIGH; incompatible internal policy is rejected. Both controllers use `utils/askTransport.ts`.
 - `GENERATION_MODEL` defaults to locked `gemini-3.8-flash`; `ASK_TIMEOUT_MS` defaults to 120000 and may only be reduced. Admission is 2/user and 6/process; Ask has an independent 60 attempts/user/15-minute budget.
 - The [RAG skill](../.agents/skills/rag/SKILL.md) owns complete-input sizing/margin, finite buffers, marker/sentinel/finish validation and canonical rechecks. Preserve Section 5 conventions and existing ingestion/upload semantics.
 - Native local HTTP with mocked store/provider boundaries is Stage 01 evidence; real datastore/model/privacy/billing and semantic acceptance remain Stage 02.

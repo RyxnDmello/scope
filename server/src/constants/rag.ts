@@ -2,6 +2,7 @@
 export const FILE_TOP_K = 8;
 export const MAX_TOP_K = 12;
 export const ASK_ATTEMPTS = 60;
+export const PROJECT_TOP_K = 12;
 export const USER_ASK_SLOTS = 2;
 export const GLOBAL_ASK_SLOTS = 6;
 export const MAX_CHUNK_BYTES = 64 * 1024;
@@ -16,6 +17,9 @@ export const ABSTENTION_SENTINEL = "[[INSUFFICIENT_EVIDENCE]]";
 
 export const ABSTENTION_TEXT =
   "I couldn't find sufficient information in this document to answer that question.";
+
+export const PROJECT_ABSTENTION_TEXT =
+  "I couldn't find sufficient information in the available project documents to answer that question.";
 
 /** Fixed instructions are kept separate from untrusted serialized evidence. */
 export const SYSTEM_INSTRUCTION = `You are a document-grounded question-answering assistant.

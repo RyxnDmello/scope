@@ -27,6 +27,7 @@ import resolveCitations from "./resolveCitations.ts";
  * @param context - Bounded data and trusted selected source map.
  * @param thinkingLevel - Explicit server policy, independent of file count.
  * @param operation - The total request deadline and cancellation signal.
+ * @param abstentionText - Server-selected friendly wording for this scope.
  * @yields Provisional visible text and one validated successful outcome.
  * @throws A safe error for malformed, blocked, truncated or incomplete generation.
  */
@@ -34,6 +35,7 @@ const generate = async function* (
   context: PreparedContext,
   thinkingLevel: "MEDIUM" | "HIGH",
   operation: Operation,
+  abstentionText = ABSTENTION_TEXT,
 ): AsyncGenerator<AskEvent> {
   operation.check();
 
@@ -200,7 +202,7 @@ const generate = async function* (
     if (outcome.status === "abstained") {
       yield {
         type: "delta",
-        text: ABSTENTION_TEXT,
+        text: abstentionText,
       };
     } else if (pending) {
       yield {
