@@ -1,0 +1,30 @@
+[
+  {
+    "name": "table_document.pdf",
+    "url": "https://raw.githubusercontent.com/kreuzberg-dev/kreuzberg-lts/ef71890b15ddc15219dc59a508d551e0b7bc2a74/test_documents/pdf/embedded_images_tables.pdf",
+    "sha256": "00cf5fc3c334076f982b88d4e8f8bf1ecdf8273ce2b1de9d79f462b1c0a54e65",
+    "sizeBytes": 109798,
+    "license": "Upstream Kreuzberg MIT fixture corpus; see LICENSE.kreuzberg"
+  },
+  {
+    "name": "table_curves.pdf",
+    "url": "https://raw.githubusercontent.com/kreuzberg-dev/kreuzberg-lts/ef71890b15ddc15219dc59a508d551e0b7bc2a74/test_documents/vendored/pdfplumber/pdfs/table-curves-example.pdf",
+    "sha256": "d68dce5cfaae86c5282b50603d60bc2601af23ecfd26245a9966382b5d3fdb70",
+    "sizeBytes": 153741,
+    "license": "Vendored pdfplumber MIT; see LICENSE.pdfplumber"
+  },
+  {
+    "name": "copy_protected.pdf",
+    "url": "https://raw.githubusercontent.com/kreuzberg-dev/kreuzberg-lts/v4.10.2/test_documents/pdf/copy_protected.pdf",
+    "sha256": "ece36293ad73801de2e9f0c1a047b90ae62717bf63900726328613fd304478ae",
+    "sizeBytes": 270117,
+    "license": "Upstream Kreuzberg MIT fixture corpus; see LICENSE.kreuzberg"
+  },
+  {
+    "name": "scanned.pdf",
+    "url": "https://raw.githubusercontent.com/kreuzberg-dev/kreuzberg-lts/v4.10.2/test_documents/pdf/scanned.pdf",
+    "sha256": "961c83957eb02dafc3ca79f96508fcd5c7f275c1512a29244973bf1053371e89",
+    "sizeBytes": 69966,
+    "license": "Upstream Kreuzberg MIT fixture corpus; see LICENSE.kreuzberg"
+  }
+]

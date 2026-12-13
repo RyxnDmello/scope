@@ -1,0 +1,12 @@
+**
+!src/
+!src/**
+**/.env*
+**/*.pdf
+**/*.txt
+!scripts/
+!package.json
+!tsconfig.json
+!package-lock.json
+!tsconfig.build.json
+!scripts/setupTokenizer.mjs

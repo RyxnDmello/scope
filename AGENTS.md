@@ -1,9 +1,23 @@
 # Scope — Repository Engineering Standards
 
+## Current Stage 03 Policy — 2026-12-13
+
+- Owner-approved supersession: optional Stage 02B is DEFERRED until the post-Stage-03B owner decision; it is not a prerequisite for Stage 03.
+- Stage 03A was limited to packaging/local checks; its Docker/live-operation prohibition was preserved. The owner subsequently explicitly approved Stage 03B and its bounded final-container runtime plan.
+- Stage 03B is FINISHED / IMPLEMENTED & VERIFIED for final Linux Node 24 images, packaged browser/live-provider workflows, restart persistence, regressions and ledgered cleanup. A04 and PLAN 01 mandatory acceptance passed; see [CONTEXT](prompts/PLAN_01/CONTEXT.md#2026-12-13--amendment-04-stage-03b-final-container-acceptance).
+- Use final `scope-server:latest` / `scope-client:latest` images and containers with existing Scope infrastructure, network and persistent volumes. No temporary acceptance deployment/containers, reset or unrelated-data removal.
+- Selected bootstrap: explicit host Node/npm readiness and additive setup through development loopback datastore ports, then the same single Compose file starts the final application services while retaining loopback-only datastore publications. Existing private configuration is preserved; a separate ignored packaged server environment is operator-prepared.
+- No Git mutations, Stage 02B or PLAN 02 work is authorized. Each substage ends at its mandatory STOP.
+- Final images/containers remain running; no temporary application deployment or acceptance containers were used. README removal is owner-approved; [MANUAL](prompts/PLAN_01/MANUAL.md#evaluator-startup--packaged-scope) is the current evaluator startup reference. Next authorized action: NONE — STOP.
+
 - Repository-wide engineering instructions for `scope/`.
 - Apply these instructions to all repository tasks.
 - Scoped instructions specialize the root contract; they do not weaken approved security or architectural decisions.
-- Current state: Initial planning complete for PLAN 01; implementation and verification remain pending.
+- Amendment 01 retains `IMPLEMENTED & VERIFIED` for its approved server-only boundary; client runtime checks were historically excluded at that stage. A04 subsequently verified the required client and packaged boundaries.
+- Amendment 02 is `IMPLEMENTED & VERIFIED` for the approved native server Stage 02 scope, including real ingestion, lifecycle, restart and cleanup. Accepted extraction limitations and activation semantics remain unchanged. See PLAN 01 CONTEXT.
+- Amendment 03 is `IMPLEMENTED & VERIFIED` for approved native server Stage 02. Approved native dense/BM25 fusion resolved the measured M03 miss; the unchanged full semantic dataset, isolation, SSE, restart and cleanup passed. Historical failures remain in PLAN 01 CONTEXT/MANUAL. A04's prerequisite is satisfied; its current stage disposition is recorded below.
+- Amendment 04 and PLAN 01 are `IMPLEMENTED & VERIFIED` for all mandatory acceptance after Stage 03B. Stages 01/02A native evidence remains retained; Stage 03 verified final packaging, real stores/provider/browser, controlled faults, persistence and cleanup. Optional Stage 02B remains DEFERRED pending the post-03B owner decision; PLAN 02 is not authorized.
+- Local runtime exception: User approved Node 26 when compatible; Stage 01 was checked on Node 26.9.0. Node 24 LTS remains the approved baseline; see PLAN 01 CONTEXT.
 
 ---
 
@@ -74,7 +88,7 @@ flowchart TD
 | Capability     | Intended Behavior                                                          |
 | -------------- | -------------------------------------------------------------------------- |
 | Authentication | Register, log in, restore session and log out                              |
-| Files          | Private PDF/TXT uploads, metadata, downloads and deletion                  |
+| Files          | Private PDF/TXT uploads, metadata, metadata and deletion                   |
 | File Ask       | Questions against one owned, ready document                                |
 | Projects       | Simple named collections of directly uploaded files (PLAN 02)              |
 | Project Ask    | Questions across eligible files in an owned project (PLAN 02)              |
@@ -118,21 +132,21 @@ flowchart TD
 
 ### PLAN Roadmap
 
-| PLAN      | Schedule | Destination                    | Status          |
-| --------- | -------- | ------------------------------ | --------------- |
-| `PLAN_01` | Day 01   | Authenticated Single-File RAG  | `NOT YET BUILT` |
-| `PLAN_02` | Day 02   | Project-Based RAG & Submission | `NOT YET BUILT` |
+| PLAN      | Schedule | Destination                    | Status                   |
+| --------- | -------- | ------------------------------ | ------------------------ |
+| `PLAN_01` | Day 01   | Authenticated Single-File RAG  | `IMPLEMENTED & VERIFIED` |
+| `PLAN_02` | Day 02   | Project-Based RAG & Submission | `NOT YET BUILT`          |
 
 ### Active PLAN
 
 - Specification: [PLAN_01.md](prompts/PLAN_01/PLAN_01.md).
-- Complete each cohesive AMENDMENT before proceeding to its dependent milestone.
+- Complete each cohesive AMENDMENT before its dependent milestone. Exception: separately reviewed successful A02 Stage 01 permits A03 Stage 01; combined Stage 02 remains separately approved.
 - Keep detailed execution evidence in the PLAN's CONTEXT and MANUAL.
 
 | AMENDMENT | Objective                               | Acceptance Boundary                                        |
 | --------- | --------------------------------------- | ---------------------------------------------------------- |
 | `01`      | Foundation & Authentication             | Local API, real MongoDB, sessions                          |
-| `02`      | Document Management & Ingestion         | Private storage, PDF/TXT, embeddings, Qdrant, lifecycle    |
+| `02`      | Document Management & Ingestion         | Index-only PDF/TXT, embeddings, Qdrant, lifecycle          |
 | `03`      | Shared RAG Pipeline & File Ask          | Authorized retrieval, grounding, citations, SSE            |
 | `04`      | Frontend, Containerization & Acceptance | Local browser, packaged application, integrated acceptance |
 
@@ -144,7 +158,7 @@ flowchart TD
   - Folders, nested projects, sharing and collaboration.
   - OAuth, OTP/email verification and password recovery.
   - OCR, persistent chat history and model conversation memory.
-  - Hybrid retrieval, reranking, Redis and distributed ingestion workers.
+  - Reranking, Redis and distributed ingestion workers.
 - Do not scaffold deferred features unless the current approved task requires a defined extension point.
 
 ---
@@ -153,24 +167,23 @@ flowchart TD
 
 ### Technology Stack
 
-| Layer               | Approved Selection                                                         |
-| ------------------- | -------------------------------------------------------------------------- |
-| Backend             | Node.js 24 LTS, Express 5, strict TypeScript                               |
-| Server Architecture | Lightning-inspired MVC + functional service layer                          |
-| Frontend            | Next.js App Router, React, strict TypeScript                               |
-| Styling             | Tailwind CSS, shadcn/ui, Lucide React                                      |
-| Client State        | TanStack Query for remote data; Zustand for authentication                 |
-| Forms & Validation  | React Hook Form, Zod                                                       |
-| Transport           | Native Fetch, REST JSON, multipart uploads, native POST-SSE                |
-| Canonical Database  | MongoDB Atlas Local 8.0, Mongoose                                          |
-| Vector Database     | Qdrant, `@qdrant/js-client-rest`                                           |
-| Original Storage    | Private filesystem directory / persistent volume                           |
-| Document Parsing    | `pdf-parse`, native Node.js UTF-8 TXT                                      |
-| Embeddings          | `gemini-embedding-001`, 768 dimensions                                     |
-| Generation          | Lightweight Gemini Flash via `@google/genai`; exact model ID OPEN          |
-| Authentication      | `jose`, `argon2`, opaque rotating refresh sessions                         |
-| Tooling             | npm, `tsx`, Prettier, Vitest, Supertest, React Testing Library, Playwright |
-| Deployment          | Docker Compose; local applications during development                      |
+| Layer               | Approved Selection                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| Backend             | Node.js 24 LTS, Express 5, strict TypeScript                                                  |
+| Server Architecture | Lightning-inspired MVC + functional service layer                                             |
+| Frontend            | Next.js App Router, React, strict TypeScript                                                  |
+| Styling             | Tailwind CSS, shadcn/ui, Lucide React                                                         |
+| Client State        | TanStack Query for remote data; Zustand for authentication                                    |
+| Forms & Validation  | React Hook Form, Zod                                                                          |
+| Transport           | Native Fetch, REST JSON, multipart uploads, native POST-SSE                                   |
+| Canonical Database  | MongoDB Atlas Local 8.0, Mongoose                                                             |
+| Vector Database     | Qdrant, `@qdrant/js-client-rest`                                                              |
+| Document Parsing    | `pdf-parse` 2.4.5, native UTF-8 TXT; `@langchain/textsplitters` 1.0.2; pinned `Xenova/gpt-4o` |
+| Embeddings          | `gemini-embedding-001`, 768 dimensions                                                        |
+| Generation          | Approved `gemini-3.8-flash` via `@google/genai`; File MEDIUM, future Project HIGH             |
+| Authentication      | `jose`, `argon2`, opaque rotating refresh sessions                                            |
+| Tooling             | npm, `tsx`, Prettier, Vitest, Supertest, React Testing Library, Playwright                    |
+| Deployment          | Docker Compose; local applications during development                                         |
 
 - Use approved dependencies when required by the active AMENDMENT.
 - Prefer native provider SDKs; no managed document-chat product or additional RAG framework.
@@ -188,7 +201,6 @@ flowchart TD
     API --> M["Auth / validation / controllers"]
     M --> S["Functional services"]
     S --> DB[("MongoDB — canonical state")]
-    S --> FS[("Private original storage")]
     S --> ING["Parse / chunk / embed"]
     ING --> Q[("Qdrant — derived index")]
     DB --> R["Authorized scope / retrieval"]
@@ -200,7 +212,7 @@ flowchart TD
     G -->|"Validated SSE"| API
     class C client;
     class API,M,S,ING,R,G service;
-    class DB,FS,Q storage;
+    class DB,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -210,14 +222,13 @@ flowchart TD
 
 ### Datastore & State Ownership
 
-| Component          | Authority                                                                   |
-| ------------------ | --------------------------------------------------------------------------- |
-| MongoDB            | Users, sessions, ownership, files, projects, lifecycle and active revisions |
-| Qdrant             | Derived document chunks, embeddings and source payloads                     |
-| Private Filesystem | Original document bytes, organized by server-generated identity             |
-| Express            | Authentication, authorization, business logic, RAG and public API contracts |
-| Next.js            | Presentation, client state and consumption of authorized API results        |
-| Gemini             | Embeddings and grounded answer generation only                              |
+| Component | Authority                                                                   |
+| --------- | --------------------------------------------------------------------------- |
+| MongoDB   | Users, sessions, ownership, files, projects, lifecycle and active revisions |
+| Qdrant    | Derived document chunks, embeddings and source payloads                     |
+| Express   | Authentication, authorization, business logic, RAG and public API contracts |
+| Next.js   | Presentation, client state and consumption of authorized API results        |
+| Gemini    | Embeddings and grounded answer generation only                              |
 
 - MongoDB is canonical; Qdrant is not a permission, membership or readiness database.
 - Mongoose references are not foreign-key constraints; enforce existence and ownership in services.
@@ -236,7 +247,7 @@ flowchart TD
     PM --> A
     A --> DB[("MongoDB owner / ready / revision checks")]
     DB --> S["Authorized file/revision pairs"]
-    S --> Q["Qdrant pre-ranking filter + dense retrieval"]
+    S --> Q["Qdrant filtered dense + BM25 / RRF"]
     Q --> V["Validate result membership"]
     V --> G["Grounded generation + trusted citations"]
     G --> O["Native SSE"]
@@ -252,6 +263,7 @@ flowchart TD
 - Authorize owner, readiness and exact file/revision pairs before vector ranking.
 - Reject invalid scope; never perform unrestricted retrieval for an empty scope.
 - Apply Top-K globally within the authorized scope, not per file.
+- Approved A03 supersession: one native Qdrant dense/BM25 fusion request, with exact owner/file/revision filters on both candidate branches and fusion. The RAG skill owns fixed index and ranking parameters; no additional embedding provider.
 - Resolve citations from server-owned provenance, not model-authored metadata.
 
 ---
@@ -260,14 +272,13 @@ flowchart TD
 
 ### Runtime Strategy
 
-| Component           | Development (A01–A03)         | Packaged Acceptance (A04) |
-| ------------------- | ----------------------------- | ------------------------- |
-| Next.js             | Local process, port 3000      | Application container     |
-| Express             | Local process, port 8080      | Application container     |
-| MongoDB Atlas Local | Docker, loopback port 27017   | Private Compose network   |
-| Qdrant              | Docker, loopback port 6333    | Private Compose network   |
-| Document Storage    | Private Git-ignored directory | Persistent Docker volume  |
-| Gemini              | Server-side HTTPS             | Server-side HTTPS         |
+| Component           | Development (A01–A03)       | Packaged Acceptance (A04) |
+| ------------------- | --------------------------- | ------------------------- |
+| Next.js             | Local process, port 3000    | Application container     |
+| Express             | Local process, port 8080    | Application container     |
+| MongoDB Atlas Local | Docker, loopback port 27017 | Private Compose network   |
+| Qdrant              | Docker, loopback port 6333  | Private Compose network   |
+| Gemini              | Server-side HTTPS           | Server-side HTTPS         |
 
 ### Development Topology
 
@@ -276,9 +287,8 @@ flowchart TD
 flowchart LR
     subgraph LOCAL["Native Local Processes"]
         C["Next.js :3000"] --> E["Express :8080"]
-        E --> S[("Private Filesystem")]
     end
-    subgraph INFRA["Infrastructure-Only Docker Compose"]
+    subgraph INFRA["Infrastructure Services From One Compose File"]
         M[("MongoDB Atlas Local :27017")]
         Q[("Qdrant :6333")]
     end
@@ -287,7 +297,7 @@ flowchart LR
     E --> AI["Gemini HTTPS"]
     class C client;
     class E service;
-    class S,M,Q storage;
+    class M,Q storage;
     class AI caution;
     classDef client fill:#2b3046,stroke:#89b4fa,stroke-width:1px,color:#cdd6f4;
     classDef service fill:#2c3642,stroke:#94e2d5,stroke-width:1px,color:#cdd6f4;
@@ -297,14 +307,15 @@ flowchart LR
 
 ### Environment Contracts
 
-- `compose.yml` starts only MongoDB Atlas Local and Qdrant during development.
-- Introduce `compose.prod.yml` and application Dockerfiles in A04.
+- One `compose.yml` defines all four services. Native development starts only MongoDB/Qdrant with `docker compose up -d mongodb qdrant`; full packaged startup is `docker compose up --build`.
+- Do not introduce separate production/override Compose files. Keep existing Scope resources and loopback-only datastore publications in the single file.
+- Application host ports are optional SCOPE_SERVER_PORT/SCOPE_CLIENT_PORT values (8080/3000 defaults); keep public API build URL and exact browser Origin consistent with selected host ports.
 - Use separate Scope data/volumes; never reuse Lightning or other project data.
 - Preserve Atlas Local data, search and config volumes; verify replica-set readiness.
-- Configure addresses, origins, secrets and storage paths through validated environment variables.
+- Configure addresses, origins and secrets through validated environment variables.
 - Keep business logic identical in local and packaged execution.
 - Use a browser-reachable API URL; do not expose internal Docker DNS to browser code.
-- Isolate packaged acceptance from development data; validate production port exposure and storage persistence.
+- Isolate packaged acceptance from development data; validate production port exposure and datastore persistence.
 - Atlas Local is suitable for reproducible local assessment startup; it is not a high-availability production deployment.
 
 ---
@@ -320,7 +331,6 @@ scope/
 ├── package.json
 ├── .gitignore
 ├── compose.yml
-├── compose.prod.yml                 # A04
 ├── .agents/
 │   └── skills/rag/SKILL.md
 ├── server/
@@ -367,7 +377,7 @@ scope/
 | `server/src/`                    | MVC, models, functional services and integrations     |
 | `client/src/`                    | Routes, components, hooks, state and API consumption  |
 | `server/tests/`, `client/tests/` | Relevant automated verification                       |
-| `compose*.yml`                   | Infrastructure and application runtime configuration  |
+| `compose.yml`                    | Infrastructure and application runtime configuration  |
 
 ---
 
@@ -440,15 +450,27 @@ flowchart TD
 
 ### General Code Conventions
 
-- Follow strict TypeScript and the installed framework's supported conventions.
-- Prefer small functional modules, explicit types and descriptive names.
-- Use existing naming, import and formatting patterns in the affected subsystem.
-- Keep functions focused; avoid abstraction layers without current requirements.
-- Add comments or JSDoc for non-obvious contracts, not self-evident code.
-- Handle failures explicitly; do not silently discard errors or data.
-- Keep test fixtures deterministic where practical; verify real integrations separately.
+- Use the applicable scoped AGENTS.md as the authoritative reference for
+  subsystem-specific coding conventions.
+  - Follow its explicit formatting, organization and documentation examples.
+  - Do not inspect external repositories solely for cosmetic coding guidance.
+  - Approved technical contracts remain authoritative over illustrative examples.
 
 ---
+
+### Environment File Conventions
+
+- All .env.example files contain section banners, intentional blank-line groups and empty VARIABLE= assignments only; do not put defaults, placeholders or credentials in them.
+- Preserve established section labels and variable order. New groups use the same centered uppercase bracketed banners and equal-sign borders; new single-purpose files receive an appropriate section label.
+- Corresponding private .env files mirror template structure when present. Preserve existing values exactly; never regenerate credentials as a formatting operation, and never print or stage private values.
+- Keep fresh-install defaults and generated secrets in the explicit setup helper. It must refuse existing destinations and leave provider-key provisioning explicit; runtime validation remains authoritative.
+
+### Dockerfile Cosmetic Conventions
+
+- Apply these conventions to all current and future Dockerfiles; preserve approved instructions, build stages and behavior during cosmetic edits.
+- Use three-line sectional banners with equal-sign borders and centered uppercase bracketed labels, following the owner-supplied style. Use labels appropriate to each stage, such as DOCKERFILE, INSTALL, BUILD, TOKENIZER, ENVIRONMENT and SERVE.
+- Keep the Docker syntax directive first when present. Leave one blank line before/after banners and between logical instruction groups; group related COPY instructions together.
+- Put each ENV assignment on its own line. Retain readable multiline continuation indentation for long shell commands; do not change commands merely to decorate them.
 
 ## 7. Cross-Boundary Technical Contracts
 
@@ -500,10 +522,10 @@ flowchart TD
 - Use bounded synchronous ingestion; no detached background jobs.
 - Mark ready only after successful indexing of the expected revision.
 - Metadata updates preserve identity, revision and embeddings.
-- Delete all owned revisions and original bytes before final canonical removal.
+- Delete all owned revisions before final canonical removal.
 - Keep failed cleanup unavailable and retryable; reconcile interrupted ingestion.
 - PLAN 02 replacement stages a new revision before switching the active revision.
-- MongoDB transactions do not make Qdrant, storage or provider calls atomic.
+- MongoDB transactions do not make Qdrant or provider calls atomic.
 
 ### RAG Baseline
 
@@ -515,7 +537,7 @@ flowchart TD
 | Vector Collection | `document_chunks`, dense cosine                                      |
 | Retrieval         | Owner + exact authorized file/revision pairs                         |
 | Top-K             | File 8; Project 12 (PLAN 02), global within scope                    |
-| Generation        | Lightweight Gemini Flash; exact model ID OPEN                        |
+| Generation        | `gemini-3.8-flash`; File MEDIUM, future Project HIGH                 |
 | Citations         | Eight-field server-owned DTO, request-local source identifiers       |
 | Streaming         | Native authenticated POST-SSE; `delta`, `citations`, `done`, `error` |
 | Conversation      | Independent questions; no model memory or tools                      |
@@ -523,6 +545,7 @@ flowchart TD
 - [RAG SKILL.md](.agents/skills/rag/SKILL.md) owns detailed pipeline mechanics and provenance.
 - Preserve page and table relationships; TXT page fields are null.
 - Treat numerical settings as initial baselines, not measured optima.
+- Grounded partial answers cite supported parts and identify gaps in supplied evidence; abstain when no requested information is supported. Partial answers do not satisfy evaluation questions requiring all supporting passages.
 - Changing the embedding space requires an approved reindexing approach.
 - Verify provider model availability, task/dimension support, privacy and billing before applicable live calls.
 
@@ -532,16 +555,16 @@ flowchart TD
 
 ### Security Requirements
 
-| Boundary     | Required Protection                                                           |
-| ------------ | ----------------------------------------------------------------------------- |
-| Secrets      | Server-only configuration; never commit or log credentials                    |
-| HTTP         | Authentication, explicit origin policy, input validation, bounded requests    |
-| MongoDB      | Explicit owner predicates, index integrity, safe projections and updates      |
-| File Storage | Private paths derived from server-owned identifiers; bounded uploads          |
-| Qdrant       | Authorized pre-ranking filters and result-membership validation               |
-| AI Provider  | Bounded authorized evidence; no tools, credentials or unrestricted access     |
-| Browser      | Memory-only tokens/private state; session-aware cache and stream cleanup      |
-| Evidence     | Synthetic/public or approved fixtures; no private contents in logs or reports |
+| Boundary      | Required Protection                                                           |
+| ------------- | ----------------------------------------------------------------------------- |
+| Secrets       | Server-only configuration; never commit or log credentials                    |
+| HTTP          | Authentication, explicit origin policy, input validation, bounded requests    |
+| MongoDB       | Explicit owner predicates, index integrity, safe projections and updates      |
+| Upload Memory | Bounded authenticated multipart; no original-file persistence                 |
+| Qdrant        | Authorized pre-ranking filters and result-membership validation               |
+| AI Provider   | Bounded authorized evidence; no tools, credentials or unrestricted access     |
+| Browser       | Memory-only tokens/private state; session-aware cache and stream cleanup      |
+| Evidence      | Synthetic/public or approved fixtures; no private contents in logs or reports |
 
 ### Authorization Sequence
 
@@ -598,9 +621,9 @@ flowchart TD
 | Identifier Strategy       | `LOCKED` | Canonical ObjectIds; Qdrant point UUIDs                    |
 | Backend / Frontend        | `LOCKED` | Express + TypeScript / Next.js + Tailwind CSS              |
 | Retrieval Scope / Top-K   | `LOCKED` | File ID arrays; 8 / 12                                     |
-| RAG Model Family          | `LOCKED` | Native Gemini; dense Qdrant retrieval                      |
+| RAG Model Family          | `LOCKED` | Native Gemini; Qdrant dense/BM25 fusion                    |
 | Initial Numeric Baseline  | `LOCKED` | 768 dimensions, 512/64 token targets; evaluation required  |
-| Exact Generation Model ID | `OPEN`   | Lightweight Gemini Flash, confirm before A03               |
+| Exact Generation Model ID | `LOCKED` | `gemini-3.8-flash`; native live acceptance passed          |
 | Development / Packaging   | `LOCKED` | Native applications + Docker infrastructure; A04 packaging |
 
 ### Execution Authority
@@ -619,7 +642,7 @@ flowchart TD
 
 - Material changes to frameworks, dependencies, provider, data model or API contracts.
 - Changes to auth/session architecture, retrieval scope, embeddings, chunking, similarity or Top-K.
-- Additional formats, hybrid search, reranking, workers, queues or cache infrastructure.
+- Additional formats, alternative retrieval policies, reranking, workers, queues or cache infrastructure.
 - Features belonging to a later PLAN or deferred scope.
 - Side-effectful verification outside the approved stage, provider budget or target environment.
 
@@ -686,10 +709,11 @@ flowchart TD
 | Stage 02 | Separately approved real infrastructure, native HTTP, provider and browser checks as required | Record outcomes and assess acceptance |
 
 - A01–A03: Local applications with actual Docker-hosted MongoDB/Qdrant are authoritative for scoped integration acceptance.
-- A04: Verify the packaged server/client and integrated production-browser workflow.
+- A04 exception: Stage 01 foundation/deterministic checks → STOP; separately approved Stage 02 functional MVP/native browser → STOP; optional 02B by owner decision; Stage 03A packaging/local checks → STOP; separately approved Stage 03B Docker/final-container acceptance → STOP. See the [approved amendment](prompts/PLAN_01/AMENDMENTS/04_FRONTEND_CONTAINERIZATION_AND_ACCEPTANCE.md).
+- A04 Stage 03 uses the final application containers and approved existing Scope services with ledgered fixtures/preservation checks; no redundant temporary deployment or automatic teardown.
 - No per-AMENDMENT application image rebuilds during A01–A03.
 - Approval for a stage authorizes its specified checks; do not seek repeat approval for routine steps already covered.
-- Use isolated fixtures, storage and volumes for live checks; preserve development/user data.
+- A04 Stage 03B reuses existing Scope volumes with ledgered synthetic fixtures; preserve development/user data. Other live stages follow their approved isolation boundaries.
 - Docker changes, live database mutations, paid provider calls and destructive cleanup require applicable approval.
 
 ### Evidence Rules
@@ -763,10 +787,10 @@ flowchart TD
 | Purpose               | Command / Location                                                   |
 | --------------------- | -------------------------------------------------------------------- |
 | Install Dependencies  | `npm ci` from each application after lockfiles exist                 |
-| Start Infrastructure  | `docker compose up -d` from root (approved execution)                |
+| Start Infrastructure  | `docker compose up -d mongodb qdrant` from root (approved execution) |
 | Local Server          | `npm run dev` in `server/`                                           |
 | Local Client          | `npm run dev` in `client/`                                           |
-| Packaged Startup      | `docker compose -f compose.yml -f compose.prod.yml up --build` (A04) |
+| Packaged Startup      | `docker compose up --build` (A04)                                    |
 | Static / Test / Build | Actual package scripts and scoped instructions                       |
 | Reproduction          | Current PLAN's MANUAL once available                                 |
 

@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "rewriteRelativeImportExtensions": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedParameters": true,
+    "esModuleInterop": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "strict": true,
+    "moduleResolution": "NodeNext",
+    "module": "NodeNext",
+    "target": "ES2023",
+    "types": ["node"],
+    "paths": {
+      "@controllers/*": ["./src/controllers/*.ts"],
+      "@middlewares/*": ["./src/middlewares/*.ts"],
+      "@validators/*": ["./src/validators/*.ts"],
+      "@constants/*": ["./src/constants/*.ts"],
+      "@services/*": ["./src/services/*.ts"],
+      "@routes/*": ["./src/routes/*.ts"],
+      "@models/*": ["./src/models/*.ts"],
+      "@errors/*": ["./src/errors/*.ts"],
+      "@config/*": ["./src/config/*.ts"],
+      "@utils/*": ["./src/utils/*.ts"],
+      "@type/*": ["./src/types/*.ts"],
+      "@/*": ["./src/*.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "vitest.config.ts",
+    "scripts/**/*.ts"
+  ]
+}
