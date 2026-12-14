@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useForm, useController } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import DocumentSelection from "./DocumentSelection";
 import { RefreshCw } from "lucide-react";
 
 import useReplaceFile from "@hooks/files/useReplaceFile";
@@ -8,28 +11,48 @@ import useFileAvailability from "@hooks/files/useFileAvailability";
 
 import {
   Dialog,
-  DialogTitle,
+  DialogHeading,
+  DialogFooter,
   DialogContent,
   DialogTrigger,
-  DialogDescription,
 } from "@components/ui/dialog";
 
-import { replaceSchema } from "@services/file/replace";
+import { replacementFormSchema } from "@validators/file.validator";
 
 import type { FileDto } from "@validators/file.validator";
 
 interface ReplaceDialogProps {
   file: FileDto;
+  labeled?: boolean;
 }
 
-export default function ReplaceDialog({ file }: ReplaceDialogProps) {
+export default function ReplaceDialog({
+  file,
+  labeled = false,
+}: ReplaceDialogProps) {
   const [open, setOpen] = useState(false);
 
-  const [selected, setSelected] = useState<File>();
-
-  const [validation, setValidation] = useState("");
-
-  const [confirmed, setConfirmed] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(replacementFormSchema),
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
+    defaultValues: { confirmed: false },
+  });
+  const { field: selection } = useController({
+    control: form.control,
+    name: "file",
+  });
+  const selected =
+    typeof File !== "undefined" && selection.value instanceof File
+      ? selection.value
+      : undefined;
+  const selectFile = (file: File | undefined, error?: string) => {
+    if (error) {
+      form.setValue("file", undefined, { shouldDirty: true });
+      form.setError("file", { type: "selection", message: error });
+    } else selection.onChange(file);
+  };
 
   const { pending, unavailable } = useFileAvailability(file.id);
 
@@ -37,21 +60,9 @@ export default function ReplaceDialog({ file }: ReplaceDialogProps) {
 
   const eligible = file.status === "ready" || file.status === "failed";
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const parsed = replaceSchema.safeParse({ file: selected });
-
-    if (!parsed.success || !confirmed) {
-      setValidation("Choose one PDF or TXT and confirm permanent removal.");
-
-      return;
-    }
-
-    setValidation("");
-
-    void mutation.mutateAsync(parsed.data.file).catch(() => {});
-  };
+  const submit = form.handleSubmit(async (input) => {
+    await mutation.mutateAsync(input.file).catch(() => {});
+  });
 
   return (
     <Dialog
@@ -61,9 +72,7 @@ export default function ReplaceDialog({ file }: ReplaceDialogProps) {
           setOpen(next);
 
           if (next) {
-            setSelected(undefined);
-            setConfirmed(false);
-            setValidation("");
+            form.reset({ file: undefined, confirmed: false });
             mutation.reset();
           }
         }
@@ -71,88 +80,97 @@ export default function ReplaceDialog({ file }: ReplaceDialogProps) {
     >
       <DialogTrigger asChild>
         <button
-          className="icon-button"
+          className={labeled ? "button-secondary" : "icon-button"}
           aria-label={"Replace " + file.name}
           disabled={!eligible || unavailable}
         >
           <RefreshCw aria-hidden="true" className="size-4" />
+          {labeled && "Replace"}
         </button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogTitle>Replace document content</DialogTitle>
-
-        <DialogDescription>
-          Old content is permanently removed before the new document is
-          processed. A failed replacement may leave this document unavailable.
-          Name, description and project membership stay the same.
-        </DialogDescription>
-
-        <form onSubmit={submit} className="space-y-5">
-          <fieldset disabled={pending || mutation.isPending}>
-            <label htmlFor="replacement-file">New PDF or TXT</label>
-
-            <input
+      <DialogContent
+        theme="replace"
+        size="document"
+        busy={pending || mutation.isPending}
+      >
+        <DialogHeading
+          icon={RefreshCw}
+          description="Old content is permanently removed before the new document is processed. A failed replacement may leave this document unavailable. Name, description and project membership stay the same."
+        >
+          Replace document content
+        </DialogHeading>
+        <form onSubmit={submit} className="dialog-form" noValidate>
+          <p className="dialog-warning">
+            Replace the content of <strong>{file.name}</strong>. The existing
+            content cannot be recovered.
+          </p>
+          <fieldset
+            disabled={pending || mutation.isPending}
+            className="dialog-fields"
+          >
+            <DocumentSelection
               id="replacement-file"
-              type="file"
-              accept=".pdf,.txt,application/pdf,text/plain"
-              onChange={(event) => setSelected(event.target.files?.[0])}
+              label="New PDF or TXT"
+              selected={selected}
+              onSelect={selectFile}
+              selectionRef={selection.ref}
+              error={form.formState.errors.file?.message}
+              disabled={pending || mutation.isPending}
             />
-
-            <p className="mt-2 text-xs text-muted-foreground">
-              One PDF or UTF-8 TXT, up to 20 MiB. Originals are not retained.
-              Content is processed externally.
-            </p>
-
-            <label className="mt-5 flex items-start gap-3">
-              <input
-                className="w-auto"
-                type="checkbox"
-                checked={confirmed}
-                onChange={(event) => setConfirmed(event.target.checked)}
-              />
-              I understand that the old content cannot be recovered.
-            </label>
+            <div
+              className="dialog-confirmation"
+              data-invalid={!!form.formState.errors.confirmed || undefined}
+            >
+              <div>
+                <input
+                  id="replacement-confirm"
+                  type="checkbox"
+                  {...form.register("confirmed")}
+                  aria-invalid={!!form.formState.errors.confirmed}
+                  aria-describedby="replacement-confirm-error"
+                />
+                <label htmlFor="replacement-confirm">
+                  I understand that the old content cannot be recovered.
+                </label>
+              </div>
+              <p id="replacement-confirm-error" className="dialog-field-error">
+                {form.formState.errors.confirmed?.message}
+              </p>
+            </div>
           </fieldset>
-
-          {validation && (
-            <p role="alert" className="field-error">
-              {validation}
-            </p>
-          )}
-
           {mutation.error && (
-            <p role="alert" className="field-error">
+            <p role="alert" className="dialog-operation-error">
               {mutation.error.message} Refresh metadata to inspect the current
               state before manually trying again. Old content may be gone.
             </p>
           )}
-
           {(pending || mutation.isPending) && (
-            <p role="status">
+            <p role="status" className="dialog-pending">
               Replacing content… Navigation does not undo a received request.
             </p>
           )}
-
-          <div className="flex flex-wrap justify-end gap-3">
+          <DialogFooter>
             <button
               type="button"
-              className="button-secondary"
+              className="dialog-cancel"
               disabled={pending || mutation.isPending}
               onClick={() => setOpen(false)}
             >
               Cancel
             </button>
-
             <button
-              className="button-danger"
+              className="dialog-primary"
               disabled={
                 pending || mutation.isPending || !eligible || unavailable
               }
             >
-              Replace permanently
+              <RefreshCw aria-hidden="true" />
+              {pending || mutation.isPending
+                ? "Replacing document…"
+                : "Replace permanently"}
             </button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

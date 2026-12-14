@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Files, LogOut } from "lucide-react";
+import Image from "next/image";
+import { LogOut } from "lucide-react";
 
 import useAuth from "@hooks/auth/useAuth";
 
@@ -21,42 +22,50 @@ export default function SiteHeader() {
         Skip to content
       </a>
 
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-lg font-semibold tracking-tight"
-          >
-            <Files aria-hidden="true" className="size-5" />
-            Scope
+      <header
+        className={status === "authenticated" ? "site-shell" : "site-brand"}
+      >
+        <div className="shell-brand">
+          <Link href="/" className="brand-link w-8">
+            <Image
+              src="/logo/logo.png"
+              alt="Scope"
+              width={48}
+              height={48}
+              className="scope-logo"
+              priority
+              unoptimized
+            />
           </Link>
-
-          {status === "authenticated" && (
-            <div className="flex min-w-0 items-center gap-4">
-              <span className="max-w-40 truncate text-sm text-muted-foreground">
-                {user?.name}
-              </span>
-
-              <button
-                className="button-secondary"
-                onClick={handleLogout}
-                disabled={isPending}
-              >
-                <LogOut aria-hidden="true" className="size-4" />
-                Log out
-              </button>
-            </div>
-          )}
         </div>
+
+        {status === "authenticated" && <WorkspaceNavigation />}
+
+        {status === "authenticated" && (
+          <div className="shell-account">
+            <span className="account-avatar" aria-hidden="true">
+              {Array.from(user?.name.trim() ?? "")[0]?.toLocaleUpperCase()}
+            </span>
+            <div className="account-identity">
+              <span title={user?.name}>{user?.name}</span>
+              <span title={user?.email}>{user?.email}</span>
+            </div>
+
+            <button
+              className="icon-button"
+              aria-label="Log out"
+              title="Log out"
+              onClick={handleLogout}
+              disabled={isPending}
+            >
+              <LogOut aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        )}
       </header>
 
-      {status === "authenticated" && <WorkspaceNavigation />}
-
       {error && (
-        <p
-          role="alert"
-          className="mx-auto max-w-6xl px-5 py-3 text-sm text-red-300"
-        >
+        <p role="alert" className="logout-error">
           Local session cleared. Server logout could not be confirmed:{" "}
           {error.message}
         </p>

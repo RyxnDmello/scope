@@ -44,12 +44,15 @@ describe("A04 complete functional MVP components", () => {
     render(<ProjectForm />, { wrapper: createWrapper(client) });
     fireEvent.click(screen.getByRole("button", { name: "New project" }));
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
-    await screen.findByRole("alert");
+    await screen.findByText("Enter a name for your project.");
+    expect(
+      screen.getByLabelText("Project name").getAttribute("aria-invalid"),
+    ).toBe("true");
     expect(fetcher).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("Project name"), {
       target: { value: " Policies " },
     });
-    fireEvent.change(screen.getByLabelText("Description"), {
+    fireEvent.change(screen.getByLabelText("Description (optional)"), {
       target: { value: "Collection" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
@@ -64,14 +67,14 @@ describe("A04 complete functional MVP components", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Edit " + project.name }),
     );
-    fireEvent.change(screen.getByLabelText("Description"), {
+    fireEvent.change(screen.getByLabelText("Description (optional)"), {
       target: { value: "Updated" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save project" }));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(fetcher.mock.calls[1][1]?.method).toBe("PATCH");
   });
-  it("keeps project and standalone pagination independent", async () => {
+  it("progressively loads projects independently of standalone pagination", async () => {
     const { client, fetcher } = setupClient(async (url) => {
       const target = new URL(String(url));
       const offset = Number(target.searchParams.get("offset"));
@@ -86,13 +89,9 @@ describe("A04 complete functional MVP components", () => {
       </>,
       { wrapper: createWrapper(client) },
     );
-    await screen.findByRole("navigation", { name: "Project pages" });
+    await screen.findByRole("list", { name: "Projects" });
     await screen.findByRole("navigation", { name: "Document pages" });
-    fireEvent.click(
-      within(
-        screen.getByRole("navigation", { name: "Project pages" }),
-      ).getByRole("button", { name: "Next" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Load more projects" }));
     await waitFor(() =>
       expect(
         fetcher.mock.calls.some(([url]) =>
@@ -132,7 +131,7 @@ describe("A04 complete functional MVP components", () => {
     expect(await screen.findByRole("link", { name: file.name })).toBeTruthy();
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      expect.stringContaining("Refresh projects"),
+      expect.stringContaining("Projects will retry automatically"),
     );
   });
   it("shows all 20 members and all-state capacity, prevents upload/nonempty delete, and provides member Ask navigation", async () => {
@@ -149,10 +148,13 @@ describe("A04 complete functional MVP components", () => {
     render(<ProjectDetails projectId={project.id} />, {
       wrapper: createWrapper(client),
     });
-    const list = await screen.findByRole("list", { name: "Project documents" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(20);
+    const list = await screen.findByRole("table", {
+      name: "Project documents",
+    });
+    expect(within(list).getAllByRole("row").slice(1)).toHaveLength(20);
+    expect(screen.getByText("20 / 20 files")).toBeTruthy();
     expect(
-      screen.getByText("20 / 20 documents · all lifecycle states count"),
+      screen.getByText("All lifecycle states count toward capacity"),
     ).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Upload" }).hasAttribute("disabled"),
@@ -163,7 +165,7 @@ describe("A04 complete functional MVP components", () => {
         .hasAttribute("disabled"),
     ).toBe(true);
     expect(
-      screen.getByRole("link", { name: "Ask project" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Ask Project" }).getAttribute("href"),
     ).toBe("/projects/" + project.id + "/ask");
     expect(
       within(list)
@@ -238,7 +240,12 @@ describe("A04 complete functional MVP components", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Replace permanently" }),
     );
-    await screen.findByRole("alert");
+    await screen.findByText(
+      "Select a new document to replace the existing content.",
+    );
+    expect(screen.getByRole("checkbox").getAttribute("aria-invalid")).toBe(
+      "true",
+    );
     expect(fetcher).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("New PDF or TXT"), {
       target: { files: [new File(["new"], "new.txt")] },
@@ -249,7 +256,7 @@ describe("A04 complete functional MVP components", () => {
     );
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
     fireEvent.click(
-      screen.getByRole("button", { name: "Replace permanently" }),
+      screen.getByRole("button", { name: "Replacing document…" }),
     );
     expect(fetcher).toHaveBeenCalledTimes(1);
     await act(async () => pending.resolve(failure("FILE_CLEANUP_FAILED", 503)));

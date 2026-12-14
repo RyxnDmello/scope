@@ -3,15 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import {
+  ArrowLeft,
+  Folder,
+  FolderClosed,
+  MessageCircle,
+  RefreshCw,
+} from "lucide-react";
 
 import useProject from "@hooks/projects/useProject";
 
 import AskPanel from "@components/Ask/AskPanel";
+import WorkspaceEmptyState from "@components/Layout/WorkspaceEmptyState";
 import UploadDialog from "@components/File/UploadDialog";
-import FileActions from "@components/File/FileActions";
-import FileStatus from "@components/File/FileStatus";
+import FileExplorer from "@components/File/FileExplorer";
 
-import { formatFileSize } from "@utils/file";
+import { formatFileSize, formatFileDate } from "@utils/file";
 
 import { ProjectForm, DeleteProject } from "./ProjectActions";
 
@@ -78,130 +85,142 @@ export default function ProjectDetails({
   const page = members.data;
 
   return (
-    <>
-      <Link
-        href={ask ? "/projects/" + id : "/"}
-        className="mb-6 inline-block text-sm text-muted-foreground hover:underline"
-      >
-        {ask ? "Back to project" : "Back to workspace"}
+    <div
+      className={
+        ask
+          ? "detail-page ask-page project-ask-page"
+          : "detail-page project-detail-page"
+      }
+    >
+      <Link href={ask ? "/projects/" + id : "/"} className="back-link">
+        <ArrowLeft aria-hidden="true" />
+        {ask ? "Back to project" : "Back to Workspace"}
       </Link>
-
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="wrap-break-word text-2xl font-semibold"
+      <header className="detail-header project-detail-header">
+        <div className="project-identity">
+          <span
+            className={
+              page.total > 0
+                ? "project-heading-icon project-icon-filled"
+                : "project-heading-icon"
+            }
           >
-            {project.name}
-          </h1>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            {page.total} / 20 documents · all lifecycle states count
-          </p>
+            {page.total > 0 ? (
+              <FolderClosed aria-hidden="true" />
+            ) : (
+              <Folder aria-hidden="true" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <h1 ref={heading} tabIndex={-1}>
+              {project.name}
+            </h1>
+            <p className="detail-description">
+              {ask ? "Ask across project documents" : project.description}
+            </p>
+            <div className="project-metadata">
+              <span
+                className="metadata-chip project-capacity"
+                title="Total files; all lifecycle states count"
+              >
+                {page.total} / 20 files
+              </span>
+              <span
+                className="metadata-chip project-size"
+                title="Total document size"
+              >
+                {formatFileSize(
+                  page.files.reduce((total, file) => total + file.sizeBytes, 0),
+                )}
+              </span>
+              <span
+                className="metadata-chip project-date"
+                title="Project updated"
+              >
+                <time dateTime={project.updatedAt}>
+                  {formatFileDate(project.updatedAt)}
+                </time>
+              </span>
+            </div>
+          </div>
         </div>
-
-        <div className="flex flex-wrap gap-2">
+        <div className="detail-actions">
           {!ask && (
             <>
+              <UploadDialog
+                projectId={id}
+                disabled={page.total >= 20}
+                triggerVariant="icon"
+              />
+              <Link
+                href={"/projects/" + id + "/ask"}
+                className="project-ask-action"
+                aria-label="Ask Project"
+                title="Ask project documents"
+              >
+                <MessageCircle aria-hidden="true" />
+              </Link>
               <ProjectForm project={project} />
-
               <DeleteProject
                 project={project}
                 total={page.total}
                 onDeleted={() => router.replace("/")}
               />
-
-              <UploadDialog projectId={id} disabled={page.total >= 20} />
             </>
           )}
-
           <button
-            className="button-secondary"
+            className="metadata-refresh"
             onClick={refresh}
             disabled={detail.isFetching || members.isFetching}
+            aria-label="Refresh metadata"
+            title="Refresh metadata"
           >
-            Refresh metadata
+            <RefreshCw aria-hidden="true" />
           </button>
         </div>
-      </div>
-
-      {project.description && (
-        <p className="mt-4 whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">
-          {project.description}
-        </p>
-      )}
-
+      </header>
       {ask ? (
         <AskPanel
           project={{ kind: "project", projectId: id, files: page.files }}
         />
       ) : (
         <>
-          <div className="my-6 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="font-medium">All documents</h2>
-
-            <Link href={"/projects/" + id + "/ask"} className="button">
-              Ask project
-            </Link>
+          <div className="section-heading project-files-heading">
+            <h2>Project Files</h2>
+            <span className="text-sm text-muted-foreground">
+              All lifecycle states count toward capacity
+            </span>
           </div>
-
           {page.total >= 20 && (
-            <p role="status" className="mb-4 text-sm text-muted-foreground">
+            <p role="status" className="capacity-notice">
               Project capacity reached. Delete a member before uploading
               another.
             </p>
           )}
-
           {page.total > 0 && (
-            <p className="mb-4 text-xs text-muted-foreground">
+            <p className="deletion-notice">
               Delete every member before deleting this project, including failed
               or deleting records.
             </p>
           )}
-
           {!page.total && (
-            <p className="page-message rounded-lg border border-dashed border-border">
-              No documents yet. Upload directly into this project.
-            </p>
+            <WorkspaceEmptyState
+              icon={Folder}
+              title="No documents yet"
+              description="Upload a PDF or TXT directly into this project to start asking questions."
+            />
           )}
-
-          <ul
-            aria-label="Project documents"
-            className="divide-y divide-border rounded-lg border border-border"
-          >
-            {page.files.map((file) => (
-              <li
-                key={file.id}
-                className="flex flex-wrap items-center gap-3 p-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={"/files/" + file.id}
-                    className="block truncate font-medium hover:underline"
-                  >
-                    {file.name}
-                  </Link>
-
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <span>
-                      {file.mimeType === "application/pdf" ? "PDF" : "TXT"} ·{" "}
-                      {formatFileSize(file.sizeBytes)}
-                    </span>
-
-                    <FileStatus status={file.status} />
-                  </div>
-                </div>
-
-                <FileActions
-                  file={file}
-                  onDeleted={() => heading.current?.focus()}
-                />
-              </li>
-            ))}
-          </ul>
+          {page.total > 0 && (
+            <FileExplorer
+              files={page.files}
+              label="Project documents"
+              modifiedDateFormat="long"
+              solidIcons
+              onDeleted={() => heading.current?.focus()}
+            />
+          )}
         </>
       )}
-    </>
+    </div>
   );
 }

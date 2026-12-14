@@ -620,3 +620,275 @@ node node_modules/@playwright/test/cli.js test projectMvp.spec.ts --grep 'cleanu
 - Historical runtime fingerprint path labels lost their first character due trailing-root slicing. Full byte fingerprints were still captured/checked. Corrected coordinator uses path.relative; for retained main/supplement ledgers only, canonicalize lient→client and erver→server before filename filtering, require a nonempty set and compare all203 source/font hashes. Original ledgers and erroneous initial final summary remain preserved; corrected final-summary/inventory are authoritative. No paid replay.
 - Exact branch/HEAD remain plan-02 /27fb83619f7bc09df87b84d28fc25b2fb251e7dc. Native Windows/Node26 does not establish final Linux/Node24 packaging; hidden recovery, concurrent snapshots and irretractable prior disclosures retain their documented limits.
 - Checkpoint05 REACHED. Next authorized action NONE — STOP for owner review, separate commit permission and explicit A05 approval. Closed journals/budgets are not continuing runtime authority.
+
+## A05 Stage 01 Local Reproduction
+
+Owner authorized presentation-only Stage 01 from `plan-02` / `d3f7898a0ed17f32ef41065426c1f7234d51b9e7`. [Actual evidence and independent crosswalks](CONTEXT.md#a05-stage-01--2026-12-14). No native application, Docker, datastore, provider, packaging, README or Git operation is part of this procedure. Installed dependencies/browser/fonts already exist; these commands do not install anything. Node26 is the existing local exception; final Linux Node24 remains unverified.
+
+From repository root, final application-source checks exercised with exit 0:
+
+```powershell
+npm --prefix client run build
+npm --prefix client run typecheck
+npm --prefix client run format:check
+node client/scripts/checkMvpStyles.mjs
+git diff --check
+```
+
+From `client/`, the existing component suites passed 33 tests; final presentation suite passed 6. The initial combined final run before adding the pending/partial case passed 38. Repeat only for affected edits:
+
+```powershell
+node node_modules/vitest/vitest.mjs run tests/components.test.tsx tests/projectComponents.test.tsx tests/presentation.test.tsx
+node node_modules/prettier/bin/prettier.cjs --check scripts/checkMvpStyles.mjs scripts/checkA05Presentation.mjs
+```
+
+To regenerate optional offline component markup and browser captures, use the already-installed Vitest/Playwright/Chrome, never `npm run dev`, `start` or the live `projectMvp.spec.ts`. From `client/`:
+
+```powershell
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx
+Remove-Item Env:SCOPE_A05_OFFLINE_EVIDENCE
+node scripts/checkA05Presentation.mjs
+```
+
+- Expected: 6 tests PASS, 15 synthetic fixtures captured under ignored `.stage01/a05-stage01/markup/`; 45 browser audits at 390/768/1440 plus 48 screenshots under `after/`. Actual components use in-memory fake transport; browser renders their static markup with built CSS and intercepted local fonts. Browser capture does not hydrate application handlers. Native route/focus/stream review remains separate.
+- Inspect workspace, full project members/Ask, file answer/source/pending/partial output, login/register, loading/empty/error/logout and upload/project/replace/delete dialogs. The browser guard rejects non-font/external requests, checks viewport/dialog bounds, named buttons, reduced motion, skip focus, sidebar/main alignment and non-overlapping reader/composer geometry.
+- `checkMvpStyles.mjs` now defaults to `.stage01/a05-stage01/style.json`, accepts an explicit `outputPath` and optional screenshots, uses current shell markup and tests three widths. It retains font/contrast assertions. Do not overwrite historical A04 evidence paths. The pre-edit `before*.png` captures are a minimal synthetic style baseline from the preexisting build, not actual-route screenshots or identical composition comparisons.
+- Review local Poppins files against `provenance.json` and OFL without modifying them. Review each copied skill against `skills-lock.json` using the Skills1.10.1 normalized folder-hash algorithm (sorted relative UTF-8 path, NUL, normalized byte length, NUL, normalized contents; exclude `metadata.json` and installer-excluded cache directories). Require actual frontmatter names, existing relative resources and no unexpected symlinks. Current PASS is in `.stage01/a05-stage01/skills.json`; licenses/provenance and relevant rules are recorded in CONTEXT. Do not reinstall or execute bundled resources.
+- Preserve `.stage01/a05-stage01/protected-baseline.json`. Compare protected file hashes after work: server implementation/tests/scripts, client hooks/services/stores/validators/assets, package manifests/locks, Compose and custom RAG. Server AGENTS is a declared documentation-only exception. Record sanitized `preservation.json`, final authored/untracked inventory and diff/hygiene results. Skills remain ignored locally; custom RAG remains tracked and unchanged.
+- Retain the Next-generated production `.next/types` references in `next-env.d.ts`; the reviewed checkpoint used development `.next/dev/types` references. Build/typecheck prove current generation, not old runtime evidence.
+- Initial npm12 `npm --prefix client exec -- prettier --write ...` failed argument parsing; direct installed Prettier above succeeds. New test correction history: use citation accessible name `Inspect source S1`, and stub/assert the absent jsdom `scrollIntoView` API while checking native summary focus. No production behavior changed to satisfy tests.
+- Offline limitations: no actual private API/session/store/provider, native app routes, mobile keyboard or final Linux/container verification. Do not turn a synthetic screenshot, historical PASS or successful build into those claims. Stop for visual review and explicit 02A authorization.
+
+### Proposed A05 Stage 02A — NOT EXECUTED
+
+This is a proposal for review, not a runnable approved live command. No A04 ledger/budget can be reused. All currently authorized live/provider ceilings are **zero**. Do not infer permission from Stage 01 completion or from these instructions.
+
+1. **Accept source and prepare guarded evidence tooling.** After owner visual acceptance, take read-only branch/HEAD/status/source/build/private-file fingerprints. Run the existing comprehensive deterministic root `npm run check` once, plus affected import/asset/qualification helpers after reviewing their current guards. Establish an A05-specific adapter/guard with the accepted source digest, a fresh exclusive run ID, original frozen fixture definitions/expected semantics and append-only write-ahead identities/reservations. The A04 coordinator explicitly requires earlier HEAD `27fb83619f7bc09df87b84d28fc25b2fb251e7dc`; do not disable that check, run it unchanged against A05, edit closed journals or add production fault endpoints. Proposed new helper paths/flags require review before activation; no nonexistent command is presented as exercised here.
+2. **Exact proposed resource scope.** Existing Scope Docker context `desktop-linux`, Compose project `scope`, existing `scope-mongodb-1` / `scope-qdrant-1`, host loopbacks 27017/6333; owned native compiled Express at `127.0.0.1:8080`, production-build Next at `127.0.0.1:3000` and installed Chrome only. These are historical candidate identities, not current observations. Fresh read-only resource/private/unrelated-data preflight must confirm actual IDs/ports/health/state and absence of interrupted unrelated recovery. If occupied or different, STOP for revised targets. No app image build/pull/recreation/network/volume change. Start only approved existing stores, then owned native processes; restore the approved observed starting state, expected historically all four containers stopped.
+3. **Fixture inventory.** Public synthetic `plan02-a04-v1` definitions, unchanged bytes/semantic expectations: two owners, three projects, standalone PDF/TXT, two members in primary project, sibling project TXT and foreign-owner project TXT; two delete-first replacement contents (member PDF→TXT and standalone TXT→PDF). Eight document submissions including replacements, six canonical files, three projects and two fixture users plus their exact sessions. Journal every pre-write owner/project/file/revision/point intent, retry and ambiguous outcome. Local qualification must confirm chunk/token bounds before any provider activation. Capacity-20/failure/controlled fixtures use separate exact write intents and zero provider budget; enumerate them in the final approved adapter manifest, never silently add them.
+4. **Narrow paid native subset, fixed order/expectations.** Reuse Q01 standalone PDF (4 hours), Q04 individual member File Ask (25 days), Q03 two-document Project Ask (25 days and March31); replace the member then Q05 (30 days and March31, exclude25/old identifier); replace standalone then Q07 (10:00–18:00, exclude09:00–17:00); Q08 Project abstention for removed member identifier. Six logical questions, six generation attempts maximum, no automatic generation/count replay or successful-answer repurchase. Every claimed answer requires exact actual source/context/entailment review, not keyword checks alone. Preserve full PLAN01 and PLAN02 corpus for comprehensive final 02C; native subset is not final corpus acceptance.
+5. **Budget proposal, not activation approval.** Candidate hard ceilings derived from those submissions: 8 document ingestion attempts with at most24 embedding HTTP attempts under existing three-attempt bounds; 6 logical questions with at most18 query embedding attempts; at most12 context-count requests and6 generations; aggregate provider HTTP ceiling60 including every retry/failure/unknown. These are upper bounds, not targets. Locally qualify all8 bytes and document chunks first, then derive exact chunk/input-token reservations and six ×8192 =49152 maximum output/thinking reservation from the unchanged generation limit. Reserve conservative USD from fresh official model availability/pricing and these token ceilings before every dispatch. **Chunk/input-token/USD ceilings, current Paid Standard/privacy/account attestation, exact controlled-fixture count and guard implementation remain approval prerequisites, not invented numbers.** Keep the adapter fail-closed with all paid ceilings0 until those values are derived, reviewed and explicitly authorized. Stop if any actual bound exceeds the proposal; do not widen it automatically. Runtime approval must include the finalized numeric limits rather than treating the present proposal as sufficient paid authority.
+6. **Actual browser and controlled matrix.** At390/768/1440 verify login/register/session/logout (including preserved revocation failure), root independent pagination/tiles, project create/edit/capacity/all-member listing, standalone/member PDF/TXT, metadata, replacement confirmation/cancel/ambiguous failure, empty-only project deletion, both real Ask scopes and exact source navigation/page labels. Review actual streaming follow only near bottom, Stop/retry/abstention, long names/Unicode/table/code/excerpts, portals/focus/keyboard and fonts. Use zero-paid browser-intercepted controlled streams for S12, provisional/missing EOF/errors, account/route/revision retirement and safe Markdown; mark them controlled. Use existing deterministic/labeled controlled store fault fixtures only where needed for cleanup/replacement and preserve fault scope/expected failures. Source-preserved backend/auth/RAG negatives retain historical evidence; comprehensive deterministic regression and final packaged corpus remain separate proofs. No unapproved failure writes to unrelated records.
+7. **Preservation, cleanup, restoration.** Before writes record typed unrelated canonical records/collections, Qdrant config/index/vector/private fingerprints and exact resource identities. Await all owned browser/HTTP/provider work/readers. Delete settled fixtures through authenticated APIs, then reconcile exact approved point/all-revision/file/project/session/user IDs. Uncertain/delayed writes must settle; never remove ownership/recovery markers to hide them. Prove every fixture absent and unrelated/config/private data preserved; stop only owned native processes and restore the approved original container states. Retain sanitized failed and corrected runs, actual screenshots, provider reservations/usage/estimated cost (not an invoice), source identity and explicit PASS/FAIL/BLOCKED/NOT RUN.
+8. **STOP.** Report native actual outcomes and independent A05/PLAN crosswalks. Seek separate 02B local packaging authority; do not execute Docker acceptance, startup changes, README, Git or submission. D16 `npm run start:all` stays provisional; D17 clean-start proof remains open and must not trigger datastore reset or another deployment.
+
+Before live activation the owner must review the finalized A05 helper/fixture/fault manifest, current pricing/privacy evidence, exact numeric hard budget and actual resource/restoration snapshot. This is required by A05 Sections8.1/8.5 and D15; time elapsed or a prior campaign's approval is not approval. If those prerequisites cannot be met safely, STOP the affected runtime work and retain the Stage01 local result.
+
+## A05 Stage 01 Strict Visual Fidelity Correction — Local Reproduction
+
+This is the 2026-12-14 owner-approved presentation correction against four supplied references. Preserve the prior A05 evidence; use the separate ignored .stage01/a05-visual-reiteration directory. Do not start Next/Express, Docker, stores or providers. No runtime approval follows from these commands.
+
+Required client checks from repository root:
+
+```powershell
+npm --prefix client run typecheck
+npm --prefix client run build
+npm --prefix client run format:check
+node client/node_modules/prettier/bin/prettier.cjs --check client/scripts/checkA05Presentation.mjs prompts/PLAN_02/CONTEXT.md prompts/PLAN_02/MANUAL.md
+git diff --check
+```
+
+Only rerun interactions if markup/control changes warrant them. To regenerate the synthetic captures, from client/:
+
+```powershell
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/a05-visual-reiteration'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx
+```
+
+The optional capture test renders actual components with an isolated injected fetch transport, canonical synthetic metadata, completed validated answers and all-member states. It creates no real accounts/files and contacts no API. Existing production validators reject invalid fixtures; do not bypass them. The reference compositions intentionally retain real five-item pagination. Existing tests additionally capture loading/error/auth/dialog/incomplete states.
+
+After the final production build, from repository root:
+
+```powershell
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/a05-visual-reiteration'
+node client/scripts/checkA05Presentation.mjs
+```
+
+The browser uses isolated setContent pages, compiled CSS and local intercepted font bytes; every unexpected request is aborted and fails the audit. Desktop screenshots are 1448×1086, narrow captures 390×844 and 768×1024. Inspect after/workspace-1448.png, project-members-1448.png, file-answer-1448.png and project-ask-1448.png against references/, then inspect their narrow equivalents and file-source-390.png. Tables and document strips intentionally scroll horizontally; conversations scroll above the composer. The source-detail capture demonstrates inspectable narrow excerpts.
+
+before/ and before.json were captured from the actual previous implementation before edits using SCOPE_A05_BASELINE=1 and the former synthetic fixture markup. They are comparable viewport baselines with different/sparser data, not an identical-content pixel regression. Never overwrite previous .stage01/a05-stage01 evidence. Normal audit defaults remain backward compatible except updated current shell expectations; historical evidence is retained.
+
+Final evidence/results, exact authored paths, failed/corrected checks, applied skills, protected-file checks and justified reference deviations are recorded in the corresponding CONTEXT section and ignored logs/inventory. Static synthetic screenshots do not prove hydrated/native/provider/packaged acceptance. Stage 02 NOT RUN; STOP for explicit owner visual approval. No commit, README or successor work is authorized.
+
+## Workspace Header and Action Tiles — Focused Local Evidence
+
+The 2026-12-14 follow-up changes only the Workspace heading/tile CSS and adds local Poppins Light 300 from the same pinned family source. Original request structure and dialog behavior remain unchanged. Evidence is separate from earlier A05 captures at .stage01/workspace-header-tiles/. The retained check.mjs runs with the installed Playwright/Chrome against saved real-component markup and final built CSS, allowing only intercepted local fonts. From root, after a normal client build: node .stage01/workspace-header-tiles/check.mjs after. It checks 1448px and 390px default/blue-hover/green-hover styles, real loaded weight 300, title/description weights and sizes, circular icons, focus, overflow and reduced motion. before mode captures the prior build without imposing new style expectations.
+
+Review after-1448.png, after-upload-hover.png, after-project-hover.png and after-390.png; command results are in build.log, typecheck.log, format.log and diff-check.log. No actual application/native/backend/provider acceptance is implied. No functional suites need rerunning for this CSS/font-only follow-up. STOP; Stage 02 and Git mutations remain unauthorized.
+
+## Workspace Projects — Focused Local Reproduction
+
+The owner-authorized 2026-12-14 follow-up adjusts only Workspace Projects presentation and its explicitly approved list-query freshness/progressive pagination behavior. It does not authorize native services or Stage 02. Evidence is isolated at .stage01/workspace-projects/. The existing actual Poppins Light 300 asset is reused.
+
+Targeted behavioral checks (from client/):
+
+```powershell
+node node_modules/vitest/vitest.mjs run tests/projectListing.test.tsx
+node node_modules/vitest/vitest.mjs run tests/projectComponents.test.tsx -t 'progressively loads|keeps healthy'
+```
+
+The retained initial/corrected logs include test-authoring failures and narrow passing reruns. For a presentation-only follow-up, regenerate just the two affected component/capture cases rather than repeating query tests:
+
+```powershell
+$env:SCOPE_PROJECTS_EVIDENCE='1'
+node node_modules/vitest/vitest.mjs run tests/projectListing.test.tsx -t 'tracks existing|loads every project|retains real card markup'
+```
+
+After a normal production build, from root: node .stage01/workspace-projects/check.mjs. This uses isolated Playwright/Chrome with saved actual-component synthetic markup, final compiled CSS and intercepted local fonts. All other requests fail; no application service or backend is started. It checks 1448x1086 and 390x844, the heading/font weights, one-line descriptions, neutral circular Folder, absent time icon/divider, tightened gaps, equal heights, action fade/colors/focus/reduced motion and no viewport overflow. Inspect after-1448.png, after-hover-1448.png and after-390.png; visual-reviewed.json stores computed measurements. The supplied owner image serves as the before reference; source snapshots are retained, with no claimed identical-content rendered before comparison.
+
+Required verification: npm --prefix client run typecheck; npm --prefix client run build; npm --prefix client run format:check; git diff --check. Final focused logs are build-interaction-final.log, typecheck-reviewed.log, tests-interaction-final.log and tests-cache-final.log, visual-interaction-final.log, format-final.log and diff-final.log. No unrelated regression suite, Docker, datastore, provider, packaging, Git mutation or successor stage. STOP for owner visual review.
+
+## Standalone Files — Focused Local Reproduction
+
+The 2026-12-14 owner follow-up authorizes only Standalone files presentation and its explicit 15-second query freshness/refresh options. It retains the existing paginated API and controls, session/reconciliation guards and all lifecycle/dialog behavior. Project member tables keep their existing date/icon defaults.
+
+From client/, the executed focused tests are:
+
+```powershell
+$env:SCOPE_FILES_EVIDENCE='1'
+node node_modules/vitest/vitest.mjs run tests/fileListing.test.tsx tests/components.test.tsx -t 'Standalone file listing|renders the standalone explorer|Full modified date|paginates five files'
+```
+
+Only the affected component/capture case was rerun after the final PDF/T icon refinement, using -t 'renders the standalone explorer'. Nine distinct targeted cases passed; no full regression suite. The capture contains actual components with four canonical synthetic lifecycle states and PDF/TXT MIME types. No live data or services.
+
+After npm --prefix client run build, from root run node .stage01/workspace-files/check.mjs. This isolated Playwright/Chrome setContent audit allows only intercepted local font files and uses compiled production CSS. Inspect after-1448.png, after-390.png and after-actions-390.png. The latter scrolls the table region to inspect the date/actions on mobile. visual.json records computed weights, loaded Light face, uppercase/icon visibility, date labels, solid PDF/T icon SVGs, themed circles, 18px right padding, contained overflow and keyboard focus. No native application/browser hydration or provider acceptance is implied.
+
+Focused command evidence: .stage01/workspace-files/{tests,tests-icons-final,build-final,typecheck,format,diff,visual}.log. Commands are client build/typecheck/format:check, documentation Prettier check and git diff --check. No Docker, live datastores/provider, native app services, packaging, README or Git mutation. STOP for explicit owner review.
+
+## Workspace Empty States — Focused Local Reproduction
+
+The 2026-12-14 presentation-only follow-up shares compact neutral empty panels across Projects and Documents, retaining all existing conditions/actions/data behavior. From client/, run only the affected existing presentation case if reproducing:
+
+```powershell
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/workspace-empty'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx -t 'keeps loading, empty'
+```
+
+After the client production build, from root: node .stage01/workspace-empty/check.mjs. Isolated Playwright/Chrome uses saved actual-component synthetic both-empty/mixed-error states, final compiled CSS and local intercepted fonts; other requests are blocked. Inspect workspace-empty-1448.png and workspace-empty-390.png. Additional 320px evidence confirms empty-panel fit; pre-existing shell navigation overflow at that width is documented, not included in a false whole-page PASS. The offline checks cover matching surfaces/heights, real font weights, decorative icon semantics, retained top actions, focus and wrapping. No hydrated/native/provider acceptance is implied.
+
+Evidence commands/results are .stage01/workspace-empty/{test,build,typecheck,format,diff,visual-final}.log and visual.json. Client typecheck/build/format:check, documentation formatting and git diff --check passed. One existing presentation test ran, no full regression suites. No service startup, Docker, datastore/provider, Git mutation or successor stage. STOP for owner review.
+
+## Sidebar Brand, Navigation and Profile — Focused Local Reproduction
+
+The 2026-12-14 sidebar follow-up is presentation-only and uses the owner's existing client/public/logo/logo.png unchanged. Its white artwork is transparent and renders on the dark sidebar. Sidebar/header branding is image-only; Ask marks remain unchanged.
+
+From client/, optional actual-component synthetic evidence and the only executed targeted cases:
+
+```powershell
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/workspace-sidebar'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx -t 'composes one pair|preserves mounted logout'
+```
+
+After a normal client production build, from root: node .stage01/workspace-sidebar/check.mjs. The isolated Playwright/Chrome audit permits only intercepted original logo/local font bytes and uses real-component synthetic markup with final built CSS; no app/API service. It checks authenticated and post-logout-error header states at 1448x1086, 390x844 and 320x844. Inspect sidebar-1448.png and workspace-320.png, plus the other viewport captures. visual.json records image loading/dimensions, absence of visible brand/logout text, themed circles, navigation weight 500, one-letter circular profile, identity weight 400, focus and overflow. The prior 320px navigation overflow is resolved by the new compact nav spacing.
+
+Evidence: .stage01/workspace-sidebar/{test,build,typecheck,format,diff,visual}.log, documentation formatting log, visual.json and markup/. Two existing targeted cases, client production build/typecheck/format checks and diff check passed; no full regression suite. No auth/session/queries/backend/stream changes, dependency/asset acquisition, native services, Docker, provider, Git mutation or Stage 02. STOP for review.
+
+## File Ask Header and Shared Composer — Focused Local Reproduction
+
+The 2026-12-14 presentation-only follow-up consolidates file identity in FileDetails, retains Project Ask's document strip, and refines shared composer size, focus and exact footer copy. Native/stream/auth/cache behavior is unchanged. From client/, the executed focused cases/captures are:
+
+```powershell
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/file-ask-refinement'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx -t 'retains completed source|keeps Stop reachable|keeps all 20 members'
+```
+
+Three existing cases passed; no full regression suite. The final File fixtures explicitly set their correct mocked /files/:id pathname, preserving accurate Workspace navigation capture after the Project test. The fixture requests remain injected synthetic REST/SSE transports with real component validators/behavior; no native service or provider.
+
+After a normal client production build, from root: node .stage01/file-ask-refinement/check-final.mjs. Isolated Playwright/Chrome renders saved real-component synthetic markup with final built CSS and intercepted local logo/font bytes; unexpected requests fail. It checks five ready/answer/pending/incomplete/Project Ask states at 1448x1086 and 390x844, plus ready/focus at 320px. Inspect file-ready-1448.png, file-focused-390.png and file-pending-390.png, as well as project-ask-20-390.png. visual-final.json records consolidated icon/title and differently colored pills, upper-right status, absent duplicate card, icon-only controls, 54px input/36px circular blue Send, exact centered footer, no inner focus outline with visible outer focus replacement, Stop and overflow. This is offline presentation/targeted component evidence, not hydrated/native/provider acceptance.
+
+Final logs: .stage01/file-ask-refinement/{test-final,build-final,typecheck-final,format-final,diff-final,visual-final}.log plus documentation formatting. Commands: client production build/typecheck/format:check, documentation Prettier and git diff --check. Earlier logs/captures retain initial iterations; check-final.mjs is authoritative for the final owner-requested consolidated header/focus/footer. No Docker, live datastore/provider, native app service, packaging, README or Git mutation. STOP for owner visual review.
+
+The subsequent empty-chat logo/text follow-up reuses the original local image at exactly 64x64 and explicitly sets both text lines to 400. Optional capture ran only the existing 'retains completed source' presentation case. From root after build, node .stage01/file-ask-refinement/check-empty-logo.mjs verifies the current ready/focused File Ask states at 1448/390/320, waits for actual image readiness and preserves all final header/composer assertions. visual-empty-logo.json and _empty-logo_.log record this last focused update; current file-ready/file-focused PNGs include the new logo. No further behavior or native scope is authorized.
+
+## Authentication and Page-flow Chat — Focused Local Reproduction
+
+The owner's later explicit chat requests supersede the bounded inner reader and outer input focus decoration described in older evidence. Normal document scrolling and themed initial/logo avatars are now shared by File/Project Ask; the compact composer remains sticky. Authentication refinements include only presentation and authorized client validation timing/messages, with the existing password/normalization/session/API contracts intact.
+
+Executed focused commands from client/:
+
+```powershell
+$env:SCOPE_AUTH_EVIDENCE='1'
+node node_modules/vitest/vitest.mjs run tests/authRefinement.test.tsx
+node node_modules/vitest/vitest.mjs run tests/validation.test.ts tests/hooks.test.tsx tests/components.test.tsx -t 'mirrors Unicode|RHF login|RHF registration|accessible credential|credential forms mounted'
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/chat-page-refinement'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx -t '20 members|completed source|Stop reachable|page scrolling'
+npm run build
+npm run typecheck
+npm run format:check
+```
+
+Results: 10 auth + 5 selected existing auth/validation + 4 shared-chat cases PASS; no unrelated suites. From root after the build, run node .stage01/visualFocused.mjs for isolated browser presentation checks. It loads actual-component synthetic markup, production CSS and intercepted original font/logo bytes; no native app/API service and all unexpected requests fail. Six states per surface at 1448/390/320 cover normal page overflow, long answers, avatars, all chat weights, blue source badges, incomplete/pending output, Stop, auth weights/errors, password/error icon spacing, focus and narrow overflow. Auth feedback reserves space to minimize shifts; the user-requested chat input focus removal is an explicit guideline exception. Runtime behavior is established by the targeted component tests, not by claiming static markup is hydrated.
+
+Inspect .stage01/auth-refinement/login-typing-errors-1448.png and register-typing-errors-390.png; .stage01/chat-page-refinement/file-long-content-1448.png and project-ask-answered-390.png, plus their bottom-viewport captures. Each directory contains visual.json and markup/. Historical comparison screenshots remain in .stage01/a05-visual-reiteration/after and .stage01/file-ask-refinement/. Build/typecheck/format/diff/visual logs live in chat-page-refinement/; authentication tests-final.log and regression.log in auth-refinement/. Initial intermediate auth failures and their corrections are retained, with final passing results authoritative. Formatting used installed Prettier; git diff --check and git ls-files --others --exclude-standard are read-only checks. No Git mutation, services, dependencies, Docker, live datastore/provider, packaging, README or Stage 02. STOP for visual review.
+
+## Cohesive Modals, Compact Authentication and Project Pages — Focused Local Reproduction
+
+The 2026-12-14 follow-up implements the owner's modal/client-validation request and subsequent smaller authentication and file-consistent project-page requests. No native application services or live stores/provider are authorized. The installed frontend-design, shadcn, vercel-react-best-practices and web-design-guidelines (including bundled references) guide presentation/composition/state/accessibility within Scope's existing architecture.
+
+Executed commands from client/:
+
+```powershell
+$env:SCOPE_MODAL_EVIDENCE='1'
+node node_modules/vitest/vitest.mjs run tests/modalRefinement.test.tsx
+$env:SCOPE_A05_OFFLINE_EVIDENCE='1'
+$env:SCOPE_A05_EVIDENCE_DIR='../.stage01/project-page-refinement'
+node node_modules/vitest/vitest.mjs run tests/presentation.test.tsx -t 'keeps all 20 members|presents compact project'
+node node_modules/vitest/vitest.mjs run tests/components.test.tsx tests/projectComponents.test.tsx tests/validation.test.ts tests/hooks.test.tsx -t 'unchanged metadata|upload dialog open|deletion pending|creates and edits projects|empty-project delete confirmation|replacement cancel|requires replacement confirmation|bounded PDF|metadata edit rejects|upload suppresses'
+npm run build
+npm run typecheck
+npm run format:check
+```
+
+Results: 10 modal + 2 project presentation + 10 selected existing regression cases PASS; unrelated cases skipped. No full client or server suites. Tests exercise initial quiet fields, live invalid/valid feedback, submit-all-required/no-request behavior, exact Unicode/name/description/file constraints, file removal/reselection/native cancellation/drop, focus trapping/restoration/Escape, duplicate and pending guards, server-operation failures, unchanged successful operation pathways through selected existing cases, canonical project metadata and all 20 members. The final production build/typecheck/format checks PASS. Build was repeated only after browser review found CSS sizing and invalid-border specificity discrepancies; no extra regression rerun for those CSS-only fixes. Initial logs retain the test assertion/typing corrections documented in CONTEXT.
+
+From root after production build:
+
+```powershell
+node .stage01/visualModalsProjects.mjs
+git diff --check
+```
+
+The existing local Playwright package and installed Chrome are used because no equivalent browser MCP was available. The offline harness renders actual component synthetic markup with final compiled CSS and intercepted original local font/logo bytes; no Next/Express service, real credentials or HTTP datastore/provider. It blocks unexpected requests. This is isolated presentation evidence; interaction behavior is established separately by targeted RTL, not by claiming static DOM is hydrated.
+
+Final browser outcome: 144 state/viewport presentations PASS at 1448x1086, 390x844 and 320x844. Modal captures cover all seven operation variants in initial/valid/pending/failure, with partial/invalid for text forms and selected-file for upload/replacement. Bounds, real weights, placeholder weights, circular header icons, disabled pending footers and footer reachability are checked. Project captures cover two canonical PDF/TXT members, empty, all 20 members and completed answer; metadata/icons/actions/row weights and normal page scrolling are checked. Auth captures cover Login/Register default and typing-error states with maximum 480px card, 30px desktop/26px narrow heading and 42px fields/buttons. No horizontal document overflow; tables/cards retain their own scrolling.
+
+Evidence:
+
+- .stage01/modal-refinement/: tests-final.log (10 PASS), regressions-final.log (10 PASS), project-tests.log (2 PASS), build-final.log, typecheck-final.log, format-final.log, diff-final.log, visual-run.log, visual-final.json and markup/. All per-variant/state/width screenshots plus footer captures are retained. Inspect upload-selected-1448.png, replace-initial-390.png, create-project-initial-1448.png, edit-document-invalid-390.png and delete-document-initial-1448.png.
+- .stage01/project-page-refinement/: project-details-two-{1448,390,320}.png, project-details-empty-_.png, project-members-20-_.png, project-ask-two-_.png, project-ask-20-_.png and project-ask-answered-\*.png; bottom-viewport Ask captures, visual-final.json and markup/. Inspect desktop Details/Ask and mobile completed-source/20-member strip. Full-page captures of a sticky composer are supplemented by bottom screenshots.
+- .stage01/auth-refinement/: refreshed login-default/register-default/login-typing-errors/register-typing-errors screenshots at all three widths and visual-final.json. Earlier authentication validation test results remain authoritative; this follow-up changes only authentication CSS size. Historical comparison images remain at .stage01/a05-visual-reiteration/after/ (including prior project, upload, delete and auth views) and the owner's provided references.
+- Exact changed application/test paths, skill applications, remaining reference differences and scope confirmation are listed in the latest CONTEXT section. No local font acquisition was needed: existing Poppins Light/Regular/Medium files provide the requested 300/400/500 weights.
+
+Pending owner visual review. Verified backend/API/session/RAG/SSE/mutation/cache/replacement/empty-only deletion behavior preserved. A05 overall remains IMPLEMENTED, UNVERIFIED pending later acceptance; PLAN 02 NOT YET BUILT. Stage 02 NOT RUN; no Git mutation, dependency installation, Docker, native services, live stores/provider, packaging, README or successor work. Next authorized action NONE — STOP.
+
+## Datastore Recreation Exception and Final Stage 01 Closure — 2026-12-14
+
+The owner separately authorized only recreating MongoDB/Qdrant containers and ensuring new internal collections. This completed exception is distinct from the offline UI campaign above and does not establish or authorize Stage 02 acceptance. No project containers or labeled datastore volumes existed at inspection; existing pinned images were reused. No data reset or deletion was executed.
+
+Actual executed provisioning commands (historical reproduction; do not rerun without runtime authorization):
+
+```powershell
+# From repository root; starts only the two datastores using existing images.
+docker compose up -d --no-deps --force-recreate --pull never --wait --wait-timeout 120 mongodb qdrant
+# From server/; existing additive collection/index setup only.
+npm run db:setup
+npm run vector:setup
+# From repository root; final service-state inspection.
+docker compose ps -a
+```
+
+Both setup commands passed. Docker/tsx required execution outside the restricted sandbox after initial access/Windows user-lookup failures. Private configuration was read through existing setup paths; credentials were not printed or modified. No service code, schema, dependency or Compose configuration changed.
+
+Read-only verification used the existing MongoDB driver and local Qdrant collection metadata endpoint with bounded connection/request timeouts. It confirmed MongoDB scope with writable primary and users/sessions/files/projects, all zero documents and required unique/owner/TTL indexes; Qdrant scope green with zero points, 768/Cosine vectors and required keyword/BM25 indexes. No data contents, paid provider call, ingestion or application workflow was used as evidence.
+
+Current infrastructure baseline: scope-mongodb-1 is healthy and scope-qdrant-1 is running with green collection; ports are loopback 27017/6333. Both remain running at the owner's request. Four fresh Compose datastore volumes and the scope network were created. The historical all-stopped baseline does not describe this new owner-requested state. No application service was started. Future runtime work must preserve this actual baseline unless separately authorized otherwise; no automatic teardown/reset is part of closure.
+
+The pending UI closure subsequently re-read existing passing results only: 22 targeted cases; production build, typecheck, formatting and diff checks; 144 offline visual presentations. It introduced no additional application edits or test campaign. Exact commands/screenshots/changed-file inventory and actual skill usage are retained in the preceding section and CONTEXT. This final closure changes only those two evidence documents.
+
+Stage 01 focused refinement is FINISHED / IMPLEMENTED & VERIFIED within the local UI/client-validation boundary, pending owner visual approval. Existing verified implementation contracts remain unchanged. A05 overall acceptance remains IMPLEMENTED, UNVERIFIED; Stage 02 NOT RUN; Git mutations NONE. STOP. Await a separate Stage 02 instruction; no native acceptance, packaging, provider work or successor action follows automatically.

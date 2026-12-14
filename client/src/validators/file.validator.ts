@@ -2,15 +2,26 @@ import { z } from "zod";
 
 import { canonicalIdSchema } from "./auth.validator";
 
-export const fileNameSchema = z.string().trim().min(1).max(255);
+export const resourceNameSchema = (resource: "Document" | "Project") =>
+  z
+    .string({ error: `Enter a name for your ${resource.toLowerCase()}.` })
+    .trim()
+    .min(1, { error: `Enter a name for your ${resource.toLowerCase()}.` })
+    .max(255, { error: `${resource} names cannot exceed 255 characters.` });
+
+export const fileNameSchema = resourceNameSchema("Document");
+export const descriptionSchema = z.string().max(1000, {
+  error: "Your description cannot exceed 1,000 characters.",
+});
 
 export const metadataSchema = z.strictObject({
   name: fileNameSchema.optional(),
-  description: z.string().max(1000).optional(),
+  description: descriptionSchema.optional(),
 });
 
 export const updateSchema = metadataSchema.refine(
   (value) => value.name !== undefined || value.description !== undefined,
+  { error: "Change the document name or description to continue." },
 );
 
 export const fileSchema = z.strictObject({
@@ -56,19 +67,44 @@ export const fileListSchema = z
       new Set(value.files.map((file) => file.id)).size === value.files.length,
   );
 
-export const uploadSchema = z.strictObject({
-  file: z.custom<File>(
-    (value) =>
-      typeof File !== "undefined" &&
-      value instanceof File &&
-      value.size > 0 &&
-      value.size <= 20 * 1024 * 1024 &&
-      /\.(pdf|txt)$/i.test(value.name) &&
-      ["", "application/pdf", "text/plain"].includes(value.type),
-    "Choose one PDF or TXT up to 20 MiB",
+export const documentFileSchema = (missingMessage: string) =>
+  z.unknown().transform((value, context) => {
+    const message =
+      typeof File === "undefined" || !(value instanceof File)
+        ? missingMessage
+        : !(value.size > 0)
+          ? "This document is empty. Select a document containing text."
+          : value.size > 20 * 1024 * 1024
+            ? "Your document exceeds the 20 MiB limit. Select a smaller file."
+            : !/\.(pdf|txt)$/i.test(value.name) ||
+                !["", "application/pdf", "text/plain"].includes(value.type)
+              ? "Select a PDF or UTF-8 TXT file."
+              : undefined;
+    if (message) {
+      context.addIssue({ code: "custom", message });
+      return z.NEVER;
+    }
+    return value as File;
+  });
+
+export const documentSelectionSchema = z.array(z.unknown()).max(1, {
+  error: "Select only one document at a time.",
+});
+
+export const replacementFormSchema = z.strictObject({
+  file: documentFileSchema(
+    "Select a new document to replace the existing content.",
   ),
+  confirmed: z.boolean().refine((value) => value, {
+    error:
+      "Confirm that you understand the existing content will be permanently removed.",
+  }),
+});
+
+export const uploadSchema = z.strictObject({
+  file: documentFileSchema("Select a PDF or TXT document to continue."),
   name: fileNameSchema.optional(),
-  description: z.string().max(1000).optional(),
+  description: descriptionSchema.optional(),
 });
 
 export const questionSchema = z.strictObject({

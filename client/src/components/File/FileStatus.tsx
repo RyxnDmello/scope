@@ -1,3 +1,5 @@
+import { Check, Circle, AlertCircle, Clock } from "lucide-react";
+
 import type { FileDto } from "@validators/file.validator";
 
 interface FileStatusProps {
@@ -12,8 +14,15 @@ const STATUS_LABELS = {
 };
 
 export default function FileStatus({ status }: FileStatusProps) {
+  const Icon = {
+    ready: Check,
+    processing: Circle,
+    failed: AlertCircle,
+    deleting: Clock,
+  }[status];
   return (
-    <span className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
+    <span className={"file-status status-" + status}>
+      <Icon aria-hidden="true" />
       {STATUS_LABELS[status]}
     </span>
   );

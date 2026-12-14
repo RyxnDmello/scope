@@ -8,25 +8,49 @@ export const inputIdSchema = z
   .transform((value) => value.toLowerCase());
 
 const nameSchema = z
-  .string()
+  .string({ error: "Enter your name." })
   .trim()
-  .refine((value) => [...value].length >= 1 && [...value].length <= 100);
+  .refine((value) => [...value].length >= 1, { error: "Enter your name." })
+  .refine((value) => [...value].length <= 100, {
+    error: "Your name cannot exceed 100 characters.",
+  });
 
 const emailSchema = z
-  .string()
+  .string({ error: "Enter your email address." })
   .trim()
   .toLowerCase()
-  .min(1)
-  .max(254)
-  .pipe(z.email());
+  .min(1, { error: "Enter your email address." })
+  .max(254, { error: "Your email address cannot exceed 254 characters." })
+  .pipe(
+    z.email({
+      error: "Enter a valid email address, such as name@example.com.",
+    }),
+  );
+
+const registrationPasswordMinimum = 15;
+const passwordMaximum = 128;
+const passwordSchemaMaximum = 256;
+export const registrationPasswordHelp = `Use ${registrationPasswordMinimum}–${passwordMaximum} characters. Spaces are preserved.`;
+const passwordMaximumMessage = `Your password cannot exceed ${passwordMaximum} characters.`;
 
 const passwordSchema = (minimum: number) =>
   z
-    .string()
-    .max(256)
-    .refine(
-      (value) => [...value].length >= minimum && [...value].length <= 128,
-    );
+    .string({ error: "Enter your password." })
+    .max(passwordSchemaMaximum, { error: passwordMaximumMessage })
+    .superRefine((value, context) => {
+      const length = [...value].length;
+      // Zod already reports the outer ceiling; avoid a duplicate issue.
+      if (length > passwordSchemaMaximum) return;
+      const message =
+        length === 0
+          ? "Enter your password."
+          : length < minimum
+            ? `Your password must contain at least ${minimum} characters.`
+            : length > passwordMaximum
+              ? passwordMaximumMessage
+              : undefined;
+      if (message) context.addIssue({ code: "custom", message });
+    });
 
 export const loginSchema = z.strictObject({
   email: emailSchema,
@@ -36,7 +60,7 @@ export const loginSchema = z.strictObject({
 export const registerSchema = z.strictObject({
   name: nameSchema,
   email: emailSchema,
-  password: passwordSchema(15),
+  password: passwordSchema(registrationPasswordMinimum),
 });
 
 export const userSchema = z.strictObject({

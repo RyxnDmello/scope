@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Folder } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import useProjectAction from "@hooks/projects/useProjectAction";
+import { cn } from "@/lib/utils";
 
 import {
   Dialog,
-  DialogTitle,
+  DialogHeading,
+  DialogField,
+  DialogFooter,
   DialogContent,
   DialogTrigger,
-  DialogDescription,
 } from "@components/ui/dialog";
 
 import {
@@ -23,9 +25,13 @@ import {
 
 interface ProjectFormProps {
   project?: ProjectDto;
+  triggerVariant?: "button" | "tile" | "labeled";
 }
 
-export function ProjectForm({ project }: ProjectFormProps) {
+export function ProjectForm({
+  project,
+  triggerVariant = "button",
+}: ProjectFormProps) {
   const [open, setOpen] = useState(false);
 
   const action = useProjectAction(() => setOpen(false));
@@ -35,6 +41,9 @@ export function ProjectForm({ project }: ProjectFormProps) {
     unknown,
     z.output<typeof createProjectSchema>
   >({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
       name: project?.name ?? "",
@@ -71,85 +80,116 @@ export function ProjectForm({ project }: ProjectFormProps) {
     >
       <DialogTrigger asChild>
         <button
-          className={project ? "icon-button" : "button-secondary"}
+          className={cn(
+            project && triggerVariant !== "labeled"
+              ? "icon-button"
+              : "button-secondary",
+            !project && triggerVariant === "tile" && "action-tile",
+          )}
           aria-label={project ? "Edit " + project.name : undefined}
         >
           {project ? (
-            <Pencil aria-hidden="true" className="size-4" />
+            <>
+              <Pencil aria-hidden="true" className="size-4" />
+              {triggerVariant === "labeled" && "Edit Project"}
+            </>
           ) : (
             <>
-              <Plus aria-hidden="true" className="size-4" />
-              New project
+              {triggerVariant === "tile" ? (
+                <span className="action-icon">
+                  <Folder aria-hidden="true" />
+                </span>
+              ) : (
+                <Plus aria-hidden="true" className="size-4" />
+              )}
+              <span>
+                <span className="block">
+                  {triggerVariant === "tile" ? "Create Project" : "New project"}
+                </span>
+                {triggerVariant === "tile" && (
+                  <span className="action-description">
+                    Organize files into a project for deeper analysis.
+                  </span>
+                )}
+              </span>
+              {triggerVariant === "tile" && (
+                <Plus aria-hidden="true" className="tile-plus" />
+              )}
             </>
           )}
         </button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogTitle>{project ? "Edit project" : "Create project"}</DialogTitle>
-
-        <DialogDescription>
-          A private collection of up to 20 directly uploaded documents.
-          Duplicate project names are allowed.
-        </DialogDescription>
-
-        <form onSubmit={submit} className="space-y-5" noValidate>
-          <fieldset disabled={action.isPending} className="space-y-5">
-            <div>
-              <label htmlFor="project-name">Project name</label>
-
+      <DialogContent
+        theme={project ? "edit" : "create"}
+        busy={action.isPending}
+      >
+        <DialogHeading
+          icon={project ? Pencil : Folder}
+          description="A private collection of up to 20 directly uploaded documents. Duplicate project names are allowed."
+        >
+          {project ? "Edit project" : "Create project"}
+        </DialogHeading>
+        <form onSubmit={submit} className="dialog-form" noValidate>
+          <fieldset disabled={action.isPending} className="dialog-fields">
+            <DialogField
+              id="project-name"
+              label="Project name"
+              error={form.formState.errors.name?.message}
+            >
               <input
                 id="project-name"
-                maxLength={255}
+                placeholder="e.g., Company policies"
+                aria-required="true"
                 {...form.register("name")}
                 aria-invalid={!!form.formState.errors.name}
                 aria-describedby="project-name-error"
               />
-
-              <p
-                id="project-name-error"
-                className="field-error"
-                role={form.formState.errors.name ? "alert" : undefined}
-              >
-                {form.formState.errors.name?.message}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="project-description">Description</label>
-
+            </DialogField>
+            <DialogField
+              id="project-description"
+              label="Description (optional)"
+              error={form.formState.errors.description?.message}
+            >
               <textarea
                 id="project-description"
-                maxLength={1000}
                 rows={3}
+                placeholder="e.g., HR, compliance and operational policies"
                 {...form.register("description")}
                 aria-invalid={!!form.formState.errors.description}
                 aria-describedby="project-description-error"
               />
-
-              <p
-                id="project-description-error"
-                className="field-error"
-                role={form.formState.errors.description ? "alert" : undefined}
-              >
-                {form.formState.errors.description?.message}
-              </p>
-            </div>
+            </DialogField>
           </fieldset>
-
           {action.error && (
-            <p role="alert" className="field-error">
+            <p role="alert" className="dialog-operation-error">
               {action.error.message} Refresh metadata before trying again.
             </p>
           )}
-
-          <button className="button w-full" disabled={action.isPending}>
-            {action.isPending
-              ? "Saving…"
-              : project
-                ? "Save project"
-                : "Create project"}
-          </button>
+          <DialogFooter>
+            <button
+              type="button"
+              className="dialog-cancel"
+              disabled={action.isPending}
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </button>
+            <button className="dialog-primary" disabled={action.isPending}>
+              {project ? (
+                <Pencil aria-hidden="true" />
+              ) : (
+                <Plus aria-hidden="true" />
+              )}
+              {action.isPending
+                ? project
+                  ? "Saving changes…"
+                  : "Creating project…"
+                : project
+                  ? "Save project"
+                  : "Create project"}
+            </button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -160,12 +200,14 @@ interface DeleteProjectProps {
   project: ProjectDto;
   total?: number;
   onDeleted?: () => void;
+  labeled?: boolean;
 }
 
 export function DeleteProject({
   project,
   total,
   onDeleted,
+  labeled = false,
 }: DeleteProjectProps) {
   const [open, setOpen] = useState(false);
 
@@ -189,7 +231,7 @@ export function DeleteProject({
     >
       <DialogTrigger asChild>
         <button
-          className="icon-button"
+          className={labeled ? "button-secondary" : "icon-button"}
           aria-label={"Delete project " + project.name}
           disabled={total !== undefined && total > 0}
           title={
@@ -199,38 +241,37 @@ export function DeleteProject({
           }
         >
           <Trash2 aria-hidden="true" className="size-4" />
+          {labeled && "Delete Project"}
         </button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogTitle>Delete empty project</DialogTitle>
-
-        <DialogDescription>
-          Only an empty project can be deleted. No files are moved or deleted by
-          this action.
-        </DialogDescription>
-
-        <p className="wrap-break-word text-sm">
-          Permanently delete {project.name}?
+      <DialogContent theme="delete" size="confirmation" busy={action.isPending}>
+        <DialogHeading
+          icon={Trash2}
+          description="Only an empty project can be deleted. No files are moved or deleted by this action."
+        >
+          Delete empty project
+        </DialogHeading>
+        <p className="dialog-warning">
+          Permanently delete <strong>{project.name}</strong>? This cannot be
+          undone.
         </p>
-
         {action.error && (
-          <p role="alert" className="field-error">
+          <p role="alert" className="dialog-operation-error">
             {action.error.message} Refresh the project to inspect its members.
           </p>
         )}
-
-        <div className="flex justify-end gap-3">
+        <DialogFooter>
           <button
-            className="button-secondary"
+            type="button"
+            className="dialog-cancel"
             disabled={action.isPending}
             onClick={() => setOpen(false)}
           >
             Cancel
           </button>
-
           <button
-            className="button-danger"
+            className="dialog-primary"
             disabled={action.isPending}
             onClick={() => {
               void action
@@ -238,9 +279,10 @@ export function DeleteProject({
                 .catch(() => {});
             }}
           >
-            {action.isPending ? "Deleting…" : "Delete project"}
+            <Trash2 aria-hidden="true" />
+            {action.isPending ? "Deleting project…" : "Delete project"}
           </button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

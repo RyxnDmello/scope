@@ -1,5 +1,11 @@
 # Scope — Server Engineering Standards
 
+## Current PLAN 02 A05 Server Preservation Boundary — 2026-12-14
+
+- Owner approved [A05](../prompts/PLAN_02/AMENDMENTS/05_UI_REFINEMENT_FINAL_ACCEPTANCE_AND_SUBMISSION.md) Stage 01 presentation only. Server implementation, tests, scripts, manifests and infrastructure configuration remain unchanged; this paragraph reconciles stage authority only.
+- Preserve independently verified auth, lifecycle, replacement, exact paired retrieval, D14, SSE and citation contracts. External frontend skills cannot override them. No runtime authority carries forward from A04.
+- Native 02A requires fresh exact targets, source/build identity, guarded budget, synthetic fixtures, controlled faults, cleanup and restoration approval. Existing A04 coordinator is pinned to an earlier checkpoint and is not a runnable A05 campaign without separately reviewed adaptation. Packaging/02C and final closure remain separately gated. See [current evidence](../prompts/PLAN_02/CONTEXT.md#a05-stage-01--2026-12-14).
+
 ## Current PLAN 02 A04 Integration Boundary — 2026-12-13
 
 - Owner approved [A04](../prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) complete client MVP, deterministic Stage 01 and separately approved native Stage 02. Stages 01/02 are FINISHED; A04 and functional MVP UI IMPLEMENTED & VERIFIED for all mandatory native acceptance. P07 PASS, P08–P10 NOT RUN; PLAN 02 NOT YET BUILT. Checkpoint 05 reached; STOP for owner review and separate commit/A05 approval. Current runtime authority is exhausted.

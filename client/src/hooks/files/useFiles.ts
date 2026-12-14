@@ -53,6 +53,12 @@ export default function useFiles(
     enabled: status === "authenticated" && valid,
     queryKey: fileKeys.list(generation, pagination.limit, pagination.offset),
     queryFn: ({ signal }) => listFiles(signal),
+    staleTime: 15_000,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   return {

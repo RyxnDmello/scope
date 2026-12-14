@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import useFile from "@hooks/files/useFile";
@@ -14,6 +14,7 @@ import { formatFileSize, formatFileDate } from "@utils/file";
 
 import FileStatus from "./FileStatus";
 import FileActions from "./FileActions";
+import FileIcon from "./FileIcon";
 
 interface FileDetailsProps {
   fileId: string;
@@ -79,54 +80,51 @@ export default function FileDetails({ fileId }: FileDetailsProps) {
   }
 
   return (
-    <>
-      <Link
-        href={parent}
-        className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-
-        {file.projectId ? "Back to project" : "Back to documents"}
+    <div className="detail-page ask-page file-ask-page">
+      <Link href={parent} className="back-link">
+        <ArrowLeft aria-hidden="true" />
+        {file.projectId ? "Back to project" : "Back to Workspace"}
       </Link>
-
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="wrap-break-word text-2xl font-semibold tracking-tight">
-            {file.name}
-          </h1>
-
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span>
-              {file.mimeType === "application/pdf" ? "PDF" : "TXT"} ·{" "}
-              {formatFileSize(file.sizeBytes)}
-            </span>
-
-            <FileStatus status={file.status} />
-
-            <time dateTime={file.updatedAt}>
-              Modified {formatFileDate(file.updatedAt)}
-            </time>
+      <header className="detail-header file-detail-header">
+        <div className="file-identity">
+          <FileIcon mimeType={file.mimeType} solid />
+          <div className="min-w-0">
+            <h1>{file.name}</h1>
+            {file.description && (
+              <p className="detail-description">{file.description}</p>
+            )}
+            <div className="file-metadata">
+              <span className="metadata-chip metadata-type">
+                {file.mimeType === "application/pdf" ? "PDF" : "TXT"}
+              </span>
+              <span className="metadata-chip metadata-size">
+                {formatFileSize(file.sizeBytes)}
+              </span>
+              <span className="metadata-chip metadata-date">
+                <time dateTime={file.updatedAt}>
+                  {formatFileDate(file.updatedAt)}
+                </time>
+              </span>
+            </div>
           </div>
         </div>
-
-        <FileActions file={file} onDeleted={returnToWorkspace} />
-      </div>
-
-      {file.description && (
-        <p className="mt-5 whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">
-          {file.description}
-        </p>
-      )}
-
-      <button
-        className="button-secondary mt-5"
-        onClick={refresh}
-        disabled={isFetching}
-      >
-        Refresh metadata
-      </button>
-
+        <div className="file-header-controls">
+          <FileStatus status={file.status} />
+          <div className="detail-actions">
+            <FileActions file={file} onDeleted={returnToWorkspace} />
+            <button
+              className="metadata-refresh"
+              onClick={refresh}
+              disabled={isFetching}
+              aria-label="Refresh metadata"
+              title="Refresh metadata"
+            >
+              <RefreshCw aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
       <AskPanel key={file.id + file.revisionId} file={file} />
-    </>
+    </div>
   );
 }

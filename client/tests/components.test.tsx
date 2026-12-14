@@ -20,6 +20,7 @@ import { createClient } from "@services/http/client";
 import ClientError from "@errors/ClientError";
 
 import { safeDestination } from "@utils/navigation";
+import { fileKeys } from "@config/query.config";
 
 import {
   citation,
@@ -110,8 +111,13 @@ describe("functional application components", () => {
 
     render(<LoginForm />, { wrapper: createWrapper(client) });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    await waitFor(() =>
-      expect(screen.getAllByRole("alert").length).toBeGreaterThan(0),
+    await screen.findByText("Enter your email address.");
+    expect(screen.getByText("Enter your password.")).toBeTruthy();
+    expect(
+      screen.getByLabelText("Email").getAttribute("aria-describedby"),
+    ).toBe("email-error");
+    expect(screen.getByLabelText("Password").getAttribute("aria-invalid")).toBe(
+      "true",
     );
     expect(fetcher).not.toHaveBeenCalled();
 
@@ -188,7 +194,11 @@ describe("functional application components", () => {
     );
 
     total = 5;
-    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await act(async () => {
+      await client.queryClient.invalidateQueries({
+        queryKey: fileKeys.lists(0),
+      });
+    });
     await screen.findByText("1–1 of 5");
     client.queryClient.clear();
   });
@@ -238,7 +248,7 @@ describe("functional application components", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(
       screen
-        .getByRole("button", { name: "Processing document…" })
+        .getByRole("button", { name: "Uploading document…" })
         .hasAttribute("disabled"),
     ).toBe(true);
     const body = fetcher.mock.calls[0][1]?.body;
@@ -278,7 +288,7 @@ describe("functional application components", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Retry question" }));
     await screen.findByText("Answered");
-    expect(screen.getByText("Sources")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sources (1)" })).toBeTruthy();
     expect(fetcher).toHaveBeenCalledTimes(2);
     client.queryClient.clear();
   });
@@ -306,7 +316,7 @@ describe("functional application components", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(
       screen
-        .getByRole("button", { name: "Deleting…" })
+        .getByRole("button", { name: "Deleting document…" })
         .hasAttribute("disabled"),
     ).toBe(true);
     await act(async () => pending.resolve(failure("FILE_CLEANUP_FAILED", 503)));

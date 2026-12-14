@@ -1,28 +1,31 @@
 import { z } from "zod";
 
 import { canonicalIdSchema } from "./auth.validator";
-import { fileNameSchema } from "./file.validator";
+import { resourceNameSchema, descriptionSchema } from "./file.validator";
+
+const projectNameSchema = resourceNameSchema("Project");
 
 export const projectSchema = z.strictObject({
   id: canonicalIdSchema,
-  name: fileNameSchema,
+  name: projectNameSchema,
   description: z.string().max(1000),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 
 export const createProjectSchema = z.strictObject({
-  name: fileNameSchema,
-  description: z.string().max(1000).default(""),
+  name: projectNameSchema,
+  description: descriptionSchema.default(""),
 });
 
 export const patchProjectSchema = z
   .strictObject({
-    name: fileNameSchema.optional(),
-    description: z.string().max(1000).optional(),
+    name: projectNameSchema.optional(),
+    description: descriptionSchema.optional(),
   })
   .refine(
     (value) => value.name !== undefined || value.description !== undefined,
+    { error: "Change the project name or description to continue." },
   );
 
 export const projectPageSchema = z

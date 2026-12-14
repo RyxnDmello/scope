@@ -3,8 +3,15 @@
   "commit": "fed5da597e27464f90d03bc888ebfd428998aa36",
   "acquired": "2026-12-13",
   "license": "SIL Open Font License 1.1; see OFL.txt",
-  "weights": [400, 500, 600, 700],
+  "weights": [300, 400, 500, 600, 700],
   "assets": [
+    {
+      "name": "Poppins-Light.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/fed5da597e27464f90d03bc888ebfd428998aa36/ofl/poppins/Poppins-Light.ttf",
+      "acquired": "2026-12-14",
+      "bytes": 161936,
+      "sha256": "650ba57fa99d12ec40c31ccfb680be656be4497fbe14164617d67e32ffe9cd46"
+    },
     {
       "name": "Poppins-Regular.ttf",
       "url": "https://raw.githubusercontent.com/google/fonts/fed5da597e27464f90d03bc888ebfd428998aa36/ofl/poppins/Poppins-Regular.ttf",

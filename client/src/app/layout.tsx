@@ -10,6 +10,11 @@ import "./globals.css";
 const poppins = localFont({
   src: [
     {
+      weight: "300",
+      style: "normal",
+      path: "../assets/fonts/poppins/Poppins-Light.ttf",
+    },
+    {
       weight: "400",
       style: "normal",
       path: "../assets/fonts/poppins/Poppins-Regular.ttf",

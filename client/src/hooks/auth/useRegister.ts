@@ -13,6 +13,9 @@ export default function useRegister() {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",

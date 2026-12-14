@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,25 +34,28 @@ export default function useUpload(onSuccess?: () => void, projectId?: string) {
 
   const {
     reset,
-    resetField,
+    control,
+    setError,
     setValue,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
     resolver: zodResolver(uploadSchema),
   });
 
-  const selectFile = (file: File | undefined) => {
-    if (!file) {
-      resetField("file");
+  const { field: selection } = useController({ control, name: "file" });
 
-      return;
+  const selectFile = (file: File | undefined, selectionError?: string) => {
+    if (selectionError) {
+      setValue("file", undefined, { shouldDirty: true });
+      setError("file", { type: "selection", message: selectionError });
+    } else {
+      selection.onChange(file);
     }
-
-    setValue("file", file, {
-      shouldValidate: true,
-    });
   };
 
   const uploadFile = async (input: UploadInput) => {
@@ -143,6 +146,11 @@ export default function useUpload(onSuccess?: () => void, projectId?: string) {
     upload,
     setValue,
     selectFile,
+    selectedFile:
+      typeof File !== "undefined" && selection.value instanceof File
+        ? selection.value
+        : undefined,
+    selectionRef: selection.ref,
     register,
     submitUpload,
   };

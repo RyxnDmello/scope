@@ -1,33 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { Upload } from "lucide-react";
+import { Upload, FileUp, Plus } from "lucide-react";
 
 import useUpload from "@hooks/files/useUpload";
+import DocumentSelection from "./DocumentSelection";
+import { cn } from "@/lib/utils";
 
 import {
   Dialog,
-  DialogTitle,
+  DialogHeading,
+  DialogField,
+  DialogFooter,
   DialogContent,
   DialogTrigger,
-  DialogDescription,
 } from "@components/ui/dialog";
 
 interface UploadDialogProps {
   projectId?: string;
   disabled?: boolean;
+  triggerVariant?: "button" | "tile" | "icon";
 }
 
 export default function UploadDialog({
   projectId,
   disabled = false,
+  triggerVariant = "button",
 }: UploadDialogProps) {
   const close = () => setOpen(false);
 
   const [isOpen, setOpen] = useState(false);
 
-  const { register, submitUpload, selectFile, errors, error, isPending } =
-    useUpload(close, projectId);
+  const {
+    register,
+    submitUpload,
+    selectFile,
+    selectedFile,
+    selectionRef,
+    errors,
+    error,
+    isPending,
+  } = useUpload(close, projectId);
 
   const changeOpen = (open: boolean) => {
     if (!isPending) {
@@ -38,58 +51,70 @@ export default function UploadDialog({
   return (
     <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <button className="button" disabled={disabled}>
-          <Upload aria-hidden="true" className="size-4" />
-          Upload
+        <button
+          className={cn(
+            triggerVariant === "icon" ? "icon-button" : "button",
+            triggerVariant === "tile" && "action-tile",
+          )}
+          disabled={disabled}
+          aria-label={triggerVariant === "icon" ? "Upload" : undefined}
+          title={triggerVariant === "icon" ? "Upload document" : undefined}
+        >
+          {triggerVariant === "tile" ? (
+            <span className="action-icon">
+              <FileUp aria-hidden="true" />
+            </span>
+          ) : (
+            <Upload aria-hidden="true" className="size-4" />
+          )}
+          {triggerVariant !== "icon" && (
+            <span>
+              <span className="block">
+                {triggerVariant === "tile" ? "Upload File" : "Upload"}
+              </span>
+              {triggerVariant === "tile" && (
+                <span className="action-description">
+                  Add a document to your workspace.
+                </span>
+              )}
+            </span>
+          )}
+          {triggerVariant === "tile" && (
+            <Plus aria-hidden="true" className="tile-plus" />
+          )}
         </button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogTitle>Upload a document</DialogTitle>
-
-        <DialogDescription>
-          {projectId
-            ? "Add a document directly to this project. Membership cannot be changed."
-            : "Add a private document to your workspace."}
-        </DialogDescription>
-
-        <form onSubmit={submitUpload} className="space-y-5" noValidate>
-          <fieldset disabled={isPending} className="space-y-5">
-            <div>
-              <label htmlFor="upload-file">Document</label>
-
-              <input
-                id="upload-file"
-                type="file"
-                accept=".pdf,.txt,application/pdf,text/plain"
-                onChange={(event) => selectFile(event.target.files?.[0])}
-                aria-describedby="upload-help upload-file-error"
-                aria-invalid={!!errors.file}
-              />
-
-              <p
-                id="upload-help"
-                className="mt-2 text-xs text-muted-foreground"
-              >
-                One PDF or UTF-8 TXT, up to 20 MiB. PDF: up to 300 pages.
-                Documents are processed externally; originals are not retained.
-              </p>
-
-              <p
-                id="upload-file-error"
-                role={errors.file ? "alert" : undefined}
-                className="field-error"
-              >
-                {errors.file?.message}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="upload-name">Name (optional)</label>
-
+      <DialogContent theme="upload" size="document" busy={isPending}>
+        <DialogHeading
+          icon={FileUp}
+          description={
+            projectId
+              ? "Add a document directly to this project. Membership cannot be changed."
+              : "Add a private document to your workspace."
+          }
+        >
+          Upload a document
+        </DialogHeading>
+        <form onSubmit={submitUpload} className="dialog-form" noValidate>
+          <fieldset disabled={isPending} className="dialog-fields">
+            <DocumentSelection
+              id="upload-file"
+              label="Document"
+              selected={selectedFile}
+              selectionRef={selectionRef}
+              onSelect={selectFile}
+              error={errors.file?.message}
+              disabled={isPending}
+            />
+            <DialogField
+              id="upload-name"
+              label="Name (optional)"
+              error={errors.name?.message}
+            >
               <input
                 id="upload-name"
-                maxLength={255}
+                placeholder="e.g., Product requirements"
                 {...register("name", {
                   setValueAs: (value: string) =>
                     value.trim() === "" ? undefined : value,
@@ -97,55 +122,48 @@ export default function UploadDialog({
                 aria-invalid={!!errors.name}
                 aria-describedby="upload-name-error"
               />
-
-              <p
-                id="upload-name-error"
-                role={errors.name ? "alert" : undefined}
-                className="field-error"
-              >
-                {errors.name?.message}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="upload-description">Description (optional)</label>
-
+            </DialogField>
+            <DialogField
+              id="upload-description"
+              label="Description (optional)"
+              error={errors.description?.message}
+            >
               <textarea
                 id="upload-description"
                 rows={3}
-                maxLength={1000}
+                placeholder="e.g., Requirements, scope and key considerations"
                 {...register("description")}
                 aria-invalid={!!errors.description}
                 aria-describedby="upload-description-error"
               />
-
-              <p
-                id="upload-description-error"
-                role={errors.description ? "alert" : undefined}
-                className="field-error"
-              >
-                {errors.description?.message}
-              </p>
-            </div>
+            </DialogField>
           </fieldset>
-
           {error && (
-            <p role="alert" className="field-error">
+            <p role="alert" className="dialog-operation-error">
               {error.message} Refresh the workspace to inspect any retained
               failed record before trying again.
             </p>
           )}
-
           {isPending && (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="dialog-pending">
               Uploading and indexing… This can take several minutes. Closing
               this dialog does not undo a received upload.
             </p>
           )}
-
-          <button className="button w-full" disabled={isPending}>
-            {isPending ? "Processing document…" : "Upload document"}
-          </button>
+          <DialogFooter>
+            <button
+              type="button"
+              className="dialog-cancel"
+              disabled={isPending}
+              onClick={() => changeOpen(false)}
+            >
+              Cancel
+            </button>
+            <button className="dialog-primary" disabled={isPending}>
+              <Upload aria-hidden="true" />
+              {isPending ? "Uploading document…" : "Upload document"}
+            </button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

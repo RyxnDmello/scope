@@ -6,9 +6,13 @@ import { resolve, basename } from "node:path";
 import { chromium } from "playwright";
 
 // Controlled CSS/font check only: no application service, API, store or provider.
-export const checkStyles = async () => {
+export const checkStyles = async ({ outputPath, screenshots = false } = {}) => {
   const client = fileURLToPath(new URL("../", import.meta.url));
-  const output = resolve(client, "../.stage01/plan02-a04-stage01-style.json");
+  const output = resolve(
+    client,
+    outputPath ?? "../.stage01/a05-stage01/style.json",
+  );
+  await mkdir(resolve(output, ".."), { recursive: true });
   const chunks = resolve(client, ".next/static/chunks");
   const styles = (
     await Promise.all(
@@ -47,14 +51,14 @@ export const checkStyles = async () => {
       );
       await route.fulfill({ contentType: "font/ttf", body: bytes });
     });
-    for (const width of [390, 1280]) {
+    for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.setContent(
         '<!doctype html><html class="' +
           variable +
           '"><head><base href="https://scope-style.invalid/"><style>' +
           styles +
-          '</style></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="workspace-navigation"><a href="#main-content">Workspace</a></nav><main id="main-content" class="workspace"><h1>Workspace</h1><section class="ask-panel"><ul class="document-cards">' +
+          '</style></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-shell"><nav class="workspace-navigation"><a href="#main-content">Workspace</a></nav></header><main id="main-content" class="workspace"><h1>Workspace</h1><section class="ask-panel"><ul class="document-cards">' +
           Array.from(
             { length: 20 },
             (_, i) =>
@@ -101,7 +105,8 @@ export const checkStyles = async () => {
             document.fonts.check(weight + " 16px poppins"),
           ),
           overflow: document.documentElement.scrollWidth > window.innerWidth,
-          navigation: getComputedStyle(document.querySelector("nav")).position,
+          navigation: getComputedStyle(document.querySelector(".site-shell"))
+            .position,
           composer: getComputedStyle(document.querySelector("form")).position,
           palette: {
             foreground: color("body", "color"),
@@ -130,6 +135,12 @@ export const checkStyles = async () => {
         () => document.activeElement?.textContent === "Skip to content",
       );
       observations.push({ width, ...result });
+      if (screenshots) {
+        await page.screenshot({
+          path: output.replace(/\.json$/, "-" + width + ".png"),
+          fullPage: true,
+        });
+      }
     }
     assert.ok(requests.length >= 4);
     const luminance = (hex) => {

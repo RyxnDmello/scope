@@ -41,6 +41,9 @@ export default function useUpdateFile(file: FileDto, onSuccess?: () => void) {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
     resolver: zodResolver(updateSchema),
     defaultValues: {
       name: file.name,

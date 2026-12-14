@@ -19,6 +19,13 @@
 - Create focused AMENDMENT prompts individually after owner review. Record actual execution in this PLAN's `CONTEXT.md` and repeatable procedures in `MANUAL.md` as work proceeds.
 - Preserve PLAN 01's chronological evidence and verified scope. Current decisions in this PLAN supersede conflicting future-intent wording in older documents; reconcile standing instructions at the affected implementation stage, not by rewriting historical results.
 
+### Current A05 Stage 01 Scope — 2026-12-14
+
+- Owner approved [A05](AMENDMENTS/05_UI_REFINEMENT_FINAL_ACCEPTANCE_AND_SUBMISSION.md) Stage 01 only, from reviewed Checkpoint 05 `d3f7898a0ed17f32ef41065426c1f7234d51b9e7` on `plan-02`. Mandatory presentation refinement supplements the independently verified functional MVP.
+- Stage 01 implementation/evidence is presentation-only; [CONTEXT](CONTEXT.md#a05-stage-01--2026-12-14) and [MANUAL](MANUAL.md#a05-stage-01-local-reproduction) distinguish local proof and the proposed native campaign. STOP for visual review and explicit 02A authorization; successful local checks grant no runtime permission.
+- A05 has Stage 01 and separately gated Stage 02A native acceptance, 02B local packaging preparation, 02C final-container acceptance and 02D deliverables/README last. D15 fresh runtime approval remains OPEN, D16 startup PROVISIONAL and D17 clean evaluator environment OPEN. No final image/startup/deliverable claim follows from polish.
+- A01–A04 and P01–P07 retain historical PASS; final polished native/packaged regression remains outstanding. P08–P10 NOT RUN; A05 IMPLEMENTED, UNVERIFIED and PLAN 02 NOT YET BUILT. PLAN 01 historical evidence is unchanged. The tables and former authorization statements below are retained historical baselines.
+
 ### Current A04 Scope Supersession — 2026-12-13
 
 - Owner approved [A04 — Frontend Integration & MVP Completion](AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md). Both stages belong to A04; initial authorization covers Stage 01 only.

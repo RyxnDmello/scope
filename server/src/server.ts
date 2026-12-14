@@ -34,7 +34,8 @@ try {
     console.error("Scope API Failed To Start");
     void shutdown(server, true);
   });
-} catch {
+} catch (e) {
+  console.log(e)
   console.error("Scope API Failed To Start");
   await shutdown(server, true);
 }

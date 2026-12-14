@@ -9,10 +9,11 @@ import useFileAvailability from "@hooks/files/useFileAvailability";
 
 import {
   Dialog,
-  DialogTitle,
+  DialogHeading,
+  DialogField,
+  DialogFooter,
   DialogContent,
   DialogTrigger,
-  DialogDescription,
 } from "@components/ui/dialog";
 
 import type { FileDto } from "@validators/file.validator";
@@ -22,9 +23,10 @@ import ReplaceDialog from "./ReplaceDialog";
 interface FileActionsProps {
   file: FileDto;
   onDeleted?: () => void;
+  labeled?: boolean;
 }
 
-function EditDialog({ file }: FileActionsProps) {
+function EditDialog({ file, labeled }: FileActionsProps) {
   const [isOpen, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -44,82 +46,79 @@ function EditDialog({ file }: FileActionsProps) {
     <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <button
-          className="icon-button"
+          className={labeled ? "button-secondary" : "icon-button"}
           aria-label={"Edit " + file.name}
           disabled={file.status !== "ready"}
         >
           <Pencil aria-hidden="true" className="size-4" />
+          {labeled && "Edit"}
         </button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogTitle>Edit metadata</DialogTitle>
-
-        <DialogDescription>
-          Changes update the name and description only. Document content stays
-          the same.
-        </DialogDescription>
-
-        <form onSubmit={submitUpdate} className="space-y-5" noValidate>
-          <fieldset disabled={isPending} className="space-y-5">
-            <div>
-              <label htmlFor="edit-name">Name</label>
-
+      <DialogContent theme="edit" busy={isPending}>
+        <DialogHeading
+          icon={Pencil}
+          description="Changes update the name and description only. Document content stays the same."
+        >
+          Edit metadata
+        </DialogHeading>
+        <form onSubmit={submitUpdate} className="dialog-form" noValidate>
+          <fieldset disabled={isPending} className="dialog-fields">
+            <DialogField
+              id="edit-name"
+              label="Name"
+              error={errors.name?.message}
+            >
               <input
                 id="edit-name"
-                maxLength={255}
+                placeholder="e.g., Employee handbook"
+                aria-required="true"
                 {...register("name")}
                 aria-invalid={!!errors.name}
                 aria-describedby="edit-name-error"
               />
-
-              <p
-                id="edit-name-error"
-                role={errors.name ? "alert" : undefined}
-                className="field-error"
-              >
-                {errors.name?.message}
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="edit-description">Description</label>
-
+            </DialogField>
+            <DialogField
+              id="edit-description"
+              label="Description (optional)"
+              error={errors.description?.message}
+            >
               <textarea
                 id="edit-description"
                 rows={3}
-                maxLength={1000}
+                placeholder="Describe this document"
                 {...register("description")}
                 aria-invalid={!!errors.description}
                 aria-describedby="edit-description-error"
               />
-
-              <p
-                id="edit-description-error"
-                role={errors.description ? "alert" : undefined}
-                className="field-error"
-              >
-                {errors.description?.message}
-              </p>
-            </div>
+            </DialogField>
           </fieldset>
-
           {error && (
-            <p role="alert" className="field-error">
+            <p role="alert" className="dialog-operation-error">
               {error.message}
             </p>
           )}
-
-          <button className="button w-full" disabled={isPending}>
-            {isPending ? "Saving…" : "Save changes"}
-          </button>
+          <DialogFooter>
+            <button
+              type="button"
+              className="dialog-cancel"
+              disabled={isPending}
+              onClick={() => changeOpen(false)}
+            >
+              Cancel
+            </button>
+            <button className="dialog-primary" disabled={isPending}>
+              <Pencil aria-hidden="true" />
+              {isPending ? "Saving changes…" : "Save changes"}
+            </button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
 }
 
-function DeleteDialog({ file, onDeleted }: FileActionsProps) {
+function DeleteDialog({ file, onDeleted, labeled }: FileActionsProps) {
   const hasDeleted = useRef(false);
 
   const [isOpen, setOpen] = useState(false);
@@ -156,58 +155,74 @@ function DeleteDialog({ file, onDeleted }: FileActionsProps) {
     <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <button
-          className="icon-button"
+          className={labeled ? "button-secondary" : "icon-button"}
           aria-label={"Delete " + file.name}
           disabled={file.status === "processing"}
         >
           <Trash2 aria-hidden="true" className="size-4" />
+          {labeled && "Delete"}
         </button>
       </DialogTrigger>
 
-      <DialogContent onCloseAutoFocus={restoreFocus}>
-        <DialogTitle>
+      <DialogContent
+        theme="delete"
+        size="confirmation"
+        busy={isPending}
+        onCloseAutoFocus={restoreFocus}
+      >
+        <DialogHeading
+          icon={Trash2}
+          description="Deletion removes metadata and all indexed revisions."
+        >
           {file.status === "deleting"
             ? "Retry document cleanup"
             : "Delete document"}
-        </DialogTitle>
-
-        <DialogDescription>
-          Deletion removes metadata and all indexed revisions.
-        </DialogDescription>
-
-        <div className="space-y-5">
-          <p className="wrap-break-word text-sm">
+        </DialogHeading>
+        <div className="dialog-form">
+          <p className="dialog-warning">
             Permanently delete <strong>{file.name}</strong> and all indexed
             content? This cannot be undone.
           </p>
-
           {error && (
-            <p role="alert" className="field-error">
+            <p role="alert" className="dialog-operation-error">
               {error.message} The document may remain unavailable until cleanup
               is retried.
             </p>
           )}
-
           {isPending && (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="dialog-pending">
               Removing indexed content…
             </p>
           )}
-
-          <button
-            className="button-danger w-full"
-            disabled={isPending}
-            onClick={confirmDelete}
-          >
-            {isPending ? "Deleting…" : "Delete permanently"}
-          </button>
+          <DialogFooter>
+            <button
+              type="button"
+              className="dialog-cancel"
+              disabled={isPending}
+              onClick={() => changeOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="dialog-primary"
+              disabled={isPending}
+              onClick={confirmDelete}
+            >
+              <Trash2 aria-hidden="true" />
+              {isPending ? "Deleting document…" : "Delete permanently"}
+            </button>
+          </DialogFooter>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-export default function FileActions({ file, onDeleted }: FileActionsProps) {
+export default function FileActions({
+  file,
+  onDeleted,
+  labeled = false,
+}: FileActionsProps) {
   const { pending } = useFileAvailability(file.id);
 
   return (
@@ -216,11 +231,9 @@ export default function FileActions({ file, onDeleted }: FileActionsProps) {
       className="flex shrink-0 gap-1"
       aria-label={"Actions for " + file.name}
     >
-      <ReplaceDialog file={file} />
-
-      <EditDialog file={file} />
-
-      <DeleteDialog file={file} onDeleted={onDeleted} />
+      <EditDialog file={file} labeled={labeled} />
+      <ReplaceDialog file={file} labeled={labeled} />
+      <DeleteDialog file={file} onDeleted={onDeleted} labeled={labeled} />
     </fieldset>
   );
 }

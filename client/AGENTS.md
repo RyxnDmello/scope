@@ -1,5 +1,13 @@
 # Scope — Client Engineering Standards
 
+## Current PLAN 02 A05 Presentation Boundary — 2026-12-14
+
+- Owner approved [A05](../prompts/PLAN_02/AMENDMENTS/05_UI_REFINEMENT_FINAL_ACCEPTANCE_AND_SUBMISSION.md) Stage 01 only. Existing functional MVP and A01–A04 verification remain independent. Application-wide refinement is mandatory; earlier optional/deferred wording is historical.
+- Use the shared neutral-black tokens and existing local Poppins 400/500/600/700. The shell owns one 240px desktop sidebar and main offset; narrower navigation stays in flow. Root action tiles reuse existing upload/project dialogs. Folder cards, file explorers, auth forms and viewport-bounded dialogs share the same controls and focus styling.
+- Shared File/Project Ask retains all scope cards, one keyboard-focusable exchange reader and a separate bottom composer within a bounded conversation region. Preserve the existing follow ref/effect, handlers, keys, File revision identity, trusted EOF boundary, source focus and exact excerpt/page rendering. No hooks, services, validators, caches or auth changes for presentation.
+- Read and purposefully apply the four installed frontend skills under Scope's rules; no registry, dependency, font, CLI upgrade or integration follows from their recommendations. Keep the custom RAG skill unchanged.
+- [Local evidence](../prompts/PLAN_02/CONTEXT.md#a05-stage-01--2026-12-14) distinguishes synthetic component/browser proof from actual routes. STOP for visual review and explicit native 02A approval. No Stage 01 native service, Docker, live stores/provider, packaging, README or Git mutation; later 02A–02D gates remain separate.
+
 ## Current PLAN 02 A04 Client Contract — 2026-12-13
 
 - Owner-approved [A04](../prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) supersedes foundation-only client work. Stage 01 implements the complete functional MVP; Stage 02 owns separately approved native integrated browser/store/provider acceptance. Stages 01/02 FINISHED. Functional MVP UI and A04: IMPLEMENTED & VERIFIED for all mandatory native acceptance; P07 PASS. P08–P10 NOT RUN, PLAN 02 NOT YET BUILT. Checkpoint 05 reached; STOP for owner review and separate commit/A05 approval.

@@ -1,5 +1,13 @@
 # Scope — Repository Engineering Standards
 
+## Current PLAN 02 A05 Stage 01 — 2026-12-14
+
+- Owner approved [A05](prompts/PLAN_02/AMENDMENTS/05_UI_REFINEMENT_FINAL_ACCEPTANCE_AND_SUBMISSION.md), Stage 01 only, from reviewed `plan-02` Checkpoint 05 `d3f7898a0ed17f32ef41065426c1f7234d51b9e7`. This supersedes earlier statements that A05 is unauthorized; earlier checkpoints remain historical evidence.
+- Presentation refinement uses the existing neutral-black/Poppins system, routes, Radix dialogs and shared File/Project Ask. Four installed official frontend skills are advisory and subordinate to Scope's locked architecture, contracts and approval boundaries. No new dependencies or backend/business logic.
+- Stage 01 local evidence and independent statuses are in [CONTEXT](prompts/PLAN_02/CONTEXT.md#a05-stage-01--2026-12-14); [MANUAL](prompts/PLAN_02/MANUAL.md#a05-stage-01-local-reproduction) records reproduction and the proposed native campaign. Local/offline evidence does not establish actual native or packaged acceptance.
+- STOP after local acceptance for owner visual review and explicit 02A approval. Stage 02A native/live, 02B local packaging, 02C Docker/live and 02D final deliverables retain separate gates. No Stage 01 Docker, live datastore/provider, native application service, packaging, README or Git mutation. Closed historical runtime budgets grant no permission.
+- A01–A04/P01–P07 retain independent historical verification. A05 remains IMPLEMENTED, UNVERIFIED until its later mandatory acceptance; P08–P10 NOT RUN and PLAN 02 NOT YET BUILT. PLAN 01 historical verification is preserved. D15 needs fresh exact runtime approval; D16 remains PROVISIONAL and D17 OPEN.
+
 ## Current PLAN 02 A04 Authorization — 2026-12-13
 
 - Owner explicitly approved [A04 — Frontend Integration & MVP Completion](prompts/PLAN_02/AMENDMENTS/04_FRONTEND_INTEGRATION_AND_MVP_COMPLETION.md) after committed Checkpoint 04, superseding foundation-only A04 and optional-polish timing.

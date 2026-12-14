@@ -25,6 +25,8 @@ export const fileKeys = {
 };
 
 export const projectKeys = {
+  infiniteList: (generation: number, limit: number) =>
+    ["private", generation, "projects", "list", "infinite", limit] as const,
   scope: (generation: number) => ["private", generation, "projects"] as const,
   lists: (generation: number) =>
     ["private", generation, "projects", "list"] as const,

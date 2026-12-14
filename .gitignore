@@ -12,6 +12,14 @@ coverage/
 .stage01/
 .cache/
 
+# SKILLS
+/skills-lock.json
+/.agents/skills/shadcn/
+/.agents/skills/frontend-design/
+/.agents/skills/shadcn.LICENSE.md
+/.agents/skills/web-design-guidelines/
+/.agents/skills/vercel-react-best-practices/
+
 # DOCUMENTATION
 /prompts/PRESETS/
 

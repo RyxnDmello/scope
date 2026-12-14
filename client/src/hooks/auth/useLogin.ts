@@ -13,6 +13,9 @@ export default function useLogin() {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "onChange",
+    reValidateMode: "onChange",
+    criteriaMode: "firstError",
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
